@@ -9,7 +9,7 @@ draft: false
 
 In August 2026, a recruiter at [We Are Orbis](https://www.linkedin.com/company/weareorbis/) told me he was waiting for a formal offer in writing from G42. Four days later, he asked me for onboarding paperwork, including a copy of my passport and proof of address. I sent the paperwork the next day and followed up about the offer at the end of August. The next email I received from Orbis about the opportunity came on 24 November. It was an invitation to interview again. That interview was cancelled about 36 minutes before it was due to start.
 
-A last-minute cancellation is frustrating. The part that stayed with me was how quickly I was asked for sensitive documents and how long I waited for an email update after sending them. This is my account of that process, with the original correspondence available to read.
+A last-minute cancellation is frustrating. The part that stayed with me was how quickly I was asked for sensitive documents and how long I waited for an email update after sending them. This is my account of that process, with redacted correspondence available to read.
 
 [Read or download the redacted correspondence (PDF, 20 pages)](/assets/orbis-recruitment-correspondence-redacted.pdf)
 
@@ -25,7 +25,7 @@ On 17 August, Adam introduced me to [Ashwin Manjiani](https://nl.linkedin.com/in
 
 On 20 August, Ashwin wrote that he was waiting for G42 to send the formal offer in writing before he sent the checks and started onboarding. On 24 August, he emailed again under the subject “G42 - Onboarding Background Checks.” He asked me to return a completed HR information form within **24–48 hours**. He also asked for a copy of my passport or ID, a passport-sized photo, proof of address, and my highest degree certificate. He described the request as part of getting onboarding and contracts started, and said forms required by the client would follow.
 
-On 25 August, I shared the completed form and attached a copy of my passport, a photo, my rental contract as proof of address, and my master’s degree certificate. On 31 August, I emailed Ashwin to say that I had submitted the documents and was still waiting for the written offer. I asked for an update and a time to speak. I received no email reply to that follow-up. September passed without an email update about the opportunity. October was quiet too.
+On 25 August, I shared the completed form and attached a copy of my passport, a photo, my rental contract as proof of address, and my master’s degree certificate. On 31 August, I emailed Ashwin to say that I had submitted the documents and was still waiting for the written offer. I asked for an update and a time to speak. I received no email reply to that follow-up. I received no email updates from Orbis about the opportunity in September or October.
 
 The handoff and 20 August message are in the thread on pages 4–15. The request, my response, and my follow-up are together on pages 16–17. The PDF preserves the Gmail print layouts. Contact details, private links, meeting credentials, and previews of my identity documents have been removed from the public copy.
 
@@ -35,17 +35,15 @@ By the time a new technical interview invitation from Ashwin arrived on 24 Novem
 
 The interview was scheduled for **08:30 Central European Time on 1 December**. I rearranged my morning to make time for it. The calendar cancellation came at **07:53**, about 36 minutes before the start. At **07:56**, Ashwin emailed that a last-minute commitment had come up for the interviewer. He passed on the interviewer’s apologies, apologized for the cancellation, and said he would call later that day to discuss new slots. I replied asking for a firm date and time.
 
-When that interview was cancelled, I went back through the entire process. Seeing the dates together made it clear why it felt like I’d been ghosted. I sent my personal details, including a copy of my passport, and my next email asking where things stood went unanswered. I heard from Orbis about the opportunity again nearly three months later.
+When that interview was cancelled, I went back through the entire process. Reviewing the dates put the gap in perspective. I sent a copy of my passport on 25 August, followed up about the offer on 31 August, and received the next email about the opportunity on 24 November.
 
 The new invite and the email exchange about the cancellation are on pages 18–20. The scheduled start and cancellation time come from the calendar records. The PDF includes Ashwin’s 07:56 explanation and the rescheduling proposal.
 
 ## What disappointed me most
 
-I had made time for interviews, responded to requests, and shared documents that reveal who I am and where I live. After that, I couldn’t get an email answer to a basic question about where I stood. By November, I had mostly moved on. Getting another interview invite, then having it cancelled that morning, brought me back to the same uncertainty.
+What frustrated me most was being asked to share identity documents while a written offer was still pending, then receiving no email reply when I asked for an update. By November, I had mostly moved on. The new invitation and same-day cancellation brought back the uncertainty about where the process stood.
 
-Hiring plans change, and I appreciated that Ashwin apologized and offered to reschedule. What felt dehumanizing was the imbalance. As an applicant, I was asked to respond quickly and trust the process with highly personal information. After I did, I was left to piece together what had happened from a few emails months apart. That’s a disappointing way to treat someone who has invested time and put their trust in a hiring process.
-
-Even a brief update that the offer was delayed, plans had changed, or another interview would be needed would have helped. I think applicants deserve that kind of communication, especially once they’ve been asked to share identity documents.
+I appreciated that Ashwin explained the cancellation, apologized, and offered to reschedule. An update after my August follow-up would also have helped me understand whether the offer was still pending or whether further interviews were needed. I think applicants deserve that kind of communication, especially once they’ve been asked to share identity documents.
 
 ## Have you had a similar experience?
 
