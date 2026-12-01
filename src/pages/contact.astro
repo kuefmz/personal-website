@@ -22,9 +22,9 @@ const structuredData = [
     <div class="shell form-layout">
       <header class="form-heading">
         <p class="eyebrow">Contact</p>
-        <h1 class="section-title">Start a conversation about AI, data, or research work.</h1>
+        <h1 class="section-title">Get in touch</h1>
         <p class="form-intro">
-          Send a project request, discuss an AI or data engineering role, or start a conversation about research and technical collaboration.
+          Send a project request, discuss an AI or data engineering role, start a conversation about research, or share a recruiting experience.
         </p>
         <p class="form-note">
           Prefer writing directly? <a href={`mailto:${site.email}`} data-analytics-event="email_click" data-analytics-location="contact">{site.email}</a>
@@ -43,7 +43,7 @@ const structuredData = [
             <input type="text" name="name" autocomplete="name" required />
           </label>
           <label>
-            <span>Work email</span>
+            <span>Email</span>
             <input type="email" name="email" autocomplete="email" required />
           </label>
         </div>
@@ -54,23 +54,24 @@ const structuredData = [
             <input type="text" name="company" autocomplete="organization" />
           </label>
           <label>
-            <span>Project stage</span>
+            <span>What are you writing about?</span>
             <select name="project_stage" required>
               <option value="">Select one</option>
               <option>Exploring the problem</option>
               <option>Ready for a prototype</option>
               <option>Need production implementation</option>
               <option>Need technical advice</option>
+              <option>Sharing a recruiting experience</option>
             </select>
           </label>
         </div>
 
         <label>
-          <span>What would you like to automate?</span>
+          <span>Tell me what you’d like to share</span>
           <textarea
             name="project_description"
             rows="6"
-            placeholder="Describe the current process, who uses it, and what makes it difficult."
+            placeholder="Describe your project, question, or recruiting experience."
             required
           ></textarea>
         </label>
@@ -101,7 +102,7 @@ const structuredData = [
         </label>
 
         <button class="button button-primary submit-button" type="submit">
-          Send project request <Icon name="arrow" size={17} />
+          Send message <Icon name="arrow" size={17} />
         </button>
         <p class="form-status" aria-live="polite"></p>
       </form>
