@@ -1,4 +1,5 @@
 ---
+import { adventOfCodeDay, adventOfCodeSeriesId } from "../../utils/adventOfCodeSeries";
 import { isBlogPublished } from "../../utils/blogPublication";
 import { getCollection, render } from "astro:content";
 import FunnelLinks from "../../components/FunnelLinks.astro";
@@ -15,6 +16,14 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
 const allPosts = await getCollection("blog", isBlogPublished);
+const isSeries = post.id === adventOfCodeSeriesId;
+const seriesDay = adventOfCodeDay(post.id);
+const seriesPosts = allPosts
+  .flatMap((entry) => {
+    const day = adventOfCodeDay(entry.id);
+    return day === undefined ? [] : [{ entry, day }];
+  })
+  .sort((a, b) => a.day - b.day);
 const words = (post.body ?? "").split(/\s+/).length;
 const readingTime = Math.max(1, Math.ceil(words / 220));
 const tocHeadings = headings.filter((heading) => heading.depth <= 3);
@@ -71,7 +80,26 @@ const structuredData = [
       {tocHeadings.map((heading) => <a href={`#${heading.slug}`}>{heading.text}</a>)}
     </nav>
   )}
+  {seriesDay !== undefined && (
+    <p><a href={`/blog/${adventOfCodeSeriesId}/`}>All Advent of Code 2026 posts</a></p>
+  )}
   <Content />
+  {isSeries && (
+    <section aria-labelledby="daily-posts">
+      <h2 id="daily-posts">Daily comparisons</h2>
+      <ul class="series-grid">
+        {seriesPosts.map(({ entry, day }) => (
+          <li>
+            <a href={`/blog/${entry.id}/`}>
+              <span>Day {day}</span>
+              <strong>{entry.data.title}</strong>
+              <p>{entry.data.description}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
   {post.data.tags.includes("Website Audit Automation") ? <FunnelLinks context="audit" /> : post.data.tags.includes("PDF Processing") ? <FunnelLinks context="pdf" /> : null}
   {post.data.linkedin && (
     <p class="original">
@@ -79,7 +107,7 @@ const structuredData = [
     </p>
   )}
   {
-    relatedPosts.length > 0 && (
+    !isSeries && relatedPosts.length > 0 && (
       <section class="related-posts" aria-labelledby="related-posts">
         <h2 id="related-posts">Related posts</h2>
         <ul>
@@ -96,6 +124,40 @@ const structuredData = [
 </ContentLayout>
 
 <style>
+  .series-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 16px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .series-grid a {
+    display: block;
+    height: 100%;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .series-grid a:hover,
+  .series-grid a:focus-visible {
+    border-color: var(--accent-dark);
+  }
+
+  .series-grid span {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .series-grid p {
+    margin: 8px 0 0;
+  }
+
   .article-author {
     color: var(--muted);
     font-size: 0.85rem;

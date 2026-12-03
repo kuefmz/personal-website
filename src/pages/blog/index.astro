@@ -1,5 +1,6 @@
 ---
 import { isScheduledPublished } from "../../utils/scheduledPublication";
+import { adventOfCodeDay } from "../../utils/adventOfCodeSeries";
 import { isBlogPublished } from "../../utils/blogPublication";
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -8,7 +9,7 @@ import ContactCTA from "../../components/ContactCTA.astro";
 import { site } from "../../data/site";
 import { absoluteUrl, breadcrumbSchema, itemListSchema } from "../../utils/seo";
 
-const posts = (await getCollection("blog", isBlogPublished)).sort(
+const posts = (await getCollection("blog", (post) => isBlogPublished(post) && adventOfCodeDay(post.id) === undefined)).sort(
   (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
 );
 const guides = (await getCollection("funnel", isScheduledPublished)).sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
