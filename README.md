@@ -1,5 +1,7 @@
 # Jenifer Ciuciu-Kiss — Personal Website
 
+[Visit the live portfolio](https://jeniferciuciukiss.com/).
+
 Static, content-driven portfolio website for Jenifer Tabita Ciuciu-Kiss, an AI and Data Engineer in Zurich working across machine learning, LLM/RAG systems, OCR and document automation, data pipelines, knowledge graphs, semantic web research, and research software classification.
 
 Built with Astro, TypeScript, Markdown content collections, and GitHub Pages deployment.
