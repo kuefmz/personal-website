@@ -1,0 +1,162 @@
+---
+import { render } from "astro:content";
+import { getProjects } from "../../../utils/projectContent";
+import FunnelLinks from "../../../components/FunnelLinks.astro";
+import ContentLayout from "../../../layouts/ContentLayout.astro";
+import Icon from "../../../components/Icon.astro";
+import { site } from "../../../data/site";
+import { formatContentDate } from "../../../utils/contentDate";
+import { absoluteUrl, breadcrumbSchema } from "../../../utils/seo";
+import { getPublications } from "../../../utils/publicationContent";
+import { useI18n, locales } from "../../../i18n";
+
+const withProjectUtm = (href: string, content: string) => {
+  if (!href.startsWith("http://") && !href.startsWith("https://")) return href;
+  try {
+    const url = new URL(href);
+    if (!url.searchParams.has("utm_source")) url.searchParams.set("utm_source", "jeniferciuciukiss.com");
+    if (!url.searchParams.has("utm_medium")) url.searchParams.set("utm_medium", "portfolio");
+    if (!url.searchParams.has("utm_campaign")) url.searchParams.set("utm_campaign", "projects");
+    if (!url.searchParams.has("utm_content")) url.searchParams.set("utm_content", content);
+    return url.toString();
+  } catch {
+    return href;
+  }
+};
+
+export async function getStaticPaths() {
+  const all = await Promise.all(locales.map(async (language) => (await getProjects(language)).map(({ project, content }) => ({
+    params: { lang: language === "en" ? undefined : language, id: project.id },
+    props: { project, content },
+  }))));
+  return all.flat();
+}
+
+const { locale, t, href } = useI18n(Astro.url);
+
+const { project, content } = Astro.props;
+const { Content } = await render(content);
+const relatedPublications = (await getPublications(locale)).filter(
+  (publication) => publication.data.project === project.id,
+);
+const websiteLink = project.data.previewUrl
+  ? project.data.links.find(({ href }: { href: string }) => href === project.data.previewUrl)
+  : undefined;
+const links = websiteLink
+  ? [websiteLink, ...project.data.links.filter((link: { href: string }) => link.href !== websiteLink.href)]
+  : project.data.links;
+const linksWithUtm = links.map((link: { label: string; href: string }, index: number) => ({
+  ...link,
+  href: withProjectUtm(link.href, index === 0 ? "project-page-primary" : "project-page-secondary"),
+}));
+const canonicalUrl = absoluteUrl(href(`/projects/${project.id}/`));
+const structuredData = [
+  breadcrumbSchema([
+    { name: t("Home"), url: absoluteUrl(href("/")) },
+    { name: t("Projects"), url: absoluteUrl(href("/projects/")) },
+    { name: project.data.title, url: canonicalUrl },
+  ]),
+  {
+    "@type": "CreativeWork",
+    "@id": `${canonicalUrl}#project`,
+    name: project.data.title,
+    headline: project.data.title,
+    description: project.data.description,
+    url: canonicalUrl,
+    mainEntityOfPage: `${canonicalUrl}#webpage`,
+    creator: { "@id": `${site.url}/#person` },
+    codeRepository: project.data.links.find((link: { href: string }) => link.href.includes("github.com"))?.href,
+    keywords: project.data.tags,
+    genre: project.data.category,
+    about: project.data.tags,
+    sameAs: project.data.links.map((link: { href: string }) => link.href),
+    image: project.data.previewImage ? absoluteUrl(project.data.previewImage) : undefined,
+    dateCreated: project.data.date,
+    dateModified: content.collection === "projectUpdates" ? content.data.publishedAt.toISOString() : project.data.date,
+  },
+];
+---
+
+<ContentLayout
+  title={project.data.title}
+  description={project.data.description}
+  image={project.data.previewImage}
+  imageAlt={project.data.previewImageAlt}
+  eyebrow={`${t(`${project.data.category} project`)} · ${project.data.status}`}
+  meta={`${formatContentDate(project.data.date, true, locale)} · ${project.data.technologies.join(" · ")}`}
+  structuredData={structuredData}
+>
+  <div class="project-links">
+    {
+      linksWithUtm.map((link: { label: string; href: string }, index: number) => (
+        <a
+          class:list={["button", index === 0 ? "button-primary" : "button-quiet"]}
+          href={href(link.href)}
+          target={link.href.startsWith("http") ? "_blank" : undefined}
+          rel={link.href.startsWith("http") ? "noreferrer" : undefined}
+          aria-label={`${t(link.label)}: ${project.data.title}${link.href.startsWith("http") ? ` ${t("(opens in a new tab)")}` : ""}`}
+          data-analytics-event="project_click"
+          data-analytics-location="project_detail"
+        >
+          {t(link.label)} <Icon name="arrow" size={16} />
+        </a>
+      ))
+    }
+  </div>
+  <Content />
+  {project.id === "pdf-processing-platform" || project.id === "rag-document-processing" ? <FunnelLinks context="pdf" /> : project.id === "websiteli" ? <FunnelLinks context="audit" /> : null}
+  {
+    relatedPublications.length > 0 && (
+      <section class="related-publications" aria-labelledby="related-publications">
+        <h2 id="related-publications">{t("Related publications")}</h2>
+        <ul>
+          {relatedPublications.map((publication) => (
+            <li>
+              <a href={href(`/publications/${publication.id}/`)}>{publication.data.title}</a>
+              <span>{publication.data.venue}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+  <section class="project-next" aria-labelledby="project-next">
+    <h2 id="project-next">{t("Explore related work")}</h2>
+    <p set:html={t('For broader context, see Jenifer\'s <a href="{research}">research overview</a>, <a href="{skills}">technical skills</a>, and <a href="{contact}">contact page</a>.', { research: href("/research/"), skills: href("/skills/"), contact: href("/contact/") })} />
+  </section>
+</ContentLayout>
+
+<style>
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 48px;
+  }
+
+  .related-publications,
+  .project-next {
+    padding-top: 28px;
+    margin-top: 54px;
+    border-top: 1px solid var(--line);
+  }
+
+  .related-publications ul {
+    padding: 0;
+    margin: 18px 0 0;
+    list-style: none;
+  }
+
+  .related-publications li {
+    display: flex;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    flex-direction: column;
+  }
+
+  .related-publications span {
+    color: var(--faint);
+    font-size: var(--t-xs);
+  }
+</style>

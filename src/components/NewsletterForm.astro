@@ -1,5 +1,7 @@
 ---
 import { site } from "../data/site";
+import { useI18n } from "../i18n";
+const { t } = useI18n(Astro.url);
 
 interface Props {
   compact?: boolean;
@@ -33,6 +35,10 @@ const {
   data-event-name={eventName}
   data-source={source}
   data-audience={audience}
+  data-joining={t("Joining…")}
+  data-sending={t("Submitting your email address…")}
+  data-done={t("Thank you. Your subscription request has been received.")}
+  data-failed={t("The request could not be sent. Please try again.")}
 >
   <input type="hidden" name="type" value="newsletter" />
   {source && <input type="hidden" name="source" value={source} />}
@@ -44,31 +50,29 @@ const {
 
   {!compact && (
     <>
-      <p class="eyebrow">Newsletter</p>
-      <h2>{heading}</h2>
+      <p class="eyebrow">{t("Newsletter")}</p>
+      <h2>{t(heading)}</h2>
       <p class="newsletter-intro">
-        {intro}
+        {t(intro)}
       </p>
     </>
   )}
 
   <div class="newsletter-fields">
     <label>
-      <span class="sr-only">Email address</span>
+      <span class="sr-only">{t("Email address")}</span>
       <input type="email" name="email" placeholder="you@example.com" autocomplete="email" required />
     </label>
     <button class:list={["button", compact ? "button-light" : "button-primary"]} type="submit">
-      {buttonLabel}
+      {t(buttonLabel)}
     </button>
   </div>
   <label class="consent">
     <input type="checkbox" name="consent" value="Yes" required />
-    <span>
-      I would like to receive occasional emails and agree that my address may be stored for this purpose.
-    </span>
+    <span>{t("I would like to receive occasional emails and agree that my address may be stored for this purpose.")}</span>
   </label>
   <p class="form-status email-note" aria-live="polite">
-    {initialStatus}
+    {t(initialStatus)}
   </p>
 </form>
 
@@ -89,8 +93,8 @@ const {
       if (!endpoint || !button || !status) return;
 
       button.disabled = true;
-      button.textContent = "Joining…";
-      status.textContent = "Submitting your email address…";
+      button.textContent = form.dataset.joining ?? "";
+      status.textContent = form.dataset.sending ?? "";
 
       try {
         const data = new FormData(form);
@@ -111,7 +115,8 @@ const {
           body: JSON.stringify(payload),
         });
         form.reset();
-        status.textContent = "Thank you. Your subscription request has been received.";
+        form.dispatchEvent(new CustomEvent("newsletter:joined", { bubbles: true }));
+        status.textContent = form.dataset.done ?? "";
         const dataLayerWindow = window as Window & { dataLayer?: unknown[] };
         dataLayerWindow.dataLayer = dataLayerWindow.dataLayer || [];
         dataLayerWindow.dataLayer.push({
@@ -120,7 +125,7 @@ const {
           audience,
         });
       } catch {
-        status.textContent = "The request could not be sent. Please try again.";
+        status.textContent = form.dataset.failed ?? "";
       } finally {
         button.disabled = false;
         button.textContent = originalLabel;
@@ -214,25 +219,25 @@ const {
   .compact .newsletter-fields input {
     border-color: rgba(220, 210, 245, 0.24);
     background: rgba(255, 255, 255, 0.06);
-    color: #f8f7fc;
+    color: #f7f1f5;
   }
 
   .compact .newsletter-fields input::placeholder {
-    color: #aeb6cc;
+    color: #c2b3bf;
   }
 
   .button-light {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--on-accent);
+    border-color: #ff8fc3;
+    background: #ff8fc3;
+    color: #231a26;
   }
 
   .compact .consent {
-    color: #aeb6cc;
+    color: #c2b3bf;
   }
 
   .compact .email-note {
-    color: #aeb6cc;
+    color: #c2b3bf;
   }
 
   .surface.compact {
@@ -242,12 +247,12 @@ const {
 
   .surface.compact .newsletter-fields input {
     border-color: var(--line-strong);
-    background: #fff;
-    color: #181317;
+    background: var(--input-bg);
+    color: var(--ink);
   }
 
   .surface.compact .newsletter-fields input::placeholder {
-    color: #766b72;
+    color: var(--faint);
   }
 
   .surface.compact .consent {

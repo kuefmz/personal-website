@@ -1,0 +1,207 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import PageHero from "../../../components/PageHero.astro";
+import PublicationItem from "../../../components/PublicationItem.astro";
+import ContactCTA from "../../../components/ContactCTA.astro";
+import Icon from "../../../components/Icon.astro";
+import { researchProfiles } from "../../../data/site";
+import { contentDateSortValue } from "../../../utils/contentDate";
+import { absoluteUrl, breadcrumbSchema, itemListSchema } from "../../../utils/seo";
+import { getPublications } from "../../../utils/publicationContent";
+import { useI18n, languagePaths } from "../../../i18n";
+
+export const getStaticPaths = languagePaths;
+const { locale, t, href } = useI18n(Astro.url);
+
+const publications = (await getPublications(locale)).sort(
+  (a, b) => contentDateSortValue(b.data.date) - contentDateSortValue(a.data.date)
+    || a.data.title.localeCompare(b.data.title),
+);
+const types = ["All", ...new Set(publications.map(({ data }) => data.type))];
+const structuredData = [
+  breadcrumbSchema([
+    { name: t("Home"), url: absoluteUrl(href("/")) },
+    { name: t("Publications"), url: absoluteUrl(href("/publications/")) },
+  ]),
+  itemListSchema({
+    name: t("Publications by Jenifer Ciuciu-Kiss"),
+    items: publications.map((publication) => ({
+      name: publication.data.title,
+      url: absoluteUrl(href(`/publications/${publication.id}/`)),
+    })),
+  }),
+];
+---
+
+<BaseLayout
+  title={t("Publications")}
+  description={t("Papers and theses by Jenifer Ciuciu-Kiss on research software classification, scientific knowledge graphs, the semantic web and machine learning.")}
+  schemaType="CollectionPage"
+  structuredData={structuredData}
+>
+  <PageHero
+    eyebrow={t("Publications")}
+    title={t("Research publications on software and scientific knowledge.")}
+    intro={t("Publications, thesis work, and workshop papers on research software classification, scientific knowledge graphs, semantic web infrastructure, NLP methods, and semantic program analysis.")}
+  />
+  <section class="section-compact publication-index">
+    <div class="shell">
+      <div class="profile-links" aria-label={t("Research profiles")}>
+        <span>{t("Research profiles:")}</span>
+        {researchProfiles.map((profile) => (
+          <a href={profile.href} target="_blank" rel="noreferrer" data-analytics-event="research_profile_click" data-analytics-location="publications">
+            {profile.label} <Icon name="arrow" size={14} />
+          </a>
+        ))}
+      </div>
+      <div class="publication-tools">
+        <label>
+          <span class="sr-only">{t("Search publications")}</span>
+          <input type="search" id="publication-search" placeholder={t("Search title, author, keyword…")} />
+        </label>
+        <div class="filters" role="group" aria-label={t("Filter publication type")}>
+          {types.map((type) => <button class:list={["filter", { active: type === "All" }]} data-filter={type}>{t(type)}</button>)}
+        </div>
+      </div>
+      <p class="results" aria-live="polite" data-one={t("1 publication")} data-many={t("{count} publications")}>{t("{count} publications", { count: publications.length })}</p>
+      <div id="publication-list">
+        {
+          publications.map((publication) => (
+            <div
+              data-publication
+              data-type={publication.data.type}
+              data-search={`${publication.data.title} ${publication.data.authors.join(" ")} ${publication.data.keywords.join(" ")}`.toLowerCase()}
+            >
+              <PublicationItem {publication} />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+  <ContactCTA />
+</BaseLayout>
+
+<script>
+  const search = document.querySelector<HTMLInputElement>("#publication-search");
+  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-filter]");
+  const publications = document.querySelectorAll<HTMLElement>("[data-publication]");
+  const results = document.querySelector<HTMLElement>(".results");
+  let activeType = "All";
+
+  const update = () => {
+    const query = search?.value.trim().toLowerCase() ?? "";
+    let visible = 0;
+    publications.forEach((publication) => {
+      const matchesType = activeType === "All" || publication.dataset.type === activeType;
+      const matchesSearch = !query || publication.dataset.search?.includes(query);
+      const show = Boolean(matchesType && matchesSearch);
+      publication.hidden = !show;
+      if (show) visible += 1;
+    });
+    if (results) results.textContent = (visible === 1 ? results.dataset.one : results.dataset.many?.replace("{count}", String(visible))) ?? "";
+  };
+
+  search?.addEventListener("input", update);
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => {
+      activeType = button.dataset.filter ?? "All";
+      buttons.forEach((item) => item.classList.toggle("active", item === button));
+      update();
+    });
+  });
+</script>
+
+<style>
+  .publication-index {
+    border-top: 1px solid var(--line);
+  }
+
+  .publication-tools {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    align-items: center;
+    margin-bottom: 28px;
+  }
+
+  .profile-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 22px;
+    align-items: center;
+    padding-bottom: 36px;
+    margin-bottom: 36px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: var(--t-xs);
+  }
+
+  .profile-links a {
+    padding-block: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--accent-dark);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  input {
+    width: min(360px, 80vw);
+    padding: 12px 0;
+    border: 0;
+    border-bottom: 1px solid var(--line-strong);
+    outline: 0;
+    background: transparent;
+    color: var(--ink);
+  }
+
+  input:focus {
+    border-color: var(--accent);
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .filter {
+    padding: 7px 11px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: var(--t-xs);
+  }
+
+  .filter.active,
+  .filter:hover {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: white;
+  }
+
+  .results {
+    color: var(--faint);
+    font-size: var(--t-xs);
+  }
+
+  [hidden] {
+    display: none;
+  }
+
+  @media (max-width: 720px) {
+    .publication-tools {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .filters {
+      justify-content: flex-start;
+    }
+  }
+</style>

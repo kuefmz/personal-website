@@ -1,0 +1,942 @@
+---
+import { isBlogPublished } from "../../utils/blogPublication";
+import { getCollection } from "astro:content";
+import { getProjects } from "../../utils/projectContent";
+import { getPublications } from "../../utils/publicationContent";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import CareerTimeline from "../../components/CareerTimeline.astro";
+import Joke from "../../components/Joke.astro";
+import { site } from "../../data/site";
+import { annotations, improvements, life, prices } from "../../data/numbers";
+import { notTools, technologies } from "../../data/technologies";
+import { clicksByMonth, otherSites, searchFrom, searchSites, searchTo, siteCount, visitors } from "../../data/search";
+import { contentDateSortValue, formatContentDate } from "../../utils/contentDate";
+import { absoluteUrl, breadcrumbSchema, itemListSchema } from "../../utils/seo";
+import { languagePaths, useI18n } from "../../i18n";
+
+export const getStaticPaths = languagePaths;
+const { locale, t, href, number, date } = useI18n(Astro.url);
+
+const projects = (await getProjects(locale)).map(({ project }) => project).sort(
+  (a, b) => contentDateSortValue(b.data.date) - contentDateSortValue(a.data.date)
+    || a.data.title.localeCompare(b.data.title),
+);
+const publications = (await getPublications(locale)).sort(
+  (a, b) => contentDateSortValue(b.data.date) - contentDateSortValue(a.data.date)
+    || a.data.title.localeCompare(b.data.title),
+);
+const posts = (await getCollection("blog", isBlogPublished)).sort(
+  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
+);
+
+const [latestProject] = projects;
+const [latestPublication] = publications;
+const [latestPost] = posts;
+const latest = [
+  {
+    type: "Project",
+    date: formatContentDate(latestProject.data.date, false, locale),
+    title: latestProject.data.title,
+    description: latestProject.data.description,
+    href: href(`/projects/${latestProject.id}/`),
+    lang: undefined,
+  },
+  {
+    type: "Publication",
+    date: formatContentDate(latestPublication.data.date, false, locale),
+    title: latestPublication.data.title,
+    description: latestPublication.data.abstract,
+    href: href(`/publications/${latestPublication.id}/`),
+    lang: undefined,
+  },
+  {
+    type: "Blog",
+    date: date(latestPost.data.publishedAt),
+    title: latestPost.data.title,
+    description: latestPost.data.description,
+    href: `/blog/${latestPost.id}/`,
+    lang: "en",
+  },
+];
+
+// Tools that turn up in more than one project, one square per project.
+const toolProjects = new Map<string, typeof projects>();
+for (const project of projects) {
+  for (const tool of project.data.technologies) {
+    if (!notTools.has(tool)) toolProjects.set(tool, [...(toolProjects.get(tool) ?? []), project]);
+  }
+}
+const tools = [...toolProjects]
+  .filter(([, used]) => used.length > 1)
+  .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+const technologyCount = technologies.reduce((sum, { items }) => sum + items.length, 0);
+
+const topicCounts = new Map<string, number>();
+for (const { data } of posts) topicCounts.set(data.category, (topicCounts.get(data.category) ?? 0) + 1);
+const allTopics = [...topicCounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+const topics = allTopics.filter(([, count]) => count > 2);
+const smallTopics = allTopics.filter(([, count]) => count <= 2);
+const topicMax = topics[0]?.[1] ?? 1;
+
+const searchClicks = searchSites.reduce((sum, item) => sum + item.clicks, otherSites.clicks);
+const searchViews = searchSites.reduce((sum, item) => sum + item.impressions, otherSites.impressions);
+const siteMax = Math.max(...searchSites.map((item) => item.clicks));
+const monthMax = Math.max(...clicksByMonth.map((item) => item.clicks));
+
+const percent = (part: number, whole: number) => (part / whole) * 100;
+const francs = (value: number) => `CHF ${value.toFixed(2)}`;
+const strong = (value: string | number) => `<b class="num">${value}</b>`;
+
+const primaryPaths = [
+  { title: t("About, experience, skills, and CV in one place"), href: "/about/#experience" },
+  { title: t("Projects in ML, RAG, OCR, knowledge graphs, and web systems"), href: "/projects/" },
+  { title: t("PhD research, publications, and semantic web work"), href: "/research/" },
+];
+
+const structuredData = [
+  breadcrumbSchema([{ name: t("Home"), url: absoluteUrl(href("/")) }]),
+  itemListSchema({
+    name: t("Featured portfolio paths"),
+    items: primaryPaths.map((path) => ({ name: path.title, url: absoluteUrl(href(path.href)) })),
+  }),
+  itemListSchema({
+    name: t("Recent work by Jenifer Ciuciu-Kiss"),
+    items: latest.map((item) => ({ name: item.title, url: absoluteUrl(item.href) })),
+  }),
+];
+---
+
+<BaseLayout
+  title={`${site.name} | ${t("AI & Data Engineer in Zurich")}`}
+  titleSuffix={false}
+  description={t(site.description)}
+  schemaType="ProfilePage"
+  structuredData={structuredData}
+>
+  <section class="intro">
+    <div class="shell intro-grid">
+      <img class="portrait" src="/images/jenifer-ciuciu-kiss.jpg" alt="Jenifer Ciuciu-Kiss" width="900" height="1200" fetchpriority="high" />
+      <div class="intro-copy">
+        <h1 class="display">Jenifer <span class="surname">Ciuciu-Kiss</span>, {t("AI and data engineer in Zurich")}</h1>
+        <p class="intro-text">
+          {t("I turn messy documents, catalogues and research metadata into data that people and software can use. I work at UBS and am finishing a part-time PhD in artificial intelligence.")}
+        </p>
+        <div class="button-row">
+          <a class="button button-primary" href={href("/projects/")} data-analytics-event="project_click" data-analytics-location="home_hero">{t("See my projects")}</a>
+          <a class="button button-quiet" href={href("/about/#cv")} data-analytics-event="cv_download" data-analytics-location="home_hero">{t("View CV")}</a>
+          <a class="button button-quiet" href={href("/contact/")} data-analytics-event="cta_click" data-analytics-cta-id="home_project" data-analytics-location="home_hero">{t("Discuss an AI or data project")}</a>
+        </div>
+      </div>
+    </div>
+    <div class="shell">
+      <CareerTimeline {publications} />
+    </div>
+  </section>
+
+  <section class="counts" aria-labelledby="counts-title">
+    <div class="shell">
+      <h2 id="counts-title" class="sr-only">{t("In numbers")}</h2>
+      <p class="sentence" set:html={t("I have studied and worked in {countries} countries. I use {languages} languages, and I am still learning {learning} of them. If you have ever smiled and nodded through a conversation you only half understood, you know why I like making complicated things clear.", { countries: strong(life.countries), languages: strong(life.languages), learning: strong(life.learning) })} />
+    </div>
+  </section>
+
+  <section class="results" aria-labelledby="results-title">
+    <div class="shell">
+      <h2 id="results-title" class="section-title">{t("Three results, with the numbers")}</h2>
+
+      <article class="result">
+        <div class="result-text">
+          <h3>{t("Four databases read the same papers and never agreed")}</h3>
+          <p>{t("Search engines for science label every paper with topics. Daniel Garijo and I took {papers} AI papers that four of these databases all contain and checked the labels by hand. There was not one paper where all four had a single topic in common, and in three of the databases most labels were wrong.", { papers: annotations.papers })}</p>
+          <a class="text-link" href={href(annotations.href)} data-analytics-event="publication_click" data-analytics-location="home_results">{t("Read the 2025 paper")}</a>
+        </div>
+        <figure class="chart">
+          <figcaption>{t("Share of topic labels that were right")}</figcaption>
+          <dl class="bars">
+            {annotations.precision.map((item) => (
+              <div><dt>{item.name}</dt><dd><span class="hbar" style={`width:${item.percent}%`}></span><b class="num">{item.percent}%</b></dd></div>
+            ))}
+          </dl>
+          <Joke>{t("Four databases walk into a bar. The bartender asks what they are having, and gets four different categories.")}</Joke>
+        </figure>
+      </article>
+
+      <article class="result">
+        <div class="result-text">
+          <h3>{t("Same shelf, very different price tags")}</h3>
+          <p>{t("For Orgelia I collect the catalogues of three Swiss shops and sort them into the same categories. Then you can see what a normal price is. For massage oil it is twice as high in one shop as in another.")}</p>
+          <a class="text-link" href={href("/projects/orgelia/")} data-analytics-event="project_click" data-analytics-location="home_results">{t("How Orgelia works")}</a>
+        </div>
+        <figure class="chart">
+          <figcaption>{t("Middle price per category, cheapest and dearest of three shops")}</figcaption>
+          <div class="race">
+            {prices.rows.map((row) => (
+              <div class="lane">
+                <span class="lane-name">{t(row.category)}</span>
+                <div class="track" role="img" aria-label={`${t(row.category)}: ${francs(row.low)} – ${francs(row.high)}`}>
+                  <span class="gap" style={`left:${percent(row.low, prices.max)}%;right:${100 - percent(row.high, prices.max)}%`}></span>
+                  <span class="dot gpt" style={`left:${percent(row.low, prices.max)}%`}></span>
+                  <span class="dot me" style={`left:${percent(row.high, prices.max)}%`}></span>
+                  <span class="value beside" style={`left:${percent(row.high, prices.max)}%`}>{Math.round(row.low)} – {Math.round(row.high)}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+          <p class="source" set:html={t('In Swiss francs, 29 December 2026. The shops sell different products, so this is the price level and not a comparison of the same item. All categories are on <a href="{url}">orgelia.com</a>.', { url: prices.href })} />
+          <Joke>{t("Why did the price tag go to therapy? It felt marked down.")}</Joke>
+        </figure>
+      </article>
+
+      <article class="result">
+        <div class="result-text">
+          <h3>{t("Before and after, at work")}</h3>
+          <p>{t("Good data work is hard to notice: something that used to eat a whole morning just stops doing it. These three are from my CV: slow database queries, PDFs that were read wrong, and reports people put together by hand.")}</p>
+          <a class="text-link" href={href("/about/#experience")} data-analytics-event="navigation_click" data-analytics-location="home_results">{t("See where I worked")}</a>
+        </div>
+        <figure class="chart">
+          <figcaption>
+            {t("Compared with before")}
+            <span class="key"><i class="gpt"></i>{t("Before")}</span>
+            <span class="key"><i class="me"></i>{t("After")}</span>
+          </figcaption>
+          <dl class="bars pairs">
+            {improvements.map((item) => (
+              <div>
+                <dt>{t(item.what)} <span>{t(item.where)}</span></dt>
+                <dd><span class="hbar other" style={`width:${percent(1, 3)}%`}></span></dd>
+                <dd><span class="hbar" style={`width:${percent(item.factor, 3)}%`}></span><b class="num">{item.factor}×</b></dd>
+              </div>
+            ))}
+          </dl>
+          <Joke>{t("How do you make a query three times faster? Stop asking it about its feelings and give it an index.")}</Joke>
+        </figure>
+      </article>
+    </div>
+  </section>
+
+  <section class="search" aria-labelledby="search-title">
+    <div class="shell">
+      <h2 id="search-title" class="section-title">{t("My websites on Google")}</h2>
+      <p class="search-text" set:html={t("I look after {sites} websites. In three months Google showed them {views} times and people clicked {clicks} times. This one does best, with {own} clicks from Google and {visitors} visitors from everywhere.", { sites: siteCount, views: strong(number.format(searchViews)), clicks: strong(searchClicks), own: strong(searchSites[0].clicks), visitors: strong(visitors) })} />
+      <div class="search-grid">
+        <figure class="chart">
+          <figcaption>{t("Clicks from Google, by website")}</figcaption>
+          <dl class="bars topics sites">
+            {searchSites.map((item) => (
+              <div>
+                <dt>{item.name ? `${t(item.name)} (${item.domain})` : <a href={href(item.href ?? "/projects/")}>{item.domain}</a>}</dt>
+                <dd><span class="hbar" style={`width:${percent(item.clicks, siteMax)}%`}></span><b class="num">{item.clicks}</b></dd>
+              </div>
+            ))}
+            <div>
+              <dt>{t("{count} others", { count: otherSites.count })}</dt>
+              <dd><span class="hbar other" style={`width:${percent(otherSites.clicks, siteMax)}%`}></span><b class="num">{otherSites.clicks}</b></dd>
+            </div>
+          </dl>
+        </figure>
+        <figure class="chart">
+          <figcaption>{t("Clicks per month, all {sites}", { sites: siteCount })}</figcaption>
+          <ol class="months">
+            {clicksByMonth.map((item) => (
+              <li>
+                <b class="num">{item.clicks}</b>
+                <span class="column" style={`height:${percent(item.clicks, monthMax) * 1.4}px`}></span>
+                <span>{date(new Date(`${item.month}-01`), { month: "short" })}</span>
+              </li>
+            ))}
+          </ol>
+          <Joke>{t("Why did the SEO expert cross the road? To get more traffic.")}</Joke>
+        </figure>
+      </div>
+      <p class="source">
+        {t("Google Search Console and Google Analytics, {from} to {to}. The monthly chart starts in July 2026, most of the websites joined along the way, and December stops on the 26th.", { from: date(new Date(searchFrom)), to: date(new Date(searchTo)) })}
+      </p>
+    </div>
+  </section>
+
+  <section class="habits">
+    <div class="shell">
+      <div class="habits-grid">
+        <div>
+          <h2 class="section-title">{t("What I build with")}</h2>
+          <p class="source">{t("One square per project, for everything used in at least two of the {count} projects here.", { count: projects.length })}</p>
+          <ul class="tools">
+            {tools.map(([tool, used]) => (
+              <li>
+                <span class="tool">{tool}</span>
+                <span class="squares">
+                  {used.map((project) => (
+                    <a href={href(`/projects/${project.id}/`)} title={project.data.title} data-analytics-event="project_click" data-analytics-location="home_tools">
+                      <span class="sr-only">{project.data.title}</span>
+                    </a>
+                  ))}
+                  <b class="num">{used.length}</b>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <Joke>{t("Why does Python get so much of the work? It is good at wrapping itself around a problem.")}</Joke>
+        </div>
+        <div>
+          <h2 class="section-title">{t("What I write about")}</h2>
+          <p class="source">{t("Articles by topic. Another {posts} are spread over {topics} smaller topics.", { posts: smallTopics.reduce((sum, [, count]) => sum + count, 0), topics: smallTopics.length })}</p>
+          <dl class="bars topics">
+            {topics.map(([topic, count]) => (
+              <div><dt>{t(topic)}</dt><dd><span class="hbar" style={`width:${percent(count, topicMax)}%`}></span><b class="num">{count}</b></dd></div>
+            ))}
+          </dl>
+        </div>
+      </div>
+
+      <div class="stack-list">
+        <h2 class="section-title">{t("What I use")}</h2>
+        <p class="source">{t("{count} technologies from my jobs, my research and my own projects.", { count: technologyCount })}</p>
+        <dl>
+          {technologies.map(({ group, items }) => (
+            <div>
+              <dt>{t(group)} <b class="num">{items.length}</b></dt>
+              <dd>
+                {items.map((item) => <span class:list={["tech", { often: (toolProjects.get(item)?.length ?? 0) > 1 }]}>{item}</span>)}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p class="source"><span class="tech often">{t("Pink")}</span> {t("means it is in at least two projects on this site.")}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="recent" aria-labelledby="recent-title">
+    <div class="shell">
+      <h2 id="recent-title" class="section-title">{t("Most recent")}</h2>
+      <ul>
+        {
+          latest.map((item) => (
+            <li>
+              <span class="kind">{t(item.type)}<br /><time>{item.date}</time></span>
+              <div lang={item.lang}>
+                <h3>
+                  <a
+                    href={item.href}
+                    data-analytics-event={item.type === "Project" ? "project_click" : item.type === "Publication" ? "publication_click" : "article_click"}
+                    data-analytics-location="home_latest"
+                  >
+                    {item.title}
+                  </a>
+                </h3>
+                <p>{item.description}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="offline">{t("Away from the keyboard I run half marathons, play tennis, and am learning German and Spanish.")}</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .intro {
+    padding: 32px 0 40px;
+    background: var(--field);
+  }
+
+  .intro-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 264px;
+    gap: 64px;
+    align-items: center;
+    margin-bottom: 40px;
+  }
+
+  .intro-copy h1 {
+    max-width: 22ch;
+  }
+
+  .surname {
+    white-space: nowrap;
+  }
+
+  .intro-text {
+    max-width: 60ch;
+    margin: 20px 0 0;
+    font-size: var(--t-md);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .intro .button-quiet {
+    border-color: var(--ink);
+  }
+
+  .portrait {
+    order: 1;
+    width: 264px;
+    height: 312px;
+    border-radius: var(--radius);
+    object-fit: cover;
+    object-position: 50% 28%;
+  }
+
+  .counts {
+    padding-block: 72px 64px;
+  }
+
+  .sentence {
+    max-width: 34ch;
+    margin: 0;
+    font-size: var(--t-xl);
+    font-variation-settings: var(--casual);
+    font-weight: 500;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  .counts .sentence {
+    max-width: 48ch;
+  }
+
+
+
+  .sentence :global(.num) {
+    padding-inline: 0.15em;
+    border-radius: 3px;
+    background: var(--mark);
+    color: var(--on-mark);
+    font-variation-settings: normal;
+    font-weight: 700;
+  }
+
+  .source {
+    margin: 16px 0 0;
+    color: var(--muted);
+    font-size: var(--t-sm);
+    line-height: 1.45;
+  }
+
+  .results {
+    padding-block: 64px 24px;
+    background: var(--surface);
+  }
+
+  .result {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 64px;
+    align-items: center;
+    padding-block: 48px;
+  }
+
+  .result + .result {
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .result h3 {
+    margin: 0;
+    font-size: var(--t-lg);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .result-text p {
+    margin: 12px 0 16px;
+    text-wrap: pretty;
+  }
+
+  .chart {
+    margin: 0;
+  }
+
+  .chart figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin-bottom: 12px;
+    font-weight: 650;
+  }
+
+
+
+
+
+
+
+
+
+  .bars {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+  }
+
+  .bars dt {
+    font-size: var(--t-sm);
+  }
+
+  .bars dd {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding-right: 56px;
+    margin: 0;
+  }
+
+  .hbar {
+    flex: none;
+    height: 24px;
+    border-radius: 0 4px 4px 0;
+    background: var(--data);
+  }
+
+  .hbar.other {
+    background: var(--data-other);
+  }
+
+
+  .bars .num {
+    font-size: var(--t-md);
+    line-height: 24px;
+  }
+
+  .key {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    font-size: var(--t-sm);
+    font-weight: 400;
+  }
+
+  .key i,
+  .dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+  }
+
+  .me {
+    background: var(--data);
+  }
+
+  .gpt {
+    background: var(--data-other);
+  }
+
+  .lane {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+    height: 44px;
+  }
+
+
+  .track {
+    position: relative;
+    height: 100%;
+    margin-inline: 8px 28px;
+  }
+
+  .track::before {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    left: 0;
+    height: 1px;
+    background: var(--line-strong);
+    content: "";
+  }
+
+  .track > .dot,
+  .track > .gap {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .track > .dot {
+    box-shadow: 0 0 0 2px var(--surface);
+    transform: translate(-50%, -50%);
+  }
+
+  .track > .gap {
+    height: 4px;
+    background: var(--data-soft);
+  }
+
+  .value {
+    position: absolute;
+    top: calc(50% + 10px);
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    line-height: 1.3;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+
+  .value.beside {
+    top: 50%;
+    padding-inline: 16px 4px;
+    background: linear-gradient(var(--surface), var(--surface)) 14px 0 no-repeat;
+    transform: translateY(-50%);
+  }
+
+
+
+
+  .lane-name {
+    font-size: var(--t-sm);
+    line-height: 1.25;
+  }
+
+  .pairs {
+    gap: 24px;
+  }
+
+  .pairs dt {
+    margin-bottom: 6px;
+    font-size: var(--t-base);
+  }
+
+  .pairs dt span {
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  .pairs .hbar {
+    height: 16px;
+  }
+
+  .pairs dd + dd {
+    margin-top: 2px;
+  }
+
+  .chart .source {
+    margin-top: 4px;
+  }
+
+  .search {
+    padding-top: 72px;
+  }
+
+  .search-text {
+    max-width: 60ch;
+    margin: 12px 0 0;
+    font-size: var(--t-md);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .search-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 80px;
+    margin-top: 40px;
+  }
+
+  .months {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+    align-items: end;
+    height: 196px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    font-size: var(--t-sm);
+    text-align: center;
+  }
+
+  .months li {
+    display: grid;
+    gap: 4px;
+  }
+
+  .column {
+    min-height: 2px;
+    border-radius: 4px 4px 0 0;
+    background: var(--data);
+  }
+
+  .habits {
+    padding-block: 72px;
+  }
+
+  .habits-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 80px;
+  }
+
+  .habits .source {
+    margin: 8px 0 24px;
+  }
+
+  .tools {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .tools li {
+    display: grid;
+    grid-template-columns: 144px 1fr;
+    gap: 12px;
+    align-items: center;
+    min-height: 34px;
+  }
+
+  .tool,
+  .topics dt {
+    font-size: var(--t-sm);
+  }
+
+  .squares {
+    display: flex;
+    align-items: center;
+  }
+
+  .squares .num {
+    margin-left: 8px;
+  }
+
+  .squares a {
+    display: grid;
+    width: 28px;
+    height: 32px;
+    place-items: center;
+  }
+
+  .squares a::before {
+    width: 24px;
+    height: 24px;
+    border-radius: 3px;
+    background: var(--data);
+    content: "";
+  }
+
+  .squares a:hover::before,
+  .squares a:focus-visible::before {
+    background: var(--ink);
+  }
+
+  .squares a:active::before {
+    transform: scale(0.9);
+  }
+
+  .topics {
+    gap: 0;
+  }
+
+  .topics > div {
+    display: grid;
+    grid-template-columns: 144px 1fr;
+    gap: 12px;
+    align-items: center;
+    min-height: 34px;
+  }
+
+  .topics .num,
+  .tools .num {
+    font-size: var(--t-base);
+  }
+
+  .topics dd {
+    padding-right: 40px;
+  }
+
+  .sites > div {
+    grid-template-columns: 190px 1fr;
+  }
+
+  .stack-list {
+    padding-top: 56px;
+    margin-top: 56px;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .stack-list dl {
+    margin: 0;
+  }
+
+  .stack-list dl > div {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 8px 24px;
+    padding-block: 16px;
+    border-top: 1px solid var(--line);
+  }
+
+  .stack-list dt {
+    font-weight: 650;
+  }
+
+  .stack-list dt .num {
+    margin-left: 6px;
+    color: var(--muted);
+    font-size: var(--t-sm);
+    font-weight: 400;
+  }
+
+  .stack-list dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+  }
+
+  .tech {
+    padding: 3px 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    font-size: var(--t-sm);
+    line-height: 1.5;
+  }
+
+  .tech.often {
+    border-color: var(--data);
+    background: var(--accent-soft);
+  }
+
+  .recent {
+    padding-bottom: 80px;
+  }
+
+  .recent ul {
+    padding: 0;
+    margin: 24px 0 0;
+    list-style: none;
+  }
+
+  .recent li {
+    display: grid;
+    grid-template-columns: 184px minmax(0, 1fr);
+    gap: 24px;
+    padding-block: 24px;
+    border-top: 1px solid var(--line);
+  }
+
+  .kind {
+    font-weight: 650;
+    line-height: 1.45;
+  }
+
+  .kind time {
+    color: var(--muted);
+    font-size: var(--t-sm);
+    font-weight: 400;
+  }
+
+  .recent h3 {
+    margin: 0;
+    font-size: var(--t-md);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .recent h3 a {
+    text-decoration-color: var(--data);
+  }
+
+  .recent h3 a:hover {
+    color: var(--accent-dark);
+  }
+
+  .recent li p {
+    display: -webkit-box;
+    overflow: hidden;
+    max-width: 72ch;
+    margin: 8px 0 0;
+    color: var(--muted);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+
+  .offline {
+    padding-top: 32px;
+    margin: 0;
+    border-top: 1px solid var(--line);
+    font-size: var(--t-md);
+  }
+
+  @media (max-width: 900px) {
+    .intro-grid {
+      grid-template-columns: minmax(0, 1fr) 160px;
+      gap: 32px;
+    }
+
+    .portrait {
+      width: 160px;
+      height: 200px;
+    }
+
+    .result,
+    .search-grid,
+    .habits-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+    }
+
+    .search-grid,
+    .habits-grid {
+      gap: 56px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .sites > div,
+    .stack-list dl > div {
+      grid-template-columns: 1fr;
+    }
+
+    .sites > div {
+      gap: 0;
+      padding-block: 6px;
+    }
+
+    .intro {
+      padding-top: 16px;
+    }
+
+    .intro-grid {
+      display: block;
+    }
+
+    .portrait {
+      float: right;
+      width: 104px;
+      height: 128px;
+      margin: 4px 0 12px 16px;
+    }
+
+    .counts {
+      padding-block: 48px;
+    }
+
+    .recent li {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .recent .kind br {
+      display: none;
+    }
+
+    .recent .kind time {
+      margin-left: 8px;
+    }
+
+    .track {
+      margin-inline: 8px 20px;
+    }
+
+    .tools li,
+    .topics > div {
+      grid-template-columns: 112px 1fr;
+    }
+
+    .topics > div {
+      grid-template-columns: 112px 1fr;
+    }
+  }
+</style>

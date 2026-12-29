@@ -1,36 +1,33 @@
 ---
 import Icon from "./Icon.astro";
 import BrandMark from "./BrandMark.astro";
+import { navigation } from "../data/site";
+import { basePath, isTranslated, localize, useI18n, type Locale } from "../i18n";
 const pathname = Astro.url.pathname;
-const locale = pathname === "/de/" || pathname.startsWith("/de/") ? "de" : pathname === "/hu/" || pathname.startsWith("/hu/") ? "hu" : "en";
-const homeHref = locale === "de" ? "/de/" : locale === "hu" ? "/hu/" : "/";
-const labels = {
-  en: { about: "About", projects: "Projects", research: "Research", publications: "Publications", blog: "Blog", contact: "Contact", nav: "Main navigation" },
-  de: { about: "Über mich", projects: "Projekte", research: "Forschung", publications: "Publikationen", blog: "Blog", contact: "Kontakt", nav: "Hauptnavigation" },
-  hu: { about: "Rólam", projects: "Projektek", research: "Kutatás", publications: "Publikációk", blog: "Blog", contact: "Kapcsolat", nav: "Fő navigáció" },
-}[locale];
-const localizedNavigation = [
-  { href: "/about/", label: labels.about },
-  { href: "/projects/", label: labels.projects },
-  { href: "/research/", label: labels.research },
-  { href: "/publications/", label: labels.publications },
-  { href: "/blog/", label: labels.blog },
-];
+const { locale, t, href: localHref } = useI18n(Astro.url);
+// The switcher leads to the same page. An article exists in English only, so it leads to the blog.
+const page = basePath(pathname);
+const sibling = isTranslated(page) ? page : page.startsWith("/blog/") ? "/blog/" : "/";
+const switcher = (["en", "de", "hu"] as Locale[]).map((language) => ({
+  language,
+  href: language === locale ? pathname : localize(language, sibling),
+}));
+const localizedNavigation = navigation.map(({ href, label }) => ({ href: localHref(href), label: t(label) }));
 ---
 
 <header class="site-header">
   <div class="shell header-inner">
-    <a class="brand" href={homeHref} aria-label="Jenifer Ciuciu-Kiss, home">
+    <a class="brand" href={localHref("/")} aria-label={t("Jenifer Ciuciu-Kiss, home")}>
       <BrandMark />
     </a>
 
     <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav">
       <span class="menu-open"><Icon name="menu" size={22} /></span>
       <span class="menu-close"><Icon name="close" size={22} /></span>
-      <span class="sr-only">Toggle navigation</span>
+      <span class="sr-only">{t("Toggle navigation")}</span>
     </button>
 
-    <nav id="site-nav" class="site-nav" aria-label={labels.nav}>
+    <nav id="site-nav" class="site-nav" aria-label={t("Main navigation")}>
       {
         localizedNavigation.map(({ href, label }) => (
       <a
@@ -43,21 +40,21 @@ const localizedNavigation = [
       </a>
         ))
       }
-      <div class="language-switcher" aria-label="Language">
-        <a href="/" aria-current={locale === "en" ? "page" : undefined}>EN</a>
-        <a href="/de/" aria-current={locale === "de" ? "page" : undefined}>DE</a>
-        <a href="/hu/" aria-current={locale === "hu" ? "page" : undefined}>HU</a>
+      <div class="language-switcher" aria-label={t("Language")}>
+        {switcher.map(({ language, href }) => (
+          <a {href} hreflang={language} lang={language} aria-current={language === locale ? "page" : undefined}>{language.toUpperCase()}</a>
+        ))}
       </div>
-      <button class="theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme">
+      <button class="theme-toggle" type="button" data-to-dark={t("Switch to dark theme")} data-to-light={t("Switch to light theme")} data-joke={t("light attracts bugs")} aria-label={t("Switch to light theme")}>
         <Icon name="bulb" size={18} />
       </button>
       <a
         class="nav-contact"
-        href="/contact/"
+        href={localHref("/contact/")}
         data-analytics-event="contact_click"
         data-analytics-location="header"
       >
-        {labels.contact}
+        {t("Contact")}
       </a>
     </nav>
   </div>
@@ -70,10 +67,10 @@ const localizedNavigation = [
 
   const updateThemeLabel = () => {
     const isLight = document.documentElement.dataset.theme === "light";
-    const label = isLight ? "Switch to dark theme" : "Switch to light theme";
+    const label = (isLight ? themeToggle?.dataset.toDark : themeToggle?.dataset.toLight) ?? "";
     themeToggle?.setAttribute("aria-label", label);
-    themeToggle?.setAttribute("title", isLight ? label : `${label} (light attracts bugs)`);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isLight ? "#ffffff" : "#0f1626");
+    themeToggle?.setAttribute("title", isLight ? label : `${label} (${themeToggle.dataset.joke})`);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isLight ? "#ffffff" : "#17121b");
     themeToggle?.classList.toggle("is-light", isLight);
   };
 

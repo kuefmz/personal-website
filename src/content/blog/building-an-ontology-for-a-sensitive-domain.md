@@ -20,4 +20,4 @@ This is technically interesting, but it also requires care. The model should be 
 
 I am developing the ontology as more than a vocabulary exercise. A semantic foundation could support better search, catalog interoperability, explainable recommendations, and clearer product information.
 
-The [KISS AI demo](https://kiss-ai.fly.dev/) is an early step toward testing how that structured knowledge can become an accessible product experience. The ontology and interface are still evolving, and I expect the most useful improvements to come from combining technical evaluation with feedback from people who understand the domain from different perspectives.
+KISS AI, a demo that has since been taken offline, was an early step toward testing how that structured knowledge can become an accessible product experience. I expect the most useful improvements to come from combining technical evaluation with feedback from people who understand the domain from different perspectives.

@@ -1,8 +1,10 @@
 ---
 // data-nosnippet keeps the jokes out of search result descriptions.
+import { useI18n } from "../i18n";
+const { t } = useI18n(Astro.url);
 ---
 
 <details class="joke" data-nosnippet>
-  <summary aria-label="A dad joke">*</summary>
+  <summary aria-label={t("A dad joke")}>*</summary>
   <p><slot /></p>
 </details>

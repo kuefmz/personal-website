@@ -2,12 +2,15 @@
 import type { CollectionEntry } from "astro:content";
 import { timeline, timelineStart } from "../data/numbers";
 import { formatContentDate } from "../utils/contentDate";
+import { useI18n } from "../i18n";
 
 interface Props {
   publications: CollectionEntry<"publications">[];
 }
 
 const { publications } = Astro.props;
+const { locale, t, href } = useI18n(Astro.url);
+const hint = t("Each square is a publication. Point at one to see its title.");
 const today = new Date();
 const now = today.getUTCFullYear() + today.getUTCMonth() / 12 + today.getUTCDate() / 365;
 const span = now - timelineStart;
@@ -22,10 +25,10 @@ const yearWidth = `${(100 / span).toFixed(3)}%`;
 
 <figure class="career">
   <figcaption>
-    <strong>What I was doing, {timelineStart} to today</strong>
-    <span class="key"><i class="work"></i>Work</span>
-    <span class="key"><i class="study"></i>Study</span>
-    <span class="key"><i class="paper"></i>Publication</span>
+    <strong>{t("What I was doing, {year} to today", { year: timelineStart })}</strong>
+    <span class="key"><i class="work"></i>{t("Work")}</span>
+    <span class="key"><i class="study"></i>{t("Study")}</span>
+    <span class="key"><i class="paper"></i>{t("Publication")}</span>
   </figcaption>
 
   <div class="plot">
@@ -47,7 +50,7 @@ const yearWidth = `${(100 / span).toFixed(3)}%`;
                 class:list={["label", { before: labelLeft }]}
                 style={labelLeft ? `right:calc(100% - ${at(item.start)})` : `left:${at(item.end ?? now)}`}
               >
-                <b>{item.name}</b> <span class="role">{item.role}</span> <span class="dates">{item.dates}</span>
+                <b>{t(item.name)}</b> <span class="role">{t(item.role)}</span> <span class="dates">{t(item.dates)}</span>
               </span>
             </li>
           );
@@ -61,8 +64,8 @@ const yearWidth = `${(100 / span).toFixed(3)}%`;
           <div class="stack" style={`left:${at(year)};width:${yearWidth}`}>
             {papers.map((paper) => (
               <a
-                href={`/publications/${paper.id}/`}
-                data-readout={`${formatContentDate(paper.data.date)}: ${paper.data.title}`}
+                href={href(`/publications/${paper.id}/`)}
+                data-readout={`${formatContentDate(paper.data.date, false, locale)}: ${paper.data.title}`}
                 data-analytics-event="publication_click"
                 data-analytics-location="home_timeline"
               >
@@ -79,8 +82,8 @@ const yearWidth = `${(100 / span).toFixed(3)}%`;
     </div>
   </div>
 
-  <p class="readout" data-default="Each square is a publication. Point at one to see its title.">Each square is a publication. Point at one to see its title.</p>
-  <p class="note">Hatched bars: only the years are public, so the whole years are drawn.</p>
+  <p class="readout" data-default={hint}>{hint}</p>
+  <p class="note">{t("Hatched bars: only the years are public, so the whole years are drawn.")}</p>
 </figure>
 
 <script>

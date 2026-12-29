@@ -37,7 +37,6 @@ export const site = {
     "Scientific Knowledge Graphs",
     "Python",
     "Data Pipelines",
-    "Technical Teaching",
   ],
 } as const;
 
@@ -51,7 +50,7 @@ export const navigation = [
 
 export const experience = [
   {
-    period: "2026 - Present",
+    period: "Since 2026",
     role: "Data / AI Automation Engineer",
     organization: "UBS",
     location: "Zurich, Switzerland",
@@ -59,7 +58,7 @@ export const experience = [
       "Works on data engineering and AI automation for enterprise financial workflows, without publishing confidential system details.",
   },
   {
-    period: "2023 - Present",
+    period: "Since 2023",
     role: "PhD Candidate in Artificial Intelligence",
     organization: "Ontology Engineering Group, UPM",
     location: "Madrid / Remote",
@@ -67,7 +66,7 @@ export const experience = [
       "Researching scalable and interpretable classification of research software through machine learning, scientific knowledge graphs, and semantic alignment.",
   },
   {
-    period: "2022 - 2024",
+    period: "2022–2024",
     role: "Machine Learning & Data Analytics Engineer",
     organization: "Sense6",
     location: "Zurich, Switzerland",
@@ -75,23 +74,15 @@ export const experience = [
       "Building production systems that turn complex, unstructured documents into reliable, decision-ready data.",
   },
   {
-    period: "2022 - Present",
-    role: "Data Science & Analytics Teacher",
-    organization: "Le Wagon",
-    location: "Zurich / Amsterdam",
-    summary:
-      "Taught applied data science, analytics, SQL, machine learning, MLOps, and visualization to more than 100 career changers.",
-  },
-  {
     period: "2022",
-    role: "Data Scientist",
+    role: "Data Science Intern",
     organization: "Parquery",
     location: "Zurich, Switzerland",
     summary:
       "Developed computer vision and large-scale data pipelines for smart mobility, spanning Python, SQL, GCP, and frontend delivery.",
   },
   {
-    period: "2021 - 2022",
+    period: "2021–2022",
     role: "Research Assistant",
     organization: "Ontology Engineering Group, UPM",
     location: "Madrid, Spain",
@@ -99,7 +90,7 @@ export const experience = [
       "Created a research software classification method that outperformed the prior state of the art and was integrated into SOMEF.",
   },
   {
-    period: "2019 - 2021",
+    period: "2019–2021",
     role: "Software & Machine Learning Engineer",
     organization: "Ericsson",
     location: "Budapest, Hungary",
@@ -112,19 +103,19 @@ export const education = [
   {
     degree: "PhD in Artificial Intelligence",
     institution: "Universidad Politécnica de Madrid",
-    period: "2023 - Present",
+    period: "Since 2023",
     detail: "Research software classification and scientific knowledge graph alignment.",
   },
   {
     degree: "MSc in Data Science",
     institution: "EIT Digital, ELTE & Universidad Politécnica de Madrid",
-    period: "2020 - 2022",
+    period: "2020–2022",
     detail: "Innovation and entrepreneurship minor. Thesis on research software classification.",
   },
   {
     degree: "BSc in Computer Science",
     institution: "Eötvös Loránd University",
-    period: "2017 - 2021",
+    period: "2017–2021",
     detail: "Thesis and publication on version control in the RefactorErl semantic program graph.",
   },
 ] as const;
@@ -174,7 +165,6 @@ export const skillGroups = [
     skills: [
       "Research Software",
       "Technical Writing",
-      "Teaching",
       "Public Speaking",
       "Workshop Organization",
     ],

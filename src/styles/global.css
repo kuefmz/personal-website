@@ -32,30 +32,30 @@
 
 /* Design decisions and their reasons are in DESIGN.md. */
 :root {
-  --ink: #16213a;
-  --muted: #4a5268;
-  --faint: #5f677d;
+  --ink: #231a26;
+  --muted: #5b4e58;
+  --faint: #6d5f6a;
   --paper: #ffffff;
-  --surface: #f4f5f9;
+  --surface: #f8f5f7;
   --field: #ffffff;
-  --field-line: #d3d7e2;
+  --field-line: #ddd2d9;
   --panel: #ffffff;
   --panel-solid: #ffffff;
-  --line: #dfe2ea;
-  --line-strong: #a3a9ba;
-  --accent: #2447d6;
-  --accent-dark: #1a36a8;
-  --accent-soft: #e9edfc;
+  --line: #eae2e7;
+  --line-strong: #ab9ca6;
+  --accent: #c2256f;
+  --accent-dark: #9c1a57;
+  --accent-soft: #fbe6f0;
   --on-accent: #ffffff;
-  --data: #2447d6;
-  --data-soft: #c3cdf7;
-  --data-other: #7d8297;
-  --mark: #ffe066;
-  --on-mark: #16213a;
+  --data: #d6337c;
+  --data-soft: #f6c3da;
+  --data-other: #5b3f8f;
+  --mark: #ffd0e4;
+  --on-mark: #231a26;
   --header-bg: var(--field);
   --input-bg: #ffffff;
-  --footer-bg: #16213a;
-  --footer-text: #d5daea;
+  --footer-bg: #231a26;
+  --footer-text: #e6dbe3;
   --max-width: 1200px;
   --reading-width: 720px;
   --radius: 6px;
@@ -74,28 +74,28 @@
 }
 
 :root[data-theme="dark"] {
-  --ink: #eff1f8;
-  --muted: #bcc3d6;
-  --faint: #9da5bc;
-  --paper: #0f1626;
-  --surface: #172036;
-  --field: #0f1626;
-  --field-line: #33405f;
-  --panel: #172036;
-  --panel-solid: #172036;
-  --line: #2a3550;
-  --line-strong: #66718f;
-  --accent: #9db1ff;
-  --accent-dark: #bccaff;
-  --accent-soft: #1f2b4d;
-  --on-accent: #0f1626;
-  --data: #6f8bff;
-  --data-soft: #34447f;
-  --data-other: #8e95ad;
-  --mark: #ffe066;
-  --on-mark: #16213a;
-  --input-bg: #0f1626;
-  --footer-bg: #0a0f1c;
+  --ink: #f7f1f5;
+  --muted: #cbbfc9;
+  --faint: #ab9da9;
+  --paper: #17121b;
+  --surface: #221a28;
+  --field: #17121b;
+  --field-line: #493b50;
+  --panel: #221a28;
+  --panel-solid: #221a28;
+  --line: #3a2e41;
+  --line-strong: #7d6f82;
+  --accent: #ff8fc3;
+  --accent-dark: #ffb3d7;
+  --accent-soft: #42253a;
+  --on-accent: #17121b;
+  --data: #f0559b;
+  --data-soft: #6b2f50;
+  --data-other: #8478d8;
+  --mark: #ffa8d0;
+  --on-mark: #231a26;
+  --input-bg: #17121b;
+  --footer-bg: #100c13;
   color-scheme: dark;
 }
 

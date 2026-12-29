@@ -1,0 +1,5 @@
+---
+abstract: "A cikk egy ontológiaproxy új ötletét és megvalósítását mutatja be, amely elérhetőbbé és megbízhatóbbá teszi az ontológiák webjét. Olyan problémákra ad választ, mint a halott linkek, az egymásnak ellentmondó verziók és a kommunikációs hibák. A proxy időutazó módja a DBpedia Archivóra épül, és hozzáférést ad az ontológiák archivált, verziózott állapotaihoz. Így helyre lehet állni a hibákból, és újra lehet teremteni egy adott időpont egységes állapotát. Ez támogatja a reprodukálható kutatást, és javítja az ontológiák és a hozzájuk tartozó (meta)adatok FAIR-megfelelését, az alkalmazások átalakítása nélkül. Az első mérések szerint jelentősen nő az ontológiák sikeres lekérésének aránya, ami megmutatja, hogy a proxy alkalmas lehet a hozzáférési akadályok lebontására."
+---
+
+A munka egy proxyt mutat be, amely az elérhetetlen ontológiák helyett is tud választ adni, és korábbi verziókat is lekér. A DBpedia Ontology Time Machine kutatását viszi tovább a szemantikus web megbízhatóbb infrastruktúrája felé.

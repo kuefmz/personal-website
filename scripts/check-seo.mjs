@@ -78,6 +78,8 @@ const indexableCanonicals = new Map();
 for (const file of htmlFiles) {
   const html = read(file);
   const route = routeFromHtmlFile(file);
+  // A paper has the same title in every language, so titles must be unique within one language.
+  const language = getAttribute(html, /<html\s+lang="([^"]+)"/i);
   const noindex = /<meta\s+name="robots"\s+content="[^"]*noindex/i.test(html);
   const canonical = getAttribute(html, /<link\s+rel="canonical"\s+href="([^"]+)"/i);
   const description = getAttribute(html, /<meta\s+name="description"\s+content="([^"]+)"/i);
@@ -108,8 +110,8 @@ for (const file of htmlFiles) {
 
   if (!noindex && canonical) {
     assert(sitemapUrls.has(canonical), `${route}: canonical URL missing from sitemap (${canonical})`);
-    registerUnique(indexableTitles, title, route, "title");
-    registerUnique(indexableDescriptions, description, route, "meta description");
+    registerUnique(indexableTitles, `${language}: ${title}`, route, "title");
+    registerUnique(indexableDescriptions, `${language}: ${description}`, route, "meta description");
     registerUnique(indexableCanonicals, canonical, route, "canonical URL");
   }
 

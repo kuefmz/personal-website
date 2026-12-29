@@ -1,6 +1,8 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { formatContentDate } from "../utils/contentDate";
+import { useI18n } from "../i18n";
+const { locale, t, href } = useI18n(Astro.url);
 
 interface Props {
   publication: CollectionEntry<"publications">;
@@ -11,12 +13,12 @@ const { publication, compact = false } = Astro.props;
 ---
 
 <article class:list={["publication", { compact }]} data-date={publication.data.date} data-type={publication.data.type}>
-  <div class="publication-date">{formatContentDate(publication.data.date)}</div>
+  <div class="publication-date">{formatContentDate(publication.data.date, false, locale)}</div>
   <div>
-    <p class="publication-type">{publication.data.type} · {publication.data.venue}</p>
+    <p class="publication-type">{t(publication.data.type)} · {publication.data.venue}</p>
     <h2>
       <a
-        href={`/publications/${publication.id}/`}
+        href={href(`/publications/${publication.id}/`)}
         data-analytics-event="publication_click"
         data-analytics-location="publication_list"
       >
@@ -28,13 +30,11 @@ const { publication, compact = false } = Astro.props;
   </div>
   <a
     class="publication-arrow"
-    href={`/publications/${publication.id}/`}
-    aria-label={`Read ${publication.data.title}`}
+    href={href(`/publications/${publication.id}/`)}
+    aria-label={`${t("Read")}: ${publication.data.title}`}
     data-analytics-event="publication_click"
     data-analytics-location="publication_list"
-  >
-    Read
-  </a>
+  >{t("Read")}</a>
 </article>
 
 <style>

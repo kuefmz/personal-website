@@ -1,6 +1,8 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { formatContentDate } from "../utils/contentDate";
+import { useI18n } from "../i18n";
+const { locale, t, href } = useI18n(Astro.url);
 
 interface Props {
   project: CollectionEntry<"projects">;
@@ -53,11 +55,11 @@ const techChips = project.data.featured ? project.data.technologies.slice(0, 8) 
               href={previewLinkHref}
               target="_blank"
               rel="noreferrer"
-              aria-label={`Open ${project.data.title} website in a new tab`}
+              aria-label={`${t("Open website")}: ${project.data.title} ${t("(opens in a new tab)")}`}
               data-analytics-event="project_click"
               data-analytics-location="project_card_preview"
             >
-              <span>Open website</span>
+              <span>{t("Open website")}</span>
             </a>
           )
         }
@@ -79,24 +81,24 @@ const techChips = project.data.featured ? project.data.technologies.slice(0, 8) 
           href={previewLinkHref}
           target="_blank"
           rel="noreferrer"
-          aria-label={`Open ${project.data.title} website in a new tab`}
+          aria-label={`${t("Open website")}: ${project.data.title} ${t("(opens in a new tab)")}`}
           data-analytics-event="project_click"
           data-analytics-location="project_card_preview"
         >
-          <span>Open website</span>
+          <span>{t("Open website")}</span>
         </a>
       </div>
     )
   }
   <div class="card-body">
     <div class="card-meta">
-      {project.data.featured && <span class="featured-badge">Featured</span>}
-      <span>{project.data.category}</span>
-      <span>{formatContentDate(project.data.date)}</span>
+      {project.data.featured && <span class="featured-badge">{t("Featured")}</span>}
+      <span>{t(project.data.category)}</span>
+      <span>{formatContentDate(project.data.date, false, locale)}</span>
     </div>
     <h2>
       <a
-        href={`/projects/${project.id}/`}
+        href={href(`/projects/${project.id}/`)}
         data-analytics-event="project_click"
         data-analytics-location="project_card"
       >
@@ -104,13 +106,13 @@ const techChips = project.data.featured ? project.data.technologies.slice(0, 8) 
       </a>
     </h2>
     <p>{project.data.description}</p>
-    <ul class="tag-list" aria-label="Technologies">
+    <ul class="tag-list" aria-label={t("Technologies")}>
       {techChips.map((technology, index) => <li class="tag" style={`--chip-index: ${index}`}>{technology}</li>)}
     </ul>
     {
       websiteLink && (
         <a class="website-link" href={websiteLink.href} target="_blank" rel="noreferrer" data-analytics-event="project_click" data-analytics-location="project_card_external">
-          {websiteLink.label}
+          {t(websiteLink.label)}
         </a>
       )
     }

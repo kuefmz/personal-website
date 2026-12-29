@@ -1,21 +1,18 @@
 ---
-title: "KISS AI and Sex-toy Ontology"
-description: "A KISS AI ontology project for representing product, material, safety, anatomy, and compatibility information."
+title: "Sex-toy Ontology"
+description: "An ontology for representing product, material, safety, anatomy, and compatibility information."
 date: "2026-06-14"
-status: "Live product"
-category: "Product"
+status: "Research prototype"
+category: "Data"
 tags: ["Ontology engineering", "Knowledge representation", "Inclusive design"]
 technologies: ["OWL", "RDF", "SHACL", "SPARQL"]
-featured: true
-previewImage: "/images/projects/sex-toy-ontology-desktop.webp"
-previewImageAlt: "Desktop screenshot of the KISS AI demo website"
-previewUrl: "https://kiss-ai.fly.dev/"
+featured: false
 links:
-  - label: "Explore the live KISS AI demo"
-    href: "https://kiss-ai.fly.dev/"
+  - label: "Read the article"
+    href: "/blog/building-an-ontology-for-a-sensitive-domain/"
 ---
 
-The Sex Toy Ontology models products, materials, anatomy, use cases, safety properties, and compatibility in a domain with inconsistent terminology. It powers the public KISS AI demo.
+The Sex Toy Ontology models products, materials, anatomy, use cases, safety properties, and compatibility in a domain with inconsistent terminology. It was the basis of KISS AI, a demo that is no longer online.
 
 ## Context
 
@@ -23,7 +20,7 @@ Product information in this domain can be fragmented, euphemistic, inconsistent,
 
 ## My role
 
-I develop the ontology and use it as a foundation for the public KISS AI demo. The work combines ontology engineering, product modeling, inclusive terminology, and explainable recommendation concepts.
+I developed the ontology and used it as the foundation of the KISS AI demo, which has since been taken down. The work combines ontology engineering, product modeling, inclusive terminology, and explainable recommendation concepts.
 
 ## Approach
 

@@ -1,0 +1,5 @@
+---
+abstract: "A tudományos tudásgráfokat egyre gyakrabban használják kutatási eredmények annotálására és összekapcsolására. Keveset tudunk azonban arról, mennyire következetesen annotálják ugyanazt a publikációt. Ez a cikk négy nagy tudományos tudásgráf (ORKG, OpenAlex, OpenAIRE és Papers with Code) kategóriáit hasonlítja össze egy kézzel összeállított, 70 MI-témájú cikkből álló referencia-adathalmazon. Megvizsgáljuk a lefedettség, a részletesség és a szemantikus egyezés különbségeit, és rámutatunk a gyakori következetlenségekre: eltérő címkékre, túl általános kifejezésekre és hiányos lefedettségre. Az elemzés szerint a kézi gondozás jó minőségű, de kevés annotációt ad, az automatikus rendszerek pedig többet fednek le, de pontatlanabbak. A munka segít megítélni, mennyire megbízhatók ezek a metaadatok, és utakat vázol a jobb együttműködés és annotálás felé."
+---
+
+A cikk azt hasonlítja össze, hogyan annotálják a tudományos tudásgráfok a feladatokat és módszereket ugyanazokban az MI-publikációkban. Megmutatja, milyen különbségek származnak az osztályozási sémákból, a szerkesztői döntésekből és az automatikus vagy kézi gondozásból.

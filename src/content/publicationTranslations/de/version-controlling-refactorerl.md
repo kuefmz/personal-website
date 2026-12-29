@@ -1,0 +1,5 @@
+---
+abstract: "Werkzeuge zur statischen Analyse von Quellcode arbeiten mit einer Zwischendarstellung des Codes, meist einem Baum oder Graphen. Diese muss für jede Version des Quellcodes aktualisiert werden. In der Entwicklung interessieren aber auch die Änderungen oder Informationen über frühere Versionen; deshalb müssen die Werkzeuge verschiedene Versionen des analysierten Codes aufbewahren. RefactorErl ist ein quelloffenes Werkzeug zur statischen Analyse und Transformation für Erlang, das Quellcode als Graph speichert und bearbeitet. Ziel unserer Forschung war eine Erweiterung des Semantic Program Graph von RefactorErl, die verschiedene Versionen des Quellcodes in einem einzigen Graphen speichern kann. Die neue Methode senkt den Speicherbedarf gegenüber den verfügbaren Behelfslösungen um 30%."
+---
+
+Diese Arbeit erweitert den Semantic Program Graph von RefactorErl, sodass mehrere Versionen des Quellcodes in einem Graphen Platz haben. Die Methode senkt den Speicherbedarf gegenüber der verfügbaren Behelfslösung um 30%.

@@ -64,6 +64,8 @@ const blog = defineCollection({
       category: z.string(),
       image: image().optional(),
       imageAlt: z.string().optional(),
+      // Files a reader gets after signing up for the newsletter, stored in public/downloads/.
+      downloads: z.array(z.object({ file: z.string(), label: z.string() })).default([]),
       linkedin: z.string().optional(),
       draft: z.boolean().default(false),
     }),
@@ -93,4 +95,23 @@ const projectUpdates = defineCollection({
   }),
 });
 
-export const collections = { projects, publications, blog, funnel, projectUpdates };
+// German and Hungarian versions, one file per language: de/<id>.md and hu/<id>.md.
+// Dates, links, tags and images always come from the English file.
+const projectTranslations = defineCollection({
+  loader: glob({ pattern: "{de,hu}/*.md", base: "./src/content/projectTranslations" }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    status: z.string(),
+    previewImageAlt: z.string().optional(),
+  }),
+});
+
+const publicationTranslations = defineCollection({
+  loader: glob({ pattern: "{de,hu}/*.md", base: "./src/content/publicationTranslations" }),
+  schema: z.object({ abstract: z.string() }),
+});
+
+export const collections = {
+  projects, publications, blog, funnel, projectUpdates, projectTranslations, publicationTranslations,
+};

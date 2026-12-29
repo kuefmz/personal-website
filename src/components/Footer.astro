@@ -5,42 +5,44 @@ import Icon from "./Icon.astro";
 import Joke from "./Joke.astro";
 import NewsletterForm from "./NewsletterForm.astro";
 import { navigation, site } from "../data/site";
+import { useI18n } from "../i18n";
+const { t, href: localHref } = useI18n(Astro.url);
 const workingTogether = (await getCollection("funnel", isScheduledPublished)).find(({ id }) => id === "working-together");
 ---
 
 <footer class="footer">
   <div class="shell footer-grid">
     <div>
-      <p class="footer-title">Have a question about something here?</p>
-      <p class="footer-mail"><a href={`mailto:${site.email}`} data-analytics-event="email_click" data-analytics-location="footer">Write me an email</a></p>
+      <p class="footer-title">{t("Have a question about something here?")}</p>
+      <p class="footer-mail"><a href={`mailto:${site.email}`} data-analytics-event="email_click" data-analytics-location="footer">{t("Write me an email")}</a></p>
     </div>
     <div class="footer-nav">
-      <p class="footer-label">Explore</p>
-      {workingTogether && <a href={workingTogether.data.route}>Work with me</a>}
+      <p class="footer-label">{t("Explore")}</p>
+      {workingTogether && <a href={workingTogether.data.route}>{t("Work with me")}</a>}
       {navigation.map(({ href, label }) => (
-        <a href={href} data-analytics-event="navigation_click" data-analytics-location="footer">{label}</a>
+        <a href={localHref(href)} data-analytics-event="navigation_click" data-analytics-location="footer">{t(label)}</a>
       ))}
     </div>
     <div class="footer-nav">
-      <p class="footer-label">Connect</p>
+      <p class="footer-label">{t("Connect")}</p>
       <a href={site.linkedin} target="_blank" rel="noreferrer" data-analytics-event="linkedin_click" data-analytics-location="footer">LinkedIn <Icon name="arrow" size={14} /></a>
       <a href={site.github} target="_blank" rel="noreferrer" data-analytics-event="github_click" data-analytics-location="footer">GitHub <Icon name="arrow" size={14} /></a>
       <a href={site.orcid} target="_blank" rel="noreferrer" data-analytics-event="research_profile_click" data-analytics-location="footer">ORCID <Icon name="arrow" size={14} /></a>
       <a href={site.googleScholar} target="_blank" rel="noreferrer" data-analytics-event="research_profile_click" data-analytics-location="footer">Google Scholar <Icon name="arrow" size={14} /></a>
       <a href={site.researchGate} target="_blank" rel="noreferrer" data-analytics-event="research_profile_click" data-analytics-location="footer">ResearchGate <Icon name="arrow" size={14} /></a>
-      <a href={`mailto:${site.email}`} data-analytics-event="email_click" data-analytics-location="footer">Email <Icon name="arrow" size={14} /></a>
+      <a href={`mailto:${site.email}`} data-analytics-event="email_click" data-analytics-location="footer">{t("Email")} <Icon name="arrow" size={14} /></a>
     </div>
   </div>
   <div class="shell footer-newsletter">
     <div>
-      <p class="footer-label">Stay in the loop</p>
-      <p>Occasional notes. No noise.</p>
+      <p class="footer-label">{t("Stay in the loop")}</p>
+      <p>{t("Occasional notes. No noise.")}</p>
     </div>
     <NewsletterForm compact />
   </div>
   <div class="shell footer-bottom">
     <span>© {new Date().getFullYear()} {site.shortName}</span>
-    <div class="colophon"><span>Designed and built in Zurich.</span><Joke>A query walks into a bar, sees two tables and asks: may I join you?</Joke></div>
+    <div class="colophon"><span>{t("Designed and built in Zurich.")}</span><Joke>{t("A query walks into a bar, sees two tables and asks: may I join you?")}</Joke></div>
   </div>
 </footer>
 
@@ -49,7 +51,7 @@ const workingTogether = (await getCollection("funnel", isScheduledPublished)).fi
     padding: clamp(52px, 6vw, 84px) 0 24px;
     border-top: 1px solid var(--line);
     background: var(--footer-bg);
-    color: #f5f7fc;
+    color: #f7f1f5;
   }
 
   .footer-grid {
@@ -60,7 +62,7 @@ const workingTogether = (await getCollection("funnel", isScheduledPublished)).fi
 
   .footer-label {
     margin: 0 0 20px;
-    color: #aeb6cc;
+    color: #c2b3bf;
     font-size: var(--t-xs);
   }
 
@@ -79,7 +81,7 @@ const workingTogether = (await getCollection("funnel", isScheduledPublished)).fi
   }
 
   .footer-mail a {
-    color: #ffe066;
+    color: #ffa8d0;
   }
 
   .footer-nav {
@@ -110,7 +112,7 @@ const workingTogether = (await getCollection("funnel", isScheduledPublished)).fi
     padding-top: 44px;
     margin-top: 44px;
     border-top: 1px solid rgba(220, 210, 245, 0.16);
-    color: #aeb6cc;
+    color: #c2b3bf;
     font-size: var(--t-xs);
   }
 
@@ -152,7 +154,7 @@ const workingTogether = (await getCollection("funnel", isScheduledPublished)).fi
 
   .footer-newsletter .footer-label {
     margin-bottom: 8px;
-    color: #aeb6cc;
+    color: #c2b3bf;
   }
 
   @media (max-width: 720px) {

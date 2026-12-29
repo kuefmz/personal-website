@@ -1,0 +1,179 @@
+---
+import { isScheduledPublished } from "../../../utils/scheduledPublication";
+import { adventOfCodeDay } from "../../../utils/adventOfCodeSeries";
+import { isBlogPublished } from "../../../utils/blogPublication";
+import { getCollection } from "astro:content";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import PageHero from "../../../components/PageHero.astro";
+import ContactCTA from "../../../components/ContactCTA.astro";
+import { absoluteUrl, breadcrumbSchema, itemListSchema } from "../../../utils/seo";
+import { useI18n, languagePaths } from "../../../i18n";
+
+export const getStaticPaths = languagePaths;
+const { locale, t, href, date } = useI18n(Astro.url);
+
+const posts = (await getCollection("blog", (post) => isBlogPublished(post) && adventOfCodeDay(post.id) === undefined)).sort(
+  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
+);
+const guides = (await getCollection("funnel", isScheduledPublished)).sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+const categories = ["All", ...new Set(posts.map(({ data }) => data.category))];
+const formatDate = (value: Date) => date(value, { day: "numeric", month: "short", year: "numeric" });
+const structuredData = [
+  breadcrumbSchema([
+    { name: t("Home"), url: absoluteUrl(href("/")) },
+    { name: t("Blog"), url: absoluteUrl(href("/blog/")) },
+  ]),
+  itemListSchema({
+    name: t("Blog posts by Jenifer Ciuciu-Kiss"),
+    items: posts.map((post) => ({
+      name: post.data.title,
+      url: absoluteUrl(href(`/blog/${post.id}/`)),
+    })),
+  }),
+];
+---
+
+<BaseLayout
+  title={t("Blog")}
+  description={t("Articles by Jenifer Ciuciu-Kiss on AI and data engineering, LLMs, RAG, document processing, knowledge graphs and software quality.")}
+  schemaType="CollectionPage"
+  structuredData={structuredData}
+>
+  <PageHero
+    eyebrow={t("Blog")}
+    title={t("Technical notes and research insights.")}
+    intro={t("Short articles on AI engineering, document processing, knowledge graphs, research software, open-source work, and building dependable systems.")}
+  />
+  <section class="section-compact blog-index">
+    <div class="shell">
+      <div class="filters" role="group" aria-label={t("Filter blog posts by category")}>
+        {categories.map((category) => <button class:list={["filter", { active: category === "All" }]} data-filter={category}>{t(category)}</button>)}
+      </div>
+      {locale !== "en" && <p class="english-only">{t("The articles are in English for now.")}</p>}
+      <div class="post-list" lang="en">
+        {
+          posts.map((post) => (
+            <article class="post" data-category={post.data.category}>
+              <p class="post-date">{formatDate(post.data.publishedAt)}</p>
+              <div>
+                <p class="post-meta">{t(post.data.category)}</p>
+                <h2><a href={href(`/blog/${post.id}/`)} data-analytics-event="article_click" data-analytics-location="writing_index">{post.data.title}</a></h2>
+                <p>{post.data.description}</p>
+                <ul class="tag-list">{post.data.tags.map((tag) => <li class="tag">{tag}</li>)}</ul>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+  {guides.length > 0 && (
+    <section class="section-compact">
+      <div class="narrow">
+        <h2>{t("Examples and working together")}</h2>
+        <ul>
+          {guides.map(({ data }) => <li><a href={data.route}>{data.title}</a><p>{data.description}</p></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+  <ContactCTA />
+</BaseLayout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-filter]");
+  const posts = document.querySelectorAll<HTMLElement>("[data-category]");
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const filter = button.dataset.filter;
+      buttons.forEach((item) => item.classList.toggle("active", item === button));
+      posts.forEach((post) => {
+        post.hidden = filter !== "All" && post.dataset.category !== filter;
+      });
+    });
+  });
+</script>
+
+<style>
+  .blog-index {
+    border-top: 1px solid var(--line);
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 32px;
+  }
+
+  .filter {
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: var(--t-xs);
+  }
+
+  .filter.active,
+  .filter:hover {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: white;
+  }
+
+  .post {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 26px;
+    padding: 34px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .post:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .post-date,
+  .post-meta {
+    color: var(--faint);
+    font-size: var(--t-xs);
+  }
+
+  .post h2 {
+    max-width: 850px;
+    margin: 8px 0 14px;
+    font-size: var(--t-xl);
+    font-weight: 500;
+    line-height: 1.05;
+  }
+
+  .post h2 a {
+    text-decoration: none;
+  }
+
+  .post h2 a:hover {
+    color: var(--accent-dark);
+  }
+
+  .post div > p:not(.post-meta) {
+    max-width: 700px;
+    margin-bottom: 20px;
+    color: var(--muted);
+  }
+
+  [hidden] {
+    display: none;
+  }
+
+  @media (max-width: 600px) {
+    .post {
+      grid-template-columns: 1fr;
+    }
+
+    .post-date {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

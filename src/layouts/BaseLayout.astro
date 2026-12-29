@@ -2,6 +2,7 @@
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import "../styles/global.css";
+import { basePath, isTranslated, localize, locales, useI18n } from "../i18n";
 import { site } from "../data/site";
 import {
   canonicalUrl as buildCanonicalUrl,
@@ -24,24 +25,27 @@ interface Props {
   canonicalUrl?: string;
   schemaType?: "WebPage" | "ProfilePage" | "AboutPage" | "CollectionPage" | "ContactPage";
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
-  lang?: "en" | "de" | "hu";
-  alternates?: Partial<Record<"en" | "de" | "hu" | "x-default", string>>;
 }
 
 const {
   title,
-  description = site.description,
+  description: givenDescription,
   image = "/images/og-default.png",
-  imageAlt = `${site.shortName}, AI and data engineer in Zurich`,
+  imageAlt: givenImageAlt,
   type = "website",
   noindex = false,
   titleSuffix = true,
   canonicalUrl,
   schemaType = "WebPage",
   structuredData,
-  lang = "en",
-  alternates,
 } = Astro.props;
+const { locale: lang, t } = useI18n(Astro.url);
+const description = givenDescription ?? t(site.description);
+const imageAlt = givenImageAlt ?? t("Jenifer Ciuciu-Kiss, AI and data engineer in Zurich");
+const englishPath = basePath(Astro.url.pathname);
+const alternates = isTranslated(englishPath)
+  ? [...locales.map((locale) => [locale, localize(locale, englishPath)]), ["x-default", englishPath]]
+  : [];
 // Search results cut titles at around 60 characters, so long ones go without the name.
 const suffixedTitle = `${title} | ${site.shortName}`;
 const pageTitle = title ? (titleSuffix && suffixedTitle.length <= 62 ? suffixedTitle : title) : `${site.name} | ${site.title}`;
@@ -51,7 +55,6 @@ const extraStructuredData = structuredData
   ? (Array.isArray(structuredData) ? structuredData : [structuredData]).map(stripSchemaContext)
   : [];
 const ogLocale = lang === "de" ? "de_DE" : lang === "hu" ? "hu_HU" : "en_US";
-const skipLabel = lang === "de" ? "Zum Inhalt springen" : lang === "hu" ? "Ugrás a tartalomra" : "Skip to content";
 const schemaGraph = {
   "@context": "https://schema.org",
   "@graph": [
@@ -64,7 +67,7 @@ const schemaGraph = {
 ---
 
 <!doctype html>
-<html lang={lang} data-theme="light">
+<html lang={lang} data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
@@ -98,9 +101,9 @@ const schemaGraph = {
       (() => {
         try {
           const savedTheme = localStorage.getItem("site-theme-v2");
-          document.documentElement.dataset.theme = savedTheme === "dark" ? "dark" : "light";
+          document.documentElement.dataset.theme = savedTheme === "light" ? "light" : "dark";
         } catch {
-          document.documentElement.dataset.theme = "light";
+          document.documentElement.dataset.theme = "dark";
         }
       })();
     </script>
@@ -110,13 +113,13 @@ const schemaGraph = {
     <meta name="description" content={description} />
     <meta name="p:domain_verify" content="4da6a77cba9a605b2f821a2d71bf138c" />
     <link rel="canonical" href={canonical} />
-    {alternates && Object.entries(alternates).map(([hreflang, href]) => (
+    {alternates.map(([hreflang, href]) => (
       <link rel="alternate" hreflang={hreflang} href={new URL(href, site.url)} />
     ))}
     <link rel="icon" href="/favicon.ico?v=4" sizes="48x48" />
     <link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#17121b" />
     <link rel="alternate" type="application/rss+xml" title={`${site.shortName} RSS`} href="/rss.xml" />
     <meta property="og:type" content={type} />
     <meta property="og:locale" content={ogLocale} />
@@ -189,7 +192,7 @@ const schemaGraph = {
         });
       })();
     </script>
-    <a class="skip-link" href="#main-content">{skipLabel}</a>
+    <a class="skip-link" href="#main-content">{t("Skip to content")}</a>
     <Header />
     <main id="main-content">
       <slot />

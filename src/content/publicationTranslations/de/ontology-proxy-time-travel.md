@@ -1,0 +1,5 @@
+---
+abstract: "Dieser Artikel stellt Konzept und Umsetzung eines Ontologie-Proxys vor, der das Web der Ontologien zugänglicher und zuverlässiger macht. Er geht Probleme wie tote Links, widersprüchliche Versionen und Kommunikationsfehler an. Der Proxy hat einen Zeitreisemodus auf Basis von DBpedia Archivo, der Zugang zu archivierten, versionierten Ständen von Ontologien gibt. So lassen sich Ausfälle auffangen und ein einheitlicher Zustand zu einem bestimmten Zeitpunkt nachbilden. Das unterstützt reproduzierbare Forschung und verbessert die FAIRness von Ontologien und zugehörigen (Meta-)Daten, ohne dass Anwendungen angepasst werden müssen. Erste Evaluationen zeigen deutlich höhere Erfolgsquoten beim Abruf von Ontologien und damit das Potenzial des Proxys, Zugangshürden abzubauen."
+---
+
+Die Arbeit stellt einen Proxy vor, der einspringt, wenn Ontologien nicht erreichbar sind, und historische Versionen abruft. Sie überträgt die Forschung zur DBpedia Ontology Time Machine auf eine zuverlässigere Infrastruktur für das Semantic Web.
