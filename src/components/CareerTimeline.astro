@@ -81,6 +81,7 @@ const yearWidth = `${(100 / span).toFixed(3)}%`;
       {years.map((year) => <span style={`left:${at(year)}`}><i>{String(year).slice(0, 2)}</i>{String(year).slice(2)}</span>)}
     </div>
   </div>
+  <p class="axis-name">{t("Year")}</p>
 
   <p class="readout" data-default={hint}>{hint}</p>
   <p class="note">{t("Hatched bars: only the years are public, so the whole years are drawn.")}</p>
@@ -251,6 +252,12 @@ const yearWidth = `${(100 / span).toFixed(3)}%`;
 
   .axis i {
     font-style: normal;
+  }
+
+  .axis-name {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--t-sm);
   }
 
   .readout,

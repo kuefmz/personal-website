@@ -60,22 +60,14 @@ export const prices = {
   ],
 };
 
-// https://github.com/kuefmz/aoc_2026, commit f3d802f: lines in dayN/mysol.py and dayN/aisol.py that are
-// not blank. The run times in the text are in /blog/advent-of-code-2026-day-3/.
-export const adventOfCode: { day: number; mine?: number; chatgpt: number }[] = [
-  { day: 1, mine: 38, chatgpt: 19 },
-  { day: 2, mine: 66, chatgpt: 31 },
-  { day: 3, mine: 68, chatgpt: 32 },
-  { day: 4, chatgpt: 50 },
-  { day: 5, chatgpt: 54 },
-  { day: 6, chatgpt: 99 },
-  { day: 7, chatgpt: 112 },
-  { day: 8, chatgpt: 39 },
-  { day: 9, chatgpt: 138 },
-  { day: 10, chatgpt: 129 },
-  { day: 11, chatgpt: 73 },
-  { day: 12, chatgpt: 125 },
-];
+// Advent of Code 2026, days 1 to 3 added up. Run times: the results tables in
+// /blog/advent-of-code-2026-day-1/, -day-2/ and -day-3/ (544.4 µs + 120 µs + 37.9 s against
+// 540.4 µs + 136 µs + 35.5 ms). Lines that are not blank: dayN/mysol.py and dayN/aisol.py in
+// https://github.com/kuefmz/aoc_2026, commit f3d802f (38 + 66 + 68 against 19 + 31 + 32).
+export const adventOfCode = {
+  seconds: { mine: 37.9, chatgpt: 0.04 },
+  lines: { mine: 172, chatgpt: 82 },
+};
 
 // Countries: Hungary, Spain and Switzerland (education and work entries in src/data/site.ts).
 export const life = { countries: 3 };

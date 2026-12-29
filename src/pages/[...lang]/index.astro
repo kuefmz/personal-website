@@ -4,6 +4,7 @@ import { getCollection } from "astro:content";
 import { getProjects } from "../../utils/projectContent";
 import { getPublications } from "../../utils/publicationContent";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import ChartAxis from "../../components/ChartAxis.astro";
 import CareerTimeline from "../../components/CareerTimeline.astro";
 import Joke from "../../components/Joke.astro";
 import { site } from "../../data/site";
@@ -29,7 +30,8 @@ const posts = (await getCollection("blog", isBlogPublished)).sort(
   (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
 );
 
-const [latestProject] = projects;
+// Orgelia is the project Jenifer wants to show here, although newer ones exist.
+const latestProject = projects.find(({ id }) => id === "orgelia") ?? projects[0];
 const [latestPublication] = publications;
 const [latestPost] = posts;
 const latest = [
@@ -143,28 +145,25 @@ const structuredData = [
 
       <article class="result">
         <div class="result-text">
-          <h3>{t("Twelve puzzles, ChatGPT and me")}</h3>
-          <p>{t("Every December, Advent of Code opens a new programming puzzle each day. ChatGPT wrote a solution for all {days}, and I wrote my own for the first {mine} to compare. On day 3 its code took 0.04 seconds and mine took 38, which taught me to look twice at a loop inside a loop.", { days: adventOfCode.length, mine: adventOfCode.filter((item) => item.mine).length })}</p>
+          <h3>{t("ChatGPT was about 1,000 times faster than me")}</h3>
+          <p>{t("I solved the first three puzzles of Advent of Code 2026 myself and gave the same ones to ChatGPT. Its code needed {fast} seconds for all three. Mine needed {slow} seconds and twice as many lines. Almost all of that time went into the third puzzle, where my code searched the same long list again and again.", { fast: number.format(0.04), slow: 38 })}</p>
           <a class="text-link" href="/blog/advent-of-code-2026/" data-analytics-event="article_click" data-analytics-location="home_results">{t("Read how we compared")}</a>
         </div>
         <figure class="chart">
-          <figcaption>
-            {t("Lines of code per puzzle")}
-            <span class="key"><i class="me"></i>{t("Me")}</span>
-            <span class="key"><i class="gpt"></i>ChatGPT</span>
-          </figcaption>
-          <ol class="puzzles">
-            {adventOfCode.map((item) => (
-              <li class:list={{ both: item.mine }}>
-                <span class="pair">
-                  {item.mine && <span><b class="num"><span class="sr-only">{t("Me")}: </span>{item.mine}</b><i class="me" style={`height:${item.mine}px`}></i></span>}
-                  <span><b class="num"><span class="sr-only">ChatGPT: </span>{item.chatgpt}</b><i class="gpt" style={`height:${item.chatgpt}px`}></i></span>
-                </span>
-                <span><span class="sr-only">{t("Day")} </span>{item.day}</span>
-              </li>
-            ))}
-          </ol>
-          <p class="source">{t("Day 1 to day 12, blank lines not counted. The solutions for days 4 to 12 are tested with examples, not with my own puzzle input.")}</p>
+          <figcaption>{t("Three puzzles, ChatGPT and me")}</figcaption>
+          {[
+            { label: t("Run time in seconds"), values: adventOfCode.seconds, max: 40, step: 10 },
+            { label: t("Lines of code"), values: adventOfCode.lines, max: 200, step: 50 },
+          ].map(({ label, values, max, step }) => (
+            <>
+              <dl class="bars topics duel">
+                <div><dt>{t("Me")}</dt><dd><span class="hbar" style={`width:${percent(values.mine, max)}%`}></span><b class="num">{number.format(values.mine)}</b></dd></div>
+                <div><dt>ChatGPT</dt><dd><span class="hbar other" style={`width:${percent(values.chatgpt, max)}%`}></span><b class="num">{number.format(values.chatgpt)}</b></dd></div>
+              </dl>
+              <ChartAxis {max} {step} {label} align="topics" />
+              <div class="axis-gap"></div>
+            </>
+          ))}
           <Joke>{t("Why did the elf bring a ladder to Advent of Code? To get to the next level.")}</Joke>
         </figure>
       </article>
@@ -176,7 +175,11 @@ const structuredData = [
           <a class="text-link" href={href("/projects/orgelia/")} data-analytics-event="project_click" data-analytics-location="home_results">{t("How Orgelia works")}</a>
         </div>
         <figure class="chart">
-          <figcaption>{t("Middle price per category, cheapest and dearest of three shops")}</figcaption>
+          <figcaption>
+            {t("Middle price per category")}
+            <span class="key"><i class="gpt"></i>{t("Cheapest shop")}</span>
+            <span class="key"><i class="me"></i>{t("Most expensive shop")}</span>
+          </figcaption>
           <div class="race">
             {prices.rows.map((row) => (
               <div class="lane">
@@ -190,7 +193,8 @@ const structuredData = [
               </div>
             ))}
           </div>
-          <p class="source" set:html={t('In Swiss francs, 29 December 2026. The shops sell different products, so this is the price level and not a comparison of the same item. The category names are shortened here, the full list is on <a href="{url}">orgelia.com</a>.', { url: prices.href })} />
+          <ChartAxis max={prices.max} step={50} label={t("Price in Swiss francs")} align="lanes" />
+          <p class="source" set:html={t('Prices from 29 December 2026. The shops sell different products, so this is the price level and not a comparison of the same item. The category names are shortened here, the full list is on <a href="{url}">orgelia.com</a>.', { url: prices.href })} />
           <Joke>{t("Why did the price tag go to therapy? It felt marked down.")}</Joke>
         </figure>
       </article>
@@ -208,6 +212,7 @@ const structuredData = [
               <div><dt>{item.name}</dt><dd><span class="hbar" style={`width:${item.percent}%`}></span><b class="num">{item.percent}%</b></dd></div>
             ))}
           </dl>
+          <ChartAxis max={100} step={25} unit="%" label={t("Labels that were right, in percent")} />
           <Joke>{t("Four databases walk into a bar. The bartender asks what they are having, and gets four different categories.")}</Joke>
         </figure>
       </article>
@@ -233,9 +238,13 @@ const structuredData = [
               <dd><span class="hbar other" style={`width:${percent(otherSites.clicks, siteMax)}%`}></span><b class="num">{otherSites.clicks}</b></dd>
             </div>
           </dl>
+          <ChartAxis max={siteMax} step={50} label={t("Clicks in three months")} align="sites" />
         </figure>
         <figure class="chart">
           <figcaption>{t("Clicks per month, all {sites}", { sites: siteCount })}</figcaption>
+          <div class="month-plot">
+            <span class="y-name">{t("Clicks")}</span>
+            {[0, 100, 200].map((tick) => <span class="y-tick" style={`bottom:${28 + percent(tick, monthMax) * 1.4}px`} aria-hidden="true">{tick}</span>)}
           <ol class="months">
             {clicksByMonth.map((item) => (
               <li>
@@ -245,6 +254,8 @@ const structuredData = [
               </li>
             ))}
           </ol>
+          </div>
+          <p class="x-name">{t("Month in 2026")}</p>
           <Joke>{t("Why did the SEO expert cross the road? To get more traffic.")}</Joke>
         </figure>
       </div>
@@ -259,16 +270,17 @@ const structuredData = [
       <div class="habits-grid">
         <div>
           <h2 class="section-title">{t("What I build with")}</h2>
-          <p class="source">{t("Four AI tools and one human. This is who gets the blame when something breaks.")}</p>
-          <dl class="bars topics blame">
+          <p class="source">{t("Four AI tools and one human. This is roughly who gets the blame when something breaks. Measured by gut feeling.")}</p>
+          <dl class="bars topics">
             {["ChatGPT", "Codex", "Claude", "Muse"].map((name) => (
-              <div><dt>{name}</dt><dd><span class="hbar other"></span><b class="num">0%</b></dd></div>
+              <div><dt>{name}</dt><dd><span class="hbar other" style="width:10%"></span><b class="num">10%</b></dd></div>
             ))}
             <div class="human">
               <dt>{t("Me")}</dt>
-              <dd><span class="hbar"><b class="num">100%</b><img src="/images/jenifer-ciuciu-kiss.jpg" alt="" width="900" height="1200" loading="lazy" /></span></dd>
+              <dd><span class="hbar" style="width:60%"><img src="/images/jenifer-ciuciu-kiss.jpg" alt="" width="900" height="1200" loading="lazy" /></span><b class="num">60%</b></dd>
             </div>
           </dl>
+          <ChartAxis max={100} step={25} unit="%" label={t("Share of the blame, in percent")} align="topics" />
           <p class="source verdict">{t("I am also the only one on the team who needs sleep, and the only one who runs half marathons.")}</p>
           <Joke>{t("Why did the four AI tools hire a human? Somebody had to say sorry.")}</Joke>
         </div>
@@ -280,6 +292,7 @@ const structuredData = [
               <div><dt>{t(topic)}</dt><dd><span class="hbar" style={`width:${percent(count, topicMax)}%`}></span><b class="num">{count}</b></dd></div>
             ))}
           </dl>
+          <ChartAxis max={topicMax} step={topicMax > 25 ? 10 : 5} label={t("Number of articles")} align="topics" />
         </div>
       </div>
 
@@ -583,46 +596,12 @@ const structuredData = [
     line-height: 1.25;
   }
 
-  .puzzles {
-    display: flex;
-    gap: 4px;
-    align-items: end;
-    padding: 0;
-    margin: 0;
-    list-style: none;
-    font-size: var(--t-sm);
-    text-align: center;
+  .axis-gap {
+    height: 12px;
   }
 
-  .puzzles li {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-
-  .puzzles .both {
-    flex-grow: 1.7;
-  }
-
-  .pair {
-    display: flex;
-    gap: 2px;
-    align-items: end;
-    border-bottom: 1px solid var(--line-strong);
-  }
-
-  .pair > span {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-
-  .pair i {
-    display: block;
-    border-radius: 4px 4px 0 0;
-  }
-
-  .pair .num {
-    font-size: var(--t-xs);
-    line-height: 1.6;
+  .duel .hbar {
+    min-width: 3px;
   }
 
   .chart .source {
@@ -664,6 +643,48 @@ const structuredData = [
   .months li {
     display: grid;
     gap: 4px;
+  }
+
+  .month-plot {
+    position: relative;
+    padding-left: 40px;
+  }
+
+  .months li > :last-child {
+    height: 24px;
+    line-height: 24px;
+  }
+
+  .y-tick {
+    position: absolute;
+    left: 0;
+    width: 28px;
+    text-align: right;
+    transform: translateY(50%);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    line-height: 1.3;
+  }
+
+  .months {
+    position: relative;
+  }
+
+  .y-name,
+  .x-name {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  .y-name {
+    position: relative;
+    left: -40px;
+  }
+
+  .x-name {
+    padding-left: 40px;
   }
 
   .column {
@@ -710,11 +731,7 @@ const structuredData = [
     padding-right: 40px;
   }
 
-  .blame .other {
-    width: 3px;
-  }
-
-  .blame .human {
+  .human {
     margin-top: 12px;
   }
 
@@ -723,28 +740,19 @@ const structuredData = [
     font-weight: 700;
   }
 
-  .human dd {
-    padding: 0;
-  }
-
   .human .hbar {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
+    justify-content: flex-end;
     height: 136px;
     overflow: hidden;
-    color: var(--on-mark);
-    background: var(--mark);
   }
 
   .human .num {
-    padding-left: 20px;
-    font-size: var(--t-xl);
+    font-size: var(--t-lg);
   }
 
   .human img {
-    width: 120px;
+    width: min(112px, 80%);
     height: 100%;
     object-fit: cover;
     object-position: 50% 28%;
