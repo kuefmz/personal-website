@@ -16,6 +16,7 @@ work, a sentence with live counts, then three results drawn as charts. Every num
 | Ink | Navy | Reads as pen ink, softer than black. |
 | Highlighter | Yellow, only behind live counts, open jokes and one footer link | Marks a figure the way you would on a printout. Never a background or a chart colour. |
 | Data colour | Ballpoint blue for Jenifer's own work, grey for anything compared with it | One meaning per colour. Bars and dots are always labelled as well. |
+| Logo | The hand-drawn JK with a pink graph, with the name beside it | The only pink on the page. `public/images/logo.webp` and `logo-on-dark.webp` are swapped by theme in `BrandMark.astro`. |
 | Sizes | Seven, `--t-xs` to `--t-2xl` | Replaced more than thirty. Nothing is smaller than 13px. |
 | Corners | 6px controls and pictures, 2 to 4px marks | |
 | Motion | Colour changes and a small press | Nothing hides, slides in or counts up. |

@@ -113,7 +113,9 @@ const schemaGraph = {
     {alternates && Object.entries(alternates).map(([hreflang, href]) => (
       <link rel="alternate" hreflang={hreflang} href={new URL(href, site.url)} />
     ))}
-    <link rel="icon" href="/favicon.ico?v=3" sizes="any" />
+    <link rel="icon" href="/favicon.ico?v=4" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#ffffff" />
     <link rel="alternate" type="application/rss+xml" title={`${site.shortName} RSS`} href="/rss.xml" />
     <meta property="og:type" content={type} />
