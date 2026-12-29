@@ -354,9 +354,9 @@
     ],
     "kind": "plot",
     "width": 880,
-    "height": 935,
+    "height": 961,
     "smallWidth": 480,
-    "smallHeight": 385
+    "smallHeight": 425
   },
   "pdf-document-processing-python-pipeline": {
     "caption": "Decide per page. A PDF can have a perfect text layer on page one and a photo on page two.",

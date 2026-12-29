@@ -157,8 +157,8 @@ ax.set_ylim(-1, 1); ax.axis("off")
 plt.show()
 @@ orgelia-product-comparison-platform-architecture | The middle price in the cheapest and the dearest of three Swiss shops, by category.
 %% md
-# Same shelf, different price tags
-Middle prices in Swiss francs, read from orgelia.com on 29 December 2026. The shops sell different products, so this is the price level and not the same item.
+# The same kind of product, different prices
+Middle prices in Swiss francs, read from orgelia.com on 29 December 2026. The shops sell different products, so this is the price level and not the same item. The category names are shortened.
 %% show csv=orgelia-price-levels
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -166,7 +166,7 @@ import matplotlib.pyplot as plt
 prices = pd.DataFrame({
     "cheapest shop": [69.90, 29.90, 21.92, 16.90, 24.90],
     "dearest shop": [129.00, 79.90, 44.90, 39.90, 32.40],
-}, index=["Vibrators", "Lingerie", "Massage oils", "Lubricants", "Sex games"])
+}, index=["Wellness devices", "Lingerie", "Massage oils", "Personal care", "Games for couples"])
 
 fig, ax = plt.subplots(figsize=(7, 2.7))
 ax.hlines(prices.index, prices["cheapest shop"], prices["dearest shop"], color="C2", lw=4)

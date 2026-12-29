@@ -47,23 +47,34 @@ export const annotations = {
 
 // https://orgelia.com/compare/, read on 29 December 2026. Middle price per category in the
 // cheapest and the most expensive of three Swiss shops. The shops sell different products.
+// The category names are shortened for this page.
 export const prices = {
   href: "https://orgelia.com/compare/",
   max: 160,
   rows: [
-    { category: "Vibrators", low: 69.9, high: 129 },
+    { category: "Wellness devices", low: 69.9, high: 129 },
     { category: "Lingerie", low: 29.9, high: 79.9 },
     { category: "Massage oils", low: 21.92, high: 44.9 },
-    { category: "Lubricants", low: 16.9, high: 39.9 },
-    { category: "Sex games", low: 24.9, high: 32.4 },
+    { category: "Personal care", low: 16.9, high: 39.9 },
+    { category: "Games for couples", low: 24.9, high: 32.4 },
   ],
 };
 
-// Work experience section of the public CV (/assets/jenifer_tabita_ciuciu_kiss_cv.pdf).
-export const improvements = [
-  { factor: 3, what: "Faster database queries", where: "Parquery, as an intern" },
-  { factor: 2, what: "More accurate data from PDFs", where: "Sense6" },
-  { factor: 2, what: "Faster manual reporting", where: "UBS" },
+// https://github.com/kuefmz/aoc_2026, commit f3d802f: lines in dayN/mysol.py and dayN/aisol.py that are
+// not blank. The run times in the text are in /blog/advent-of-code-2026-day-3/.
+export const adventOfCode: { day: number; mine?: number; chatgpt: number }[] = [
+  { day: 1, mine: 38, chatgpt: 19 },
+  { day: 2, mine: 66, chatgpt: 31 },
+  { day: 3, mine: 68, chatgpt: 32 },
+  { day: 4, chatgpt: 50 },
+  { day: 5, chatgpt: 54 },
+  { day: 6, chatgpt: 99 },
+  { day: 7, chatgpt: 112 },
+  { day: 8, chatgpt: 39 },
+  { day: 9, chatgpt: 138 },
+  { day: 10, chatgpt: 129 },
+  { day: 11, chatgpt: 73 },
+  { day: 12, chatgpt: 125 },
 ];
 
 // Countries: Hungary, Spain and Switzerland (education and work entries in src/data/site.ts).
