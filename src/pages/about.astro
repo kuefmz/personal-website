@@ -269,9 +269,7 @@ const structuredData = [
   .portrait figcaption {
     margin-top: 12px;
     color: var(--faint);
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    text-transform: uppercase;
+    font-size: var(--t-xs);
   }
 
   .bio-copy {
@@ -284,15 +282,12 @@ const structuredData = [
 
   .bio-copy > h2 {
     margin: 32px 0 8px;
-    font-size: 0.78rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: var(--t-base);
   }
 
   .bio-copy > p {
     margin: 0 0 1.2em;
-    font-size: clamp(1.02rem, 1.6vw, 1.3rem);
-    letter-spacing: -0.025em;
+    font-size: var(--t-md);
     line-height: 1.55;
   }
 
@@ -317,12 +312,10 @@ const structuredData = [
   .about-jump-nav a {
     padding: 7px 10px;
     border: 1px solid var(--line);
-    border-radius: 999px;
+    border-radius: 4px;
     color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
+    font-size: var(--t-xs);
     text-decoration: none;
-    text-transform: uppercase;
   }
 
   .about-jump-nav a:hover {
@@ -331,8 +324,9 @@ const structuredData = [
   }
 
   .research-links a {
+    padding-block: 4px;
     color: var(--muted);
-    font-size: 0.78rem;
+    font-size: var(--t-xs);
     font-weight: 600;
   }
 
@@ -358,9 +352,7 @@ const structuredData = [
   .timeline-org,
   .education-item > p {
     color: var(--faint);
-    font-family: var(--font-mono);
-    font-size: 0.67rem;
-    text-transform: uppercase;
+    font-size: var(--t-xs);
   }
 
   .timeline-item h3,
@@ -369,7 +361,7 @@ const structuredData = [
   }
 
   .timeline-item h3 {
-    font-size: 1.2rem;
+    font-size: var(--t-md);
   }
 
   .timeline-org {
@@ -378,7 +370,7 @@ const structuredData = [
 
   .timeline-summary {
     color: var(--muted);
-    font-size: 0.9rem;
+    font-size: var(--t-sm);
   }
 
   .education-section {
@@ -400,7 +392,7 @@ const structuredData = [
   .cv-copy p {
     margin: 0;
     color: var(--muted);
-    font-size: clamp(1rem, 1.4vw, 1.18rem);
+    font-size: var(--t-md);
     line-height: 1.65;
   }
 
@@ -413,17 +405,17 @@ const structuredData = [
 
   .education-item h3 {
     margin: 10px 0 4px;
-    font-size: 1.35rem;
+    font-size: var(--t-md);
   }
 
   .education-item strong {
-    font-size: 0.88rem;
+    font-size: var(--t-sm);
   }
 
   .education-item span {
     margin-top: 12px;
     color: var(--muted);
-    font-size: 0.88rem;
+    font-size: var(--t-sm);
   }
 
   .skill-grid {
@@ -446,9 +438,8 @@ const structuredData = [
   .skills-heading h2 {
     margin: 0;
     color: var(--muted);
-    font-size: clamp(1.05rem, 1.8vw, 1.35rem);
+    font-size: var(--t-md);
     font-weight: 400;
-    letter-spacing: -0.02em;
   }
 
   .skill-group {
@@ -462,7 +453,7 @@ const structuredData = [
 
   .skill-group h3 {
     margin: 3px 0 0;
-    font-size: 0.92rem;
+    font-size: var(--t-sm);
     line-height: 1.35;
   }
 
@@ -472,7 +463,7 @@ const structuredData = [
 
   .skill-group :global(.tag) {
     padding: 6px 9px;
-    font-size: 0.58rem;
+    font-size: var(--t-xs);
   }
 
   @media (max-width: 760px) {
@@ -518,19 +509,19 @@ const structuredData = [
     .interest-card {
       padding: 24px;
       border: 1px solid var(--line);
-      border-radius: 18px;
+      border-radius: 6px;
       background: var(--panel);
     }
 
     .interest-card h3 {
       margin: 0 0 10px;
-      font-size: 1rem;
+      font-size: var(--t-base);
     }
 
     .interest-card p {
       margin: 0;
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: var(--t-sm);
       line-height: 1.6;
     }
   }

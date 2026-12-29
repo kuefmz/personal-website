@@ -10,8 +10,8 @@ const workingTogether = (await getCollection("funnel", isScheduledPublished)).fi
 <footer class="footer">
   <div class="shell footer-grid">
     <div>
-      <p class="footer-kicker">AI · Knowledge Graphs · Ontology Engineering</p>
-      <p class="footer-title">Building intelligent systems from complex knowledge.</p>
+      <p class="footer-title">Have a question about something here?</p>
+      <p class="footer-mail"><a href={`mailto:${site.email}`} data-analytics-event="email_click" data-analytics-location="footer">Write me an email</a></p>
     </div>
     <div class="footer-nav">
       <p class="footer-label">Explore</p>
@@ -47,9 +47,7 @@ const workingTogether = (await getCollection("funnel", isScheduledPublished)).fi
   .footer {
     padding: clamp(52px, 6vw, 84px) 0 24px;
     border-top: 1px solid var(--line);
-    background:
-      radial-gradient(circle at 80% 10%, rgba(228, 44, 171, 0.1), transparent 28rem),
-      var(--footer-bg);
+    background: var(--footer-bg);
     color: #f8f7fc;
   }
 
@@ -59,22 +57,28 @@ const workingTogether = (await getCollection("funnel", isScheduledPublished)).fi
     gap: 36px;
   }
 
-  .footer-kicker,
   .footer-label {
     margin: 0 0 20px;
-    color: #9893a8;
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    color: #b3aecb;
+    font-size: var(--t-xs);
   }
 
   .footer-title {
+    font-variation-settings: var(--casual);
+    font-weight: 750;
     max-width: 680px;
     margin: 0;
-    font-size: clamp(1.75rem, 3.8vw, 3.5rem);
-    letter-spacing: -0.055em;
-    line-height: 1;
+    font-size: var(--t-xl);
+    line-height: 1.15;
+  }
+
+  .footer-mail {
+    margin: 16px 0 0;
+    font-size: var(--t-md);
+  }
+
+  .footer-mail a {
+    color: #ff9dc6;
   }
 
   .footer-nav {
@@ -89,7 +93,8 @@ const workingTogether = (await getCollection("funnel", isScheduledPublished)).fi
     align-items: center;
     gap: 6px;
     color: var(--footer-text);
-    font-size: 0.9rem;
+    min-height: 28px;
+    font-size: var(--t-sm);
     text-decoration: none;
   }
 
@@ -104,9 +109,8 @@ const workingTogether = (await getCollection("funnel", isScheduledPublished)).fi
     padding-top: 44px;
     margin-top: 44px;
     border-top: 1px solid rgba(220, 210, 245, 0.16);
-    color: #8e899d;
-    font-family: var(--font-mono);
-    font-size: 0.64rem;
+    color: #b3aecb;
+    font-size: var(--t-xs);
   }
 
   .footer-newsletter {
@@ -126,7 +130,7 @@ const workingTogether = (await getCollection("funnel", isScheduledPublished)).fi
 
   .footer-newsletter .footer-label {
     margin-bottom: 8px;
-    color: #9893a8;
+    color: #b3aecb;
   }
 
   @media (max-width: 720px) {

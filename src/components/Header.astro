@@ -22,7 +22,7 @@ const localizedNavigation = [
   <div class="shell header-inner">
     <a class="brand" href={homeHref} aria-label="Jenifer Ciuciu-Kiss, home">
       <BrandMark size={36} />
-      <span class="brand-name">Jenifer<br />Ciuciu-Kiss</span>
+      <span class="brand-name">Jenifer Ciuciu-Kiss</span>
     </a>
 
     <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav">
@@ -58,7 +58,7 @@ const localizedNavigation = [
         data-analytics-event="contact_click"
         data-analytics-location="header"
       >
-        {labels.contact} <Icon name="arrow" size={16} />
+        {labels.contact}
       </a>
     </nav>
   </div>
@@ -101,9 +101,7 @@ const localizedNavigation = [
   .site-header {
     position: relative;
     z-index: 20;
-    border-bottom: 1px solid var(--line);
     background: var(--header-bg);
-    backdrop-filter: blur(16px);
   }
 
   .header-inner {
@@ -118,20 +116,17 @@ const localizedNavigation = [
     display: flex;
     align-items: center;
     gap: 12px;
-    font-size: 0.78rem;
+    font-size: var(--t-xs);
     font-weight: 600;
-    letter-spacing: -0.02em;
     line-height: 1.1;
     text-decoration: none;
   }
 
   .brand-name {
     color: var(--ink);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.16em;
-    line-height: 1.35;
-    text-transform: uppercase;
+    font-size: var(--t-base);
+    font-variation-settings: var(--casual);
+    font-weight: 750;
   }
 
   .site-nav {
@@ -141,15 +136,22 @@ const localizedNavigation = [
   }
 
   .site-nav > a {
-    color: var(--muted);
-    font-size: 0.78rem;
-    font-weight: 600;
+    padding-block: 10px;
+    color: var(--ink);
+    font-size: var(--t-sm);
+    font-weight: 500;
     text-decoration: none;
   }
 
   .site-nav > a:hover,
   .site-nav > a[aria-current="page"] {
-    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.4em;
+  }
+
+  .site-nav > a:active {
+    color: var(--accent-dark);
   }
 
   .language-switcher {
@@ -159,52 +161,49 @@ const localizedNavigation = [
   }
 
   .language-switcher a {
-    padding: 5px 6px;
-    border-radius: 6px;
-    color: var(--faint);
-    font-family: var(--font-mono);
-    font-size: 0.6rem;
+    padding: 8px 6px;
+    border-radius: 4px;
+    color: var(--ink);
+    font-size: var(--t-xs);
     text-decoration: none;
   }
 
   .language-switcher a:hover,
   .language-switcher a[aria-current="page"] {
-    background: var(--accent-soft);
-    color: var(--accent-dark);
+    background: var(--paper);
   }
 
   .theme-toggle {
     display: grid;
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     place-items: center;
     padding: 0;
-    border: 1px solid var(--line);
+    border: 0;
     border-radius: 50%;
-    background: var(--panel);
-    color: var(--accent-dark);
+    background: transparent;
+    color: var(--ink);
     cursor: pointer;
   }
 
-  .theme-toggle:hover,
-  .theme-toggle.is-light {
-    border-color: var(--accent);
-    background: var(--accent-soft);
+  .theme-toggle:hover {
+    background: var(--field-line);
   }
 
   .site-nav .nav-contact {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 10px 14px;
-    border: 1px solid var(--accent);
+    padding: 10px 16px;
     border-radius: var(--radius);
-    color: var(--accent-dark);
+    background: var(--ink);
+    color: var(--paper);
+    text-decoration: none;
   }
 
   .menu-toggle {
     display: none;
-    padding: 8px;
+    padding: 11px;
     border: 0;
     background: transparent;
     color: var(--ink);
@@ -237,7 +236,6 @@ const localizedNavigation = [
       padding: 24px 20px 32px;
       border-bottom: 1px solid var(--line);
       background: var(--header-bg);
-      backdrop-filter: blur(20px);
       flex-direction: column;
     }
 
@@ -247,7 +245,7 @@ const localizedNavigation = [
 
     .site-nav > a {
       padding: 10px 0;
-      font-size: 1.05rem;
+      font-size: var(--t-base);
     }
 
     .site-nav .nav-contact {

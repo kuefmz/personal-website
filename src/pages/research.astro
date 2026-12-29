@@ -103,7 +103,7 @@ const structuredData = [
           <h2 class="section-title">Where the work connects.</h2>
         </div>
         <p class="lead">
-          These topics give search engines and human readers clearer entry points into the research portfolio.
+          Three threads that keep crossing each other: how to sort software, how to describe science, and how to read documents.
         </p>
       </div>
       <div class="topic-grid">
@@ -189,7 +189,7 @@ const structuredData = [
   .research-copy p {
     margin: 0 0 1.1em;
     color: var(--muted);
-    font-size: clamp(1rem, 1.5vw, 1.2rem);
+    font-size: var(--t-md);
   }
 
   .profile-links {
@@ -200,11 +200,12 @@ const structuredData = [
   }
 
   .profile-links a {
+    padding-block: 4px;
     display: inline-flex;
     align-items: center;
     gap: 5px;
     color: var(--accent-dark);
-    font-size: 0.82rem;
+    font-size: var(--t-xs);
     font-weight: 600;
     text-decoration: none;
   }
@@ -226,7 +227,7 @@ const structuredData = [
   .topic-card h3,
   .related-item h3 {
     margin: 0 0 14px;
-    font-size: clamp(1.18rem, 1.8vw, 1.55rem);
+    font-size: var(--t-lg);
     line-height: 1.16;
   }
 
@@ -238,15 +239,13 @@ const structuredData = [
   .topic-card p,
   .related-item span {
     color: var(--muted);
-    font-size: 0.9rem;
+    font-size: var(--t-sm);
   }
 
   .related-item > p {
     margin: 0 0 18px;
     color: var(--faint);
-    font-family: var(--font-mono);
-    font-size: 0.64rem;
-    text-transform: uppercase;
+    font-size: var(--t-xs);
   }
 
   @media (max-width: 820px) {

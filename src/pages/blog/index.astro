@@ -49,16 +49,15 @@ const structuredData = [
       </div>
       <div class="post-list">
         {
-          posts.map((post, index) => (
+          posts.map((post) => (
             <article class="post" data-category={post.data.category}>
-              <span class="post-index">{String(index + 1).padStart(2, "0")}</span>
+              <p class="post-date">{formatDate(post.data.publishedAt)}</p>
               <div>
-                <p class="post-meta">{formatDate(post.data.publishedAt)} · {post.data.category}</p>
+                <p class="post-meta">{post.data.category}</p>
                 <h2><a href={`/blog/${post.id}/`} data-analytics-event="article_click" data-analytics-location="writing_index">{post.data.title}</a></h2>
                 <p>{post.data.description}</p>
                 <ul class="tag-list">{post.data.tags.map((tag) => <li class="tag">{tag}</li>)}</ul>
               </div>
-              <a class="post-arrow" href={`/blog/${post.id}/`} aria-label={`Read ${post.data.title}`} data-analytics-event="article_click" data-analytics-location="writing_index">↗</a>
             </article>
           ))
         }
@@ -107,12 +106,11 @@ const structuredData = [
   .filter {
     padding: 8px 12px;
     border: 1px solid var(--line);
-    border-radius: 999px;
+    border-radius: 4px;
     background: transparent;
     color: var(--muted);
     cursor: pointer;
-    font-family: var(--font-mono);
-    font-size: 0.64rem;
+    font-size: var(--t-xs);
   }
 
   .filter.active,
@@ -124,7 +122,7 @@ const structuredData = [
 
   .post {
     display: grid;
-    grid-template-columns: 62px 1fr 24px;
+    grid-template-columns: 104px minmax(0, 1fr);
     gap: 26px;
     padding: 34px 0;
     border-top: 1px solid var(--line);
@@ -134,20 +132,17 @@ const structuredData = [
     border-bottom: 1px solid var(--line);
   }
 
-  .post-index,
+  .post-date,
   .post-meta {
     color: var(--faint);
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-    text-transform: uppercase;
+    font-size: var(--t-xs);
   }
 
   .post h2 {
     max-width: 850px;
     margin: 8px 0 14px;
-    font-size: clamp(1.45rem, 2.8vw, 2.65rem);
+    font-size: var(--t-xl);
     font-weight: 500;
-    letter-spacing: -0.05em;
     line-height: 1.05;
   }
 
@@ -165,22 +160,16 @@ const structuredData = [
     color: var(--muted);
   }
 
-  .post-arrow {
-    color: var(--accent-dark);
-    font-size: 1.2rem;
-    text-decoration: none;
-  }
-
   [hidden] {
     display: none;
   }
 
   @media (max-width: 600px) {
     .post {
-      grid-template-columns: 1fr 20px;
+      grid-template-columns: 1fr;
     }
 
-    .post-index {
+    .post-date {
       grid-column: 1 / -1;
     }
   }

@@ -119,22 +119,20 @@ const structuredData = [
   }
 
   .timeline-item h2 {
-    font-size: clamp(1.08rem, 1.7vw, 1.42rem);
+    font-size: var(--t-lg);
     line-height: 1.2;
   }
 
   .timeline-item > p:last-child {
     color: var(--muted);
-    font-size: 0.92rem;
+    font-size: var(--t-sm);
   }
 
   .timeline-period,
   .timeline-org,
   .education-list article > p {
     color: var(--faint);
-    font-family: var(--font-mono);
-    font-size: 0.67rem;
-    text-transform: uppercase;
+    font-size: var(--t-xs);
   }
 
   .timeline-org {
@@ -155,13 +153,13 @@ const structuredData = [
 
   .education-list h3 {
     margin: 10px 0 4px;
-    font-size: 1.28rem;
+    font-size: var(--t-md);
   }
 
   .education-list span {
     margin-top: 10px;
     color: var(--muted);
-    font-size: 0.9rem;
+    font-size: var(--t-sm);
   }
 
   .recruiter-scan {

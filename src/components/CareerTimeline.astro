@@ -1,0 +1,291 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { timeline, timelineStart } from "../data/numbers";
+import { formatContentDate } from "../utils/contentDate";
+
+interface Props {
+  publications: CollectionEntry<"publications">[];
+}
+
+const { publications } = Astro.props;
+const today = new Date();
+const now = today.getUTCFullYear() + today.getUTCMonth() / 12 + today.getUTCDate() / 365;
+const span = now - timelineStart;
+const at = (year: number) => `${(((Math.min(year, now) - timelineStart) / span) * 100).toFixed(2)}%`;
+const years = Array.from({ length: Math.floor(now) - timelineStart + 1 }, (_, i) => timelineStart + i);
+const papersByYear = years.map((year) => ({
+  year,
+  papers: publications.filter(({ data }) => data.date.startsWith(String(year))).reverse(),
+}));
+const yearWidth = `${(100 / span).toFixed(3)}%`;
+---
+
+<figure class="career">
+  <figcaption>
+    <strong>What I was doing, {timelineStart} to today</strong>
+    <span class="key"><i class="work"></i>Work</span>
+    <span class="key"><i class="study"></i>Study</span>
+    <span class="key"><i class="paper"></i>Publication</span>
+  </figcaption>
+
+  <div class="plot">
+    <div class="grid" aria-hidden="true">
+      {years.map((year) => <span style={`left:${at(year)}`}></span>)}
+    </div>
+
+    <ol class="rows">
+      {
+        timeline.map((item) => {
+          const labelLeft = (item.end ?? now) - timelineStart > span * 0.62;
+          return (
+            <li>
+              <span
+                class:list={["bar", item.kind, { soft: item.yearsOnly }]}
+                style={`left:${at(item.start)};right:calc(100% - ${at(item.end ?? now)})`}
+              />
+              <span
+                class:list={["label", { before: labelLeft }]}
+                style={labelLeft ? `right:calc(100% - ${at(item.start)})` : `left:${at(item.end ?? now)}`}
+              >
+                <b>{item.name}</b> <span class="role">{item.role}</span> <span class="dates">{item.dates}</span>
+              </span>
+            </li>
+          );
+        })
+      }
+    </ol>
+
+    <div class="papers">
+      {
+        papersByYear.filter(({ papers }) => papers.length).map(({ year, papers }) => (
+          <div class="stack" style={`left:${at(year)};width:${yearWidth}`}>
+            {papers.map((paper) => (
+              <a
+                href={`/publications/${paper.id}/`}
+                data-readout={`${formatContentDate(paper.data.date)}: ${paper.data.title}`}
+                data-analytics-event="publication_click"
+                data-analytics-location="home_timeline"
+              >
+                <span class="sr-only">{year}: {paper.data.title}</span>
+              </a>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="axis" aria-hidden="true">
+      {years.map((year) => <span style={`left:${at(year)}`}><i>{String(year).slice(0, 2)}</i>{String(year).slice(2)}</span>)}
+    </div>
+  </div>
+
+  <p class="readout" data-default="Each square is a publication. Point at one to see its title.">Each square is a publication. Point at one to see its title.</p>
+  <p class="note">Hatched bars: only the years are public, so the whole years are drawn.</p>
+</figure>
+
+<script>
+  const readout = document.querySelector<HTMLElement>(".career .readout");
+  const rest = readout?.dataset.default ?? "";
+  document.querySelectorAll<HTMLElement>(".career [data-readout]").forEach((mark) => {
+    const show = () => { if (readout) readout.textContent = mark.dataset.readout ?? rest; };
+    const hide = () => { if (readout) readout.textContent = rest; };
+    mark.addEventListener("pointerenter", show);
+    mark.addEventListener("focus", show);
+    mark.addEventListener("pointerleave", hide);
+    mark.addEventListener("blur", hide);
+  });
+</script>
+
+<style>
+  .career {
+    margin: 0;
+  }
+
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    align-items: baseline;
+    margin-bottom: 16px;
+  }
+
+  .key {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    font-size: var(--t-sm);
+  }
+
+  .key i {
+    width: 20px;
+    height: 10px;
+    border-radius: 2px;
+  }
+
+  .key .paper {
+    width: 12px;
+    height: 12px;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 2px var(--data);
+  }
+
+  .work {
+    background: var(--ink);
+  }
+
+  .study {
+    background: var(--data);
+  }
+
+  .soft {
+    background: repeating-linear-gradient(135deg, var(--ink) 0 3px, transparent 3px 6px);
+  }
+
+  .plot {
+    position: relative;
+  }
+
+  .grid span {
+    position: absolute;
+    top: 0;
+    bottom: 28px;
+    width: 1px;
+    background: var(--field-line);
+  }
+
+  .rows {
+    position: relative;
+    padding: 4px 0 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .rows li {
+    position: relative;
+    height: 30px;
+  }
+
+  .bar {
+    position: absolute;
+    top: 8px;
+    height: 14px;
+    border-radius: 2px;
+  }
+
+  .label {
+    position: absolute;
+    top: 3px;
+    padding-inline: 8px;
+    font-size: var(--t-sm);
+    line-height: 24px;
+    white-space: nowrap;
+  }
+
+  .label.before {
+    text-align: right;
+  }
+
+  .label b {
+    font-weight: 700;
+  }
+
+  .dates {
+    margin-left: 4px;
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+  }
+
+  .papers {
+    position: relative;
+    height: 112px;
+  }
+
+  .stack {
+    position: absolute;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    flex-direction: column-reverse;
+  }
+
+  .stack a {
+    display: grid;
+    width: 28px;
+    height: 26px;
+    place-items: center;
+  }
+
+  .stack a::before {
+    width: 18px;
+    height: 18px;
+    border-radius: 3px;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 3px var(--data);
+    content: "";
+  }
+
+  .stack a:hover::before,
+  .stack a:focus-visible::before {
+    background: var(--data);
+  }
+
+  .stack a:active::before {
+    transform: scale(0.9);
+  }
+
+  .axis {
+    position: relative;
+    height: 28px;
+    border-top: 2px solid var(--ink);
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+  }
+
+  .axis span {
+    position: absolute;
+    top: 4px;
+  }
+
+  .axis i {
+    font-style: normal;
+  }
+
+  .readout,
+  .note {
+    margin: 8px 0 0;
+    font-size: var(--t-sm);
+    line-height: 1.45;
+  }
+
+  .readout {
+    min-height: 1.45em;
+  }
+
+  .note {
+    margin-top: 0;
+  }
+
+  @media (max-width: 900px) {
+    .dates {
+      display: none;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .role {
+      display: none;
+    }
+
+    .axis i {
+      display: none;
+    }
+
+    .axis span::before {
+      content: "’";
+    }
+
+    .readout {
+      min-height: 2.9em;
+    }
+  }
+</style>

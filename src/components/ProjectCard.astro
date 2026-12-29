@@ -90,7 +90,7 @@ const techChips = project.data.featured ? project.data.technologies.slice(0, 8) 
   }
   <div class="card-body">
     <div class="card-meta">
-      {project.data.featured && <span class="featured-badge">Featured Project</span>}
+      {project.data.featured && <span class="featured-badge">Featured</span>}
       <span>{project.data.category}</span>
       <span>{formatContentDate(project.data.date)}</span>
     </div>
@@ -110,7 +110,7 @@ const techChips = project.data.featured ? project.data.technologies.slice(0, 8) 
     {
       websiteLink && (
         <a class="website-link" href={websiteLink.href} target="_blank" rel="noreferrer" data-analytics-event="project_click" data-analytics-location="project_card_external">
-          {websiteLink.label} <span aria-hidden="true">↗</span>
+          {websiteLink.label}
         </a>
       )
     }
@@ -119,14 +119,6 @@ const techChips = project.data.featured ? project.data.technologies.slice(0, 8) 
 
 <style>
   .project-card {
-    opacity: 0;
-    transform: translateY(8px);
-    animation: card-fade-in 420ms ease forwards;
-  }
-
-  .project-card.featured {
-    border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
-    box-shadow: 0 18px 46px color-mix(in srgb, var(--accent-soft) 42%, var(--shadow));
   }
 
   .featured-badge {
@@ -135,17 +127,10 @@ const techChips = project.data.featured ? project.data.technologies.slice(0, 8) 
     gap: 7px;
     padding: 5px 10px;
     border: 1px solid color-mix(in srgb, var(--accent) 56%, var(--line));
-    border-radius: 999px;
+    border-radius: 4px;
     color: var(--accent-dark);
     background: color-mix(in srgb, var(--accent-soft) 72%, transparent);
-    font-size: 0.61rem;
-    letter-spacing: 0.08em;
-  }
-
-  .featured-badge::before {
-    content: "*";
-    font-size: 0.73rem;
-    line-height: 1;
+    font-size: var(--t-xs);
   }
 
   .card-meta {
@@ -156,12 +141,13 @@ const techChips = project.data.featured ? project.data.technologies.slice(0, 8) 
   }
 
   .website-link {
+    padding-block: 4px;
     display: inline-flex;
     align-items: center;
     gap: 7px;
     margin-top: 24px;
     color: var(--accent-dark);
-    font-size: 0.82rem;
+    font-size: var(--t-xs);
     font-weight: 600;
     text-decoration: none;
   }
@@ -178,14 +164,6 @@ const techChips = project.data.featured ? project.data.technologies.slice(0, 8) 
     overflow: hidden;
     border-bottom: 1px solid var(--line);
     background: var(--surface);
-  }
-
-  .project-preview::after {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(to top, rgba(9, 13, 36, 0.35), transparent 35%);
-    content: "";
   }
 
   .image-preview img {
@@ -211,7 +189,7 @@ const techChips = project.data.featured ? project.data.technologies.slice(0, 8) 
 
   .project-card:hover .image-preview img,
   .project-card:focus-within .image-preview img {
-    transform: scale(1.035);
+    transform: none;
   }
 
   .project-card:hover .project-preview iframe,
@@ -233,11 +211,10 @@ const techChips = project.data.featured ? project.data.technologies.slice(0, 8) 
   .preview-link span {
     padding: 7px 10px;
     border: 1px solid rgba(255, 255, 255, 0.35);
-    border-radius: 999px;
+    border-radius: 4px;
     background: rgba(9, 13, 36, 0.82);
     color: white;
-    font-family: var(--font-mono);
-    font-size: 0.6rem;
+    font-size: var(--t-xs);
     opacity: 0;
     transform: translateY(4px);
     transition:
@@ -266,8 +243,6 @@ const techChips = project.data.featured ? project.data.technologies.slice(0, 8) 
       border-color 180ms ease,
       background 180ms ease,
       color 180ms ease;
-    animation: chip-fade-in 300ms ease both;
-    animation-delay: calc(var(--chip-index, 0) * 42ms);
   }
 
   .project-card:hover .tag,
@@ -275,26 +250,6 @@ const techChips = project.data.featured ? project.data.technologies.slice(0, 8) 
     border-color: color-mix(in srgb, var(--accent) 32%, var(--line));
     background: color-mix(in srgb, var(--accent-soft) 65%, transparent);
     color: var(--ink);
-    transform: translateY(-1px);
-  }
-
-  @keyframes card-fade-in {
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes chip-fade-in {
-    from {
-      opacity: 0;
-      transform: translateY(4px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
   }
 
   @media (hover: none) {
