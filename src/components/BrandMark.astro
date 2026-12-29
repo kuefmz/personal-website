@@ -4,18 +4,16 @@ interface Props {
   height?: number;
 }
 
-const { height = 60 } = Astro.props;
-const width = Math.round((height * 528) / 180);
+const { height = 46 } = Astro.props;
+const width = Math.round((height * 547) / 150);
 ---
 
 <img class="on-light" src="/images/logo.webp" alt="" width={width} height={height} />
 <img class="on-dark" src="/images/logo-on-dark.webp" alt="" width={width} height={height} />
 
 <style>
-  /* The file has a clear margin; pull it so the J lines up with the page edge. */
   img {
     flex: 0 0 auto;
-    margin-left: -7px;
   }
 
   .on-dark,
