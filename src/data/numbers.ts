@@ -67,5 +67,4 @@ export const improvements = [
 ];
 
 // Countries: Hungary, Spain and Switzerland (education and work entries in src/data/site.ts).
-// Languages: Hungarian, English, Spanish and German (CV and src/data/site.ts).
-export const life = { countries: 3, languages: 4, learning: 2 };
+export const life = { countries: 3 };
