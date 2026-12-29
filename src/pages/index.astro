@@ -7,6 +7,7 @@ import CareerTimeline from "../components/CareerTimeline.astro";
 import Joke from "../components/Joke.astro";
 import { site } from "../data/site";
 import { adventOfCode, f1, overlap, studentsTaught } from "../data/numbers";
+import { clicksByMonth, searchPeriod, searchSites, siteCount, visitors } from "../data/search";
 import { contentDateSortValue, formatContentDate } from "../utils/contentDate";
 import { absoluteUrl, breadcrumbSchema, itemListSchema } from "../utils/seo";
 
@@ -76,6 +77,11 @@ const allTopics = [...topicCounts].sort((a, b) => b[1] - a[1] || a[0].localeComp
 const topics = allTopics.filter(([, count]) => count > 2);
 const smallTopics = allTopics.filter(([, count]) => count <= 2);
 const topicMax = topics[0]?.[1] ?? 1;
+
+const searchClicks = searchSites.reduce((sum, item) => sum + item.clicks, 0);
+const searchViews = searchSites.reduce((sum, item) => sum + item.impressions, 0);
+const siteMax = Math.max(...searchSites.map((item) => item.clicks));
+const monthMax = Math.max(...clicksByMonth.map((item) => item.clicks));
 
 const percent = (part: number, whole: number) => (part / whole) * 100;
 const number = new Intl.NumberFormat("en");
@@ -279,6 +285,48 @@ const structuredData = [
           <Joke>Why did the nested loop take so long? It kept going over the same ground.</Joke>
         </figure>
       </article>
+    </div>
+  </section>
+
+  <section class="search" aria-labelledby="search-title">
+    <div class="shell">
+      <h2 id="search-title" class="section-title">My websites on Google</h2>
+      <p class="search-text">
+        I look after {inWords(siteCount)} websites. In three months Google showed them
+        <b class="num">{number.format(searchViews)}</b> times and people clicked <b class="num">{searchClicks}</b> times.
+        This one does best, with <b class="num">{searchSites[0].clicks}</b> clicks from Google
+        and <b class="num">{visitors}</b> visitors from everywhere.
+      </p>
+      <div class="search-grid">
+        <figure class="chart">
+          <figcaption>Clicks from Google, by website</figcaption>
+          <dl class="bars topics">
+            {searchSites.map((item) => (
+              <div>
+                <dt>{item.href ? <a href={item.href}>{item.name}</a> : item.name}</dt>
+                <dd><span class:list={["hbar", { other: item.name === "Five others" }]} style={`width:${percent(item.clicks, siteMax)}%`}></span><b class="num">{item.clicks}</b></dd>
+              </div>
+            ))}
+          </dl>
+        </figure>
+        <figure class="chart">
+          <figcaption>Clicks per month, all {inWords(siteCount)}</figcaption>
+          <ol class="months">
+            {clicksByMonth.map((item) => (
+              <li>
+                <b class="num">{item.clicks}</b>
+                <span class="column" style={`height:${percent(item.clicks, monthMax) * 1.4}px`}></span>
+                <span>{item.month}</span>
+              </li>
+            ))}
+          </ol>
+          <Joke>Why did the SEO expert cross the road? To get more traffic.</Joke>
+        </figure>
+      </div>
+      <p class="source">
+        Google Search Console and Google Analytics, {searchPeriod}. The monthly chart starts in July 2026,
+        most of the websites joined along the way, and December stops on the 26th.
+      </p>
     </div>
   </section>
 
@@ -670,6 +718,49 @@ const structuredData = [
     margin-top: 4px;
   }
 
+  .search {
+    padding-top: 72px;
+  }
+
+  .search-text {
+    max-width: 60ch;
+    margin: 12px 0 0;
+    font-size: var(--t-md);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .search-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 80px;
+    margin-top: 40px;
+  }
+
+  .months {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+    align-items: end;
+    height: 196px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    font-size: var(--t-sm);
+    text-align: center;
+  }
+
+  .months li {
+    display: grid;
+    gap: 4px;
+  }
+
+  .column {
+    min-height: 2px;
+    border-radius: 4px 4px 0 0;
+    background: var(--data);
+  }
+
   .habits {
     padding-block: 72px;
   }
@@ -831,11 +922,13 @@ const structuredData = [
     }
 
     .result,
+    .search-grid,
     .habits-grid {
       grid-template-columns: minmax(0, 1fr);
       gap: 32px;
     }
 
+    .search-grid,
     .habits-grid {
       gap: 56px;
     }
