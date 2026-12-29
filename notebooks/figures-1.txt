@@ -1,0 +1,459 @@
+@@ advent-of-code-2026 | My runtime was close to ChatGPT's on two days. On day 3 a list lookup inside a loop made it a thousand times slower.
+%% md
+# Advent of Code 2026, my Python next to ChatGPT's
+Runtimes measured on CPython 3.12.16 with startup excluded. Day 3 compares one run of my script with the median of five runs of ChatGPT's.
+%% show csv=runtimes
+import pandas as pd
+import matplotlib.pyplot as plt
+
+runs = pd.DataFrame({
+    "me": [0.0005444, 0.000120, 37.9],
+    "chatgpt": [0.0005404, 0.000136, 0.0355],
+}, index=["Day 1", "Day 2", "Day 3"])
+
+runs.plot.barh(logx=True, color=["C0", "C1"], figsize=(7, 2.8), width=0.7)
+plt.gca().invert_yaxis()
+plt.xlabel("seconds, each step is ten times slower")
+plt.show()
+@@ advent-of-code-2026-day-1 | Same speed, half the code: day 1 in four measurements.
+%% md
+# Day 1: the three most and least frequent IDs
+Median of nine batches of 250 runs on CPython 3.12.16. Memory measured with `tracemalloc`.
+%% show csv=day-1
+import pandas as pd
+import matplotlib.pyplot as plt
+
+day1 = pd.DataFrame({
+    "me": [544.4, 67.3, 38, 14],
+    "chatgpt": [540.4, 50.3, 19, 1],
+}, index=["Runtime (µs)", "Memory (KiB)", "Lines of code", "Minutes to write"])
+
+share = day1.div(day1["me"], axis=0) * 100
+share.plot.barh(color=["C0", "C1"], figsize=(7, 3.1), width=0.7)
+plt.gca().invert_yaxis()
+plt.xlabel("my solution = 100")
+plt.legend(ncols=2, loc="lower center", bbox_to_anchor=(0.5, 1), frameon=False)
+plt.show()
+@@ advent-of-code-2026-day-2 | Day 2 in three measurements. The shorter script was slightly slower.
+%% md
+# Day 2: one shortcut
+The current colour always wins when it is available, so all its copies can be used together.
+%% show csv=day-2
+import pandas as pd
+import matplotlib.pyplot as plt
+
+day2 = pd.DataFrame({
+    "me": [120, 16.9, 66],
+    "chatgpt": [136, 9.5, 31],
+}, index=["Runtime (µs)", "Memory (KiB)", "Lines of code"])
+
+ax = day2.plot.barh(color=["C0", "C1"], figsize=(7, 2.7), width=0.7)
+for bars in ax.containers:
+    ax.bar_label(bars, padding=4)
+ax.invert_yaxis()
+ax.set_xticks([])
+plt.show()
+@@ advent-of-code-2026-day-3 | A list lookup inside a pair loop against a set lookup, timed on made-up forests of growing size.
+%% md
+# Day 3: why my squares took 38 seconds
+The same search twice. The only difference is where the trees are kept. The forests are random, so these are not the puzzle's own timings.
+%% show csv=day-3-lookup
+import random, time
+import pandas as pd
+import matplotlib.pyplot as plt
+
+def squares(trees, lookup):
+    found = 0
+    for ax, ay in trees:
+        for bx, by in trees:
+            dx, dy = bx - ax, by - ay
+            if dx > 0 and dy >= 0:
+                found += (ax - dy, ay + dx) in lookup and (bx - dy, by + dx) in lookup
+    return found
+
+random.seed(3)
+rows = []
+for n in (50, 100, 200, 400):
+    trees = random.sample([(x, y) for x in range(40) for y in range(40)], n)
+    for name, lookup in (("list", trees), ("set", set(trees))):
+        start = time.perf_counter()
+        squares(trees, lookup)
+        rows.append((n, name, (time.perf_counter() - start) * 1000))
+
+t = pd.DataFrame(rows, columns=["trees", "lookup", "ms"]).pivot(index="trees", columns="lookup", values="ms")
+t.plot(marker="o", color=["C0", "C1"], figsize=(7, 3))
+plt.ylabel("milliseconds")
+plt.show()
+@@ advent-of-code-in-python-test-the-parser-before-the-puzzle | Three tiny inputs show what a parser really does with blank lines.
+%% show
+def groups(text):
+    return [block.split("\n") for block in text.strip("\n").split("\n\n")]
+
+cases = {
+    "A\nB":     [["A", "B"]],
+    "A\nB\n":   [["A", "B"]],
+    "A\n\nB":   [["A"], ["B"]],
+    "1\n\n\n2": [["1"], ["2"]],
+}
+for text, expected in cases.items():
+    got = groups(text)
+    print("ok   " if got == expected else "CHECK", f"{text!r:12}", got)
+@@ advent-of-code-part-2-when-can-you-reuse-part-1 | Two journeys with the same Part 1 summary and different Part 2 answers.
+%% show
+from collections import Counter
+
+def first_repeat(journey):
+    seen = set()
+    for place in journey:
+        if place in seen:
+            return place
+        seen.add(place)
+
+for journey in ("ABAB", "ABBA"):
+    print("journey      ", " → ".join(journey))
+    print("  summary    ", dict(Counter(journey)), "distinct:", len(set(journey)))
+    print("  first repeat", first_repeat(journey))
+@@ automated-website-audit-report-workflow | Findings stored as data become a score per section, and a check that could not run is not counted as a pass.
+%% md
+# From findings to section scores
+Example findings, not a real client site.
+%% show csv=audit-findings
+import pandas as pd
+import matplotlib.pyplot as plt
+
+findings = pd.DataFrame([
+    ("Technical SEO", "canonical_url", "warning"),
+    ("Technical SEO", "robots_txt", "passed"),
+    ("Technical SEO", "sitemap", "passed"),
+    ("Metadata", "title", "passed"),
+    ("Metadata", "description", "failed"),
+    ("Mobile", "viewport", "passed"),
+    ("Mobile", "tap_targets", "warning"),
+    ("Performance", "load_time", "unavailable"),
+], columns=["section", "check", "status"])
+
+counts = findings.groupby(["section", "status"]).size().unstack(fill_value=0)
+counts[["passed", "warning", "failed", "unavailable"]].plot.barh(
+    stacked=True, color=["C0", "C2", "C1", "C3"], figsize=(7, 2.7))
+plt.xlabel("checks"); plt.ylabel("")
+plt.legend(ncols=4, loc="lower center", bbox_to_anchor=(0.45, 1), frameon=False)
+plt.show()
+@@ automated-website-reports-email-delivery | Only what changed goes into the email. Known problems stay in the report.
+%% md
+# What belongs in this week's email?
+Example findings from two runs.
+%% show
+last_week = {"/contact: broken link", "/prices: no title", "/: slow image"}
+this_week = {"/prices: no title", "/: slow image", "/blog: missing page"}
+
+sections = {
+    "New": this_week - last_week,
+    "Resolved": last_week - this_week,
+    "Still open": last_week & this_week,
+}
+for name, items in sections.items():
+    print(f"{name} ({len(items)})")
+    for item in sorted(items):
+        print("   ", item)
+@@ building-an-ontology-for-a-sensitive-domain | A small piece of an ontology: the rule about materials is data, so the answer can explain itself.
+%% md
+# Can these two be used together?
+A tiny example in the style of the ontology, not the ontology itself.
+%% show
+from rdflib import Graph
+
+g = Graph().parse(format="turtle", data="""
+@prefix ex: <https://example.org/> .
+ex:SiliconeToy   ex:madeOf   ex:Silicone .
+ex:GlassToy      ex:madeOf   ex:Glass .
+ex:SiliconeLube  ex:basedOn  ex:Silicone ; ex:damages ex:Silicone .
+ex:WaterLube     ex:basedOn  ex:Water .
+""")
+rows = g.query("""
+PREFIX ex: <https://example.org/>
+SELECT ?toy ?lube ?material WHERE {
+  ?toy ex:madeOf ?material . ?lube ex:basedOn ?base .
+  FILTER EXISTS { ?lube ex:damages ?material }
+}""")
+name = lambda uri: uri.split("/")[-1]
+for toy, lube, material in rows:
+    print(f"Avoid {name(lube)} with {name(toy)}: it can damage {name(material).lower()}.")
+@@ building-before-you-trust-evidence-first-search | Results are grouped by who they are about before anything is summarised, and the unclear ones stay unclear.
+%% md
+# One name, several people
+Invented people and pages.
+%% show
+results = [
+    ("Anna Keller", "dentist",   "Bern",   "https://example.org/praxis"),
+    ("Anna Keller", "architect", "Zurich", "https://example.org/studio"),
+    ("Anna Keller", "dentist",   "Bern",   "https://example.org/interview"),
+    ("Anna Keller", None,        None,     "https://example.org/mention"),
+]
+people = {}
+for name, job, city, url in results:
+    key = f"{name}, {job} in {city}" if job and city else "not enough to tell who this is"
+    people.setdefault(key, []).append(url)
+
+for person, urls in people.items():
+    print(person)
+    for url in urls:
+        print("   ", url)
+@@ crm-accounting-api-integration-scope | Agree who owns each field before writing the sync, and send the conflicts to a person.
+%% md
+# Whose version wins?
+Example records.
+%% show csv=field-ownership
+import pandas as pd
+
+owner = {"address": "CRM", "email": "CRM", "vat_number": "Accounting", "balance": "Accounting"}
+crm = {"address": "Seestrasse 4", "email": "info@example.com", "vat_number": "", "balance": None}
+accounting = {"address": "Seestrasse 1", "email": "info@example.com",
+              "vat_number": "CHE-000.000.000", "balance": 180}
+
+rows = []
+for field, system in owner.items():
+    value = crm[field] if system == "CRM" else accounting[field]
+    both = crm[field] and accounting[field]
+    rows.append((field, system, value, "review" if both and crm[field] != accounting[field] else "sync"))
+
+pd.DataFrame(rows, columns=["field", "owner", "value to keep", "next step"])
+@@ custom-api-integration-business-systems | Two systems name the same thing differently. The contract is the one place that knows both.
+%% show
+crm = {"email": " Person@Example.com ", "company_name": "Example"}
+newsletter = {"contactEmail": "person@example.com", "organization": "Example"}
+
+contract = {
+    "crm":        {"email": "email", "company_name": "company"},
+    "newsletter": {"contactEmail": "email", "organization": "company"},
+}
+
+def to_contact(source, record):
+    contact = {ours: record[theirs].strip() for theirs, ours in contract[source].items()}
+    contact["email"] = contact["email"].lower()
+    return contact
+
+a, b = to_contact("crm", crm), to_contact("newsletter", newsletter)
+print(a)
+print(b)
+print("same contact:", a == b)
+@@ debug-multilingual-sitemap-search-console | Compare the pages you built with the pages in the sitemap, one language at a time.
+%% md
+# Which pages did the sitemap forget?
+Example routes.
+%% show
+built = """/en/ /en/blog/ /en/service/ /de/ /de/blog/ /de/service/ /hu/ /hu/blog/ /hu/service/""".split()
+sitemap = """/en/ /en/blog/ /en/service/ /de/ /de/blog/ /de/service /hu/""".split()
+
+for language in ("en", "de", "hu"):
+    pages = {p for p in built if p.startswith(f"/{language}/")}
+    listed = {p for p in sitemap if p.startswith(f"/{language}/")}
+    print(f"{language}: {len(pages & listed)} of {len(pages)} listed")
+    for page in sorted(pages - listed):
+        close = page.rstrip("/") in listed
+        print("   ", page, "(listed without the final slash)" if close else "(missing)")
+@@ documentation-is-operational-resilience | A few lines can tell you whether a README would help someone at two in the morning.
+%% show
+readme = """
+# Invoice importer
+## Setup
+Run `make install`.
+## Recovery
+Restore the last snapshot, then run `make replay`.
+"""
+questions = {
+    "How do I set it up?": "setup",
+    "What should I see when it works?": "expected output",
+    "How do I recover it?": "recovery",
+    "Who owns it?": "owner",
+}
+for question, word in questions.items():
+    print("yes" if word in readme.lower() else "NO ", question)
+@@ ecommerce-data-pipeline-scrape-normalize-enrich | Every stage writes down how many records it kept, so a drop has an address.
+%% md
+# Where did the records go?
+A small example catalogue.
+%% show csv=pipeline-stages
+import pandas as pd
+
+raw = [
+    {"id": "1", "title": " Lamp  ", "price": "CHF 49.90", "country": "CH"},
+    {"id": "2", "title": "Desk", "price": "", "country": "CH"},
+    {"id": "", "title": "Chair", "price": "CHF 80.00", "country": "CH"},
+    {"id": "4", "title": "Sofa", "price": "CHF 1'290.00", "country": "XX"},
+    {"id": "5", "title": "Shelf", "price": "CHF 99.00", "country": "CH"},
+]
+def price(text):
+    digits = text.replace("CHF", "").replace("'", "").strip()
+    return float(digits) if digits else None
+
+clean = [{**r, "title": r["title"].strip(), "price": price(r["price"])} for r in raw]
+rules = {"no id": lambda r: not r["id"], "no price": lambda r: not r["price"],
+         "unknown country": lambda r: r["country"] not in {"CH", "DE", "AT"}}
+for r in clean:
+    r["rejected because"] = ", ".join(n for n, broken in rules.items() if broken(r))
+pd.DataFrame(clean)
+@@ ecommerce-product-matching-across-stores-languages | Fields decide first. A similar title alone is never enough.
+%% md
+# Same product, different shop
+Invented offers.
+%% show csv=match-reasons
+import pandas as pd
+
+a = {"title": "Desk lamp Nora 40 cm", "ean": "4006381333931", "brand": "nora", "size": 40, "pack": 1}
+others = [
+    {"title": "Schreibtischlampe Nora", "ean": "4006381333931", "brand": "nora", "size": 40, "pack": 1},
+    {"title": "Desk lamp Nora 40 cm, set of 2", "ean": "", "brand": "nora", "size": 40, "pack": 2},
+    {"title": "Lampe de bureau 40 cm", "ean": "", "brand": "nora", "size": 40, "pack": 1},
+    {"title": "Desk lamp Nova 40 cm", "ean": "", "brand": "nova", "size": 40, "pack": 1},
+]
+def decide(a, b):
+    if a["pack"] != b["pack"]: return "no match", "different pack size"
+    if a["ean"] and a["ean"] == b["ean"]: return "exact", "same EAN"
+    if a["brand"] != b["brand"]: return "no match", "different brand"
+    if a["size"] == b["size"]: return "possible", "same brand and size, no EAN"
+    return "no match", "different size"
+
+pd.DataFrame([(b["title"], *decide(a, b)) for b in others], columns=["offer", "decision", "reason"])
+@@ evaluate-pdf-extraction-accuracy-python | One wrong value counts twice: a wrong answer was given and the right one was missed.
+%% md
+# Field-level scores for a small example
+The scorer is the one from the article. Eight example invoices, not the results of any tool.
+%% article python 0
+%% show csv=field-scores
+import pandas as pd
+import matplotlib.pyplot as plt
+
+gold = {str(i): {"invoice_id": f"00{i}", "total": f"{i * 10}.00",
+                 "due_date": "2026-10-01"} for i in range(1, 9)}
+guess = {k: dict(v) for k, v in gold.items()}
+guess["3"]["total"] = "90.00"      # wrong value
+guess["5"]["total"] = None         # missed value
+guess["2"]["due_date"] = None
+guess["4"]["due_date"] = None
+guess["7"]["due_date"] = "2026-01-10"
+
+scores = pd.DataFrame(score(gold, guess, ["invoice_id", "total", "due_date"])).T
+scores[["precision", "recall"]].astype(float).plot.barh(color=["C0", "C1"], figsize=(7, 2.7), width=0.7)
+plt.gca().invert_yaxis(); plt.xlim(0, 1)
+plt.legend(ncols=2, loc="lower center", bbox_to_anchor=(0.5, 1), frameon=False)
+plt.show()
+@@ frontend-backend-secrets-production-deployment | Search the finished frontend files, not only the source code. That is what visitors download.
+%% md
+# Is there a secret in the public bundle?
+The keys are invented.
+%% show
+import re
+
+bundle = {
+    "app.js":   'fetch("https://api.example.com");const k="sk_live_EXAMPLE0000000000";',
+    "stats.js": 'gtag("config","G-EXAMPLE1");',
+    "admin.js": 'headers:{Authorization:"Bearer EXAMPLE.admin.token.000"}',
+}
+patterns = {
+    "private API key": r"sk_live_\w+",
+    "bearer token": r"Bearer [\w.]{12,}",
+    "database URL": r"postgres(ql)?://\S+",
+}
+for file, text in bundle.items():
+    hits = [name for name, pattern in patterns.items() if re.search(pattern, text)]
+    print(f"{file:9}", "STOP: " + ", ".join(hits) if hits else "ok")
+@@ github-pages-custom-domain-https-slap-ai | Check what each address points to before touching any other setting.
+%% md
+# Reading DNS records before blaming HTTPS
+Example records. The four addresses are the ones GitHub publishes for Pages.
+%% show
+GITHUB = {"185.199.108.153", "185.199.109.153", "185.199.110.153", "185.199.111.153"}
+
+records = {
+    "example.com":     {"A": ["185.199.108.153", "185.199.109.153", "203.0.113.7"]},
+    "www.example.com": {"CNAME": "example.github.io"},
+}
+for name, record in records.items():
+    if "CNAME" in record:
+        ok = record["CNAME"].endswith(".github.io")
+        print(name, "ok" if ok else f"points to {record['CNAME']}")
+    else:
+        old, missing = set(record["A"]) - GITHUB, GITHUB - set(record["A"])
+        print(name)
+        print("   old host still listed:", ", ".join(old) or "none")
+        print("   not listed yet:       ", ", ".join(sorted(missing)) or "none")
+@@ how-to-compare-ai-and-human-advent-of-code-solutions-fairly | One changed rule shows more than the finish time.
+%% md
+# Score the change request
+After both sides solve the example, change one rule: duplicate records now count only once per group.
+%% show
+def before(groups):
+    return sum(len(group) for group in groups)
+
+def after(groups):
+    return sum(len(set(group)) for group in groups)
+
+tests = {
+    "published example":  ([["A", "B"], ["C"]], 3),
+    "duplicate in group": ([["A", "A"]], 1),
+    "same record, two groups": ([["A"], ["A"]], 2),
+}
+for name, solve in (("first version", before), ("changed version", after)):
+    print(name)
+    for test, (groups, expected) in tests.items():
+        print("   ", "pass" if solve(groups) == expected else "FAIL", test)
+@@ how-to-pick-a-python-benchmark-that-exposes-repeated-work | When the input doubles, the list takes about four times as long. The set takes about twice as long.
+%% show csv=benchmark
+import statistics, time
+import pandas as pd
+import matplotlib.pyplot as plt
+
+def with_list(values):
+    seen = []
+    for v in values:
+        if v in seen: return v
+        seen.append(v)
+
+def with_set(values):
+    seen = set()
+    for v in values:
+        if v in seen: return v
+        seen.add(v)
+
+def median_ms(solve, values, runs=7):
+    times = []
+    for _ in range(runs):
+        start = time.perf_counter(); solve(values)
+        times.append((time.perf_counter() - start) * 1000)
+    return statistics.median(times)
+
+sizes = [1000, 2000, 4000, 8000]
+cases = {n: list(range(n)) + [0] for n in sizes}   # the duplicate comes last
+t = pd.DataFrame({f.__name__: [median_ms(f, cases[n]) for n in sizes] for f in (with_list, with_set)}, index=sizes)
+t.plot(marker="o", loglog=True, color=["C0", "C1"], figsize=(7, 3))
+plt.xticks(sizes, sizes); plt.minorticks_off(); plt.xlabel("values"); plt.ylabel("milliseconds")
+plt.show()
+@@ idempotent-python-scheduled-jobs | The same run key twice, and a crash in the middle: the report is stored exactly once.
+%% article python 0
+%% show
+with sqlite3.connect(":memory:", isolation_level=None) as db:
+    initialize(db)
+    attempts = [("week-1", 7, False), ("week-1", 7, False), ("week-2", 9, True), ("week-2", 9, False)]
+    for key, findings, crash in attempts:
+        try:
+            stored = store_report(db, key, findings, fail=crash)
+            outcome = "stored" if stored else "skipped, already done"
+        except RuntimeError:
+            outcome = "crashed, nothing half-written"
+        print(key, "→", outcome)
+    print("rows:", db.execute("SELECT * FROM report_results").fetchall())
+@@ incremental-api-sync-cursors-checkpoints | The checkpoint moves only together with the data, and old revisions cannot overwrite new ones.
+%% article python 0
+%% show
+with sqlite3.connect(":memory:", isolation_level=None) as db:
+    initialize(db)
+    pages = [
+        ("start",   "page-2",  [{"id": "a", "revision": 3}]),
+        ("page-2",  "delta-1", [{"id": "a", "revision": 2}]),   # arrives late
+        ("delta-1", "delta-2", []),   # empty page
+        ("delta-2", "delta-3", [{"id": "a", "revision": 4, "deleted": True}]),
+    ]
+    for current, following, changes in pages:
+        commit_page(db, current, following, changes)
+        row = db.execute("SELECT revision, deleted FROM entities WHERE id = 'a'").fetchone()
+        print(f"checkpoint {following:8} revision {row[0]}  deleted {bool(row[1])}")

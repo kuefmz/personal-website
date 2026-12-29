@@ -1,6 +1,7 @@
 ---
 title: "PDF-feldolgozó platform: böngészős PDF-szerkesztő"
 description: "Egy Reacttel készült PDF-szerkesztő bemutatása: oldalak kiválasztása, összefűzése, forgatása és látható aláírás, az adatkinyerés világos korlátaival."
+publishedAt: "2026-11-16T09:00:00+01:00"
 status: "Nyilvános webalkalmazás"
 previewImageAlt: "Képernyőkép a PDF-szerkesztőről"
 ---

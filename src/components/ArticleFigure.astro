@@ -1,0 +1,71 @@
+---
+interface Props {
+  id: string;
+  figure: { caption: string; width: number; height: number; smallWidth: number; smallHeight: number };
+}
+
+const { id, figure } = Astro.props;
+const base = `/images/blog/${id}`;
+---
+
+<figure class="article-figure">
+  {["dark", "light"].map((theme) => (
+    <a class={theme} href={`${base}-${theme}.webp`} aria-label="Open the picture in full size">
+      <picture>
+        <source
+          media="(max-width: 600px)"
+          srcset={`${base}-${theme}-small.webp`}
+          width={figure.smallWidth}
+          height={figure.smallHeight}
+        />
+        <img
+          src={`${base}-${theme}.webp`}
+          alt={figure.caption}
+          width={figure.width}
+          height={figure.height}
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
+    </a>
+  ))}
+  <figcaption>{figure.caption}</figcaption>
+</figure>
+
+<style>
+  .article-figure {
+    margin: 0 0 48px;
+  }
+
+  .article-figure a {
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .article-figure a:hover,
+  .article-figure a:focus-visible {
+    border-color: var(--accent);
+  }
+
+  .article-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  :global(:root[data-theme="dark"]) .light,
+  :global(:root:not([data-theme="dark"])) .dark {
+    display: none;
+  }
+
+  figcaption {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: var(--t-sm);
+    line-height: 1.5;
+  }
+</style>

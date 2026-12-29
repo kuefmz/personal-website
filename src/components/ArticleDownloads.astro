@@ -1,0 +1,123 @@
+---
+import { statSync } from "node:fs";
+import { join } from "node:path";
+import NewsletterForm from "./NewsletterForm.astro";
+
+interface Props {
+  id: string;
+  files: { file: string; label: string }[];
+}
+
+const { id, files } = Astro.props;
+// A missing file stops the build here, so a reader never signs up for a dead link.
+const items = files.map(({ file, label }) => {
+  const kilobytes = Math.max(1, Math.round(statSync(join(process.cwd(), "public/downloads", file)).size / 1024));
+  return { label, href: `/downloads/${file}`, type: file.split(".").pop()!.toUpperCase(), size: `${kilobytes} KB` };
+});
+---
+
+<section class="downloads" aria-labelledby="downloads-title" data-downloads>
+  <h2 id="downloads-title">Take it with you</h2>
+  <ul class="files">
+    {items.map((item) => (
+      <li>
+        <span data-file={item.href}>{item.label}</span>
+        <small>{item.type === "IPYNB" ? "Notebook" : item.type}, {item.size}</small>
+      </li>
+    ))}
+  </ul>
+  <div data-gate>
+    <p>Sign up for my newsletter and the download links open right here.</p>
+    <NewsletterForm
+      compact
+      surface
+      buttonLabel="Sign up and download"
+      source={`article:${id}`}
+      eventName="article_download_signup"
+      initialStatus="An email now and then, no more. Your address goes on the private newsletter list."
+    />
+  </div>
+  <p data-ready hidden tabindex="-1">Thank you. The files are yours, just click on them.</p>
+</section>
+
+<script>
+  const key = "newsletter-joined";
+  const joinedBefore = () => {
+    try { return localStorage.getItem(key) === "yes"; } catch { return false; }
+  };
+
+  document.querySelectorAll<HTMLElement>("[data-downloads]").forEach((section) => {
+    const open = () => {
+      section.querySelectorAll<HTMLElement>("[data-file]").forEach((name) => {
+        const link = document.createElement("a");
+        link.href = name.dataset.file ?? "";
+        link.download = "";
+        link.textContent = name.textContent;
+        link.dataset.analyticsEvent = "article_download";
+        link.dataset.analyticsLocation = "article_detail";
+        name.replaceWith(link);
+      });
+      section.querySelector<HTMLElement>("[data-gate]")!.hidden = true;
+      section.querySelector<HTMLElement>("[data-ready]")!.hidden = false;
+    };
+
+    if (joinedBefore()) open();
+    section.addEventListener("newsletter:joined", () => {
+      open();
+      section.querySelector<HTMLElement>("[data-ready]")!.focus();
+    });
+  });
+
+  // Signing up anywhere on the site counts, so nobody has to do it twice.
+  document.addEventListener("newsletter:joined", () => {
+    try { localStorage.setItem(key, "yes"); } catch { /* private window */ }
+  });
+</script>
+
+<style>
+  .downloads {
+    padding: 28px;
+    margin-top: 64px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .downloads h2 {
+    margin: 0;
+  }
+
+  .files {
+    padding: 0;
+    margin: 20px 0 24px;
+    list-style: none;
+  }
+
+  .files li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 20px;
+    padding: 12px 0;
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .files li:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .files small {
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  .downloads p {
+    margin: 0 0 16px;
+  }
+
+  .downloads [data-ready] {
+    margin: 0;
+    outline: none;
+  }
+</style>

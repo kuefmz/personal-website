@@ -1,0 +1,690 @@
+{
+  "advent-of-code-2026": {
+    "caption": "My runtime was close to ChatGPT's on two days. On day 3 a list lookup inside a loop made it a thousand times slower.",
+    "files": [
+      "advent-of-code-2026.ipynb",
+      "runtimes.csv"
+    ],
+    "kind": "plot",
+    "width": 880,
+    "height": 800,
+    "smallWidth": 480,
+    "smallHeight": 410
+  },
+  "advent-of-code-2026-day-1": {
+    "caption": "Same speed, half the code: day 1 in four measurements.",
+    "files": [
+      "advent-of-code-2026-day-1.ipynb",
+      "day-1.csv"
+    ],
+    "kind": "plot",
+    "width": 880,
+    "height": 842,
+    "smallWidth": 480,
+    "smallHeight": 400
+  },
+  "advent-of-code-2026-day-2": {
+    "caption": "Day 2 in three measurements. The shorter script was slightly slower.",
+    "files": [
+      "advent-of-code-2026-day-2.ipynb",
+      "day-2.csv"
+    ],
+    "kind": "plot",
+    "width": 880,
+    "height": 726,
+    "smallWidth": 480,
+    "smallHeight": 302
+  },
+  "advent-of-code-2026-day-3": {
+    "caption": "A list lookup inside a pair loop against a set lookup, timed on made-up forests of growing size.",
+    "files": [
+      "advent-of-code-2026-day-3.ipynb",
+      "day-3-lookup.csv"
+    ],
+    "kind": "plot",
+    "width": 880,
+    "height": 1139,
+    "smallWidth": 480,
+    "smallHeight": 390
+  },
+  "advent-of-code-in-python-test-the-parser-before-the-puzzle": {
+    "caption": "Three tiny inputs show what a parser really does with blank lines.",
+    "files": [
+      "advent-of-code-in-python-test-the-parser-before-the-puzzle.ipynb"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 454,
+    "smallWidth": 480,
+    "smallHeight": 140
+  },
+  "advent-of-code-part-2-when-can-you-reuse-part-1": {
+    "caption": "Two journeys with the same Part 1 summary and different Part 2 answers.",
+    "files": [
+      "advent-of-code-part-2-when-can-you-reuse-part-1.ipynb"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 521,
+    "smallWidth": 480,
+    "smallHeight": 185
+  },
+  "automated-website-audit-report-workflow": {
+    "caption": "Findings stored as data become a score per section, and a check that could not run is not counted as a pass.",
+    "files": [
+      "automated-website-audit-report-workflow.ipynb",
+      "audit-findings.csv"
+    ],
+    "kind": "plot",
+    "width": 880,
+    "height": 946,
+    "smallWidth": 480,
+    "smallHeight": 332
+  },
+  "automated-website-reports-email-delivery": {
+    "caption": "Only what changed goes into the email. Known problems stay in the report.",
+    "files": [
+      "automated-website-reports-email-delivery.ipynb"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 583,
+    "smallWidth": 480,
+    "smallHeight": 277
+  },
+  "building-an-ontology-for-a-sensitive-domain": {
+    "caption": "A small piece of an ontology: the rule about materials is data, so the answer can explain itself.",
+    "files": [
+      "building-an-ontology-for-a-sensitive-domain.ipynb"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 600,
+    "smallWidth": 480,
+    "smallHeight": 188
+  },
+  "building-before-you-trust-evidence-first-search": {
+    "caption": "Results are grouped by who they are about before anything is summarised, and the unclear ones stay unclear.",
+    "files": [
+      "building-before-you-trust-evidence-first-search.ipynb"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 670,
+    "smallWidth": 480,
+    "smallHeight": 277
+  },
+  "crm-accounting-api-integration-scope": {
+    "caption": "Agree who owns each field before writing the sync, and send the conflicts to a person.",
+    "files": [
+      "crm-accounting-api-integration-scope.ipynb",
+      "field-ownership.csv",
+      "crm-accounting-api-integration-scope-checklist.pdf"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 712,
+    "smallWidth": 480,
+    "smallHeight": 282
+  },
+  "custom-api-integration-business-systems": {
+    "caption": "Two systems name the same thing differently. The contract is the one place that knows both.",
+    "files": [
+      "custom-api-integration-business-systems.ipynb"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 540,
+    "smallWidth": 480,
+    "smallHeight": 162
+  },
+  "debug-multilingual-sitemap-search-console": {
+    "caption": "Compare the pages you built with the pages in the sitemap, one language at a time.",
+    "files": [
+      "debug-multilingual-sitemap-search-console.ipynb",
+      "debug-multilingual-sitemap-search-console-checklist.pdf"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 539,
+    "smallWidth": 480,
+    "smallHeight": 254
+  },
+  "documentation-is-operational-resilience": {
+    "caption": "A few lines can tell you whether a README would help someone at two in the morning.",
+    "files": [
+      "documentation-is-operational-resilience.ipynb"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 519,
+    "smallWidth": 480,
+    "smallHeight": 140
+  },
+  "ecommerce-data-pipeline-scrape-normalize-enrich": {
+    "caption": "Every stage writes down how many records it kept, so a drop has an address.",
+    "files": [
+      "ecommerce-data-pipeline-scrape-normalize-enrich.ipynb",
+      "pipeline-stages.csv"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 791,
+    "smallWidth": 480,
+    "smallHeight": 315
+  },
+  "ecommerce-product-matching-across-stores-languages": {
+    "caption": "Fields decide first. A similar title alone is never enough.",
+    "files": [
+      "ecommerce-product-matching-across-stores-languages.ipynb",
+      "match-reasons.csv"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 820,
+    "smallWidth": 480,
+    "smallHeight": 341
+  },
+  "evaluate-pdf-extraction-accuracy-python": {
+    "caption": "One wrong value counts twice: a wrong answer was given and the right one was missed.",
+    "files": [
+      "evaluate-pdf-extraction-accuracy-python.ipynb",
+      "field-scores.csv"
+    ],
+    "kind": "plot",
+    "width": 880,
+    "height": 889,
+    "smallWidth": 480,
+    "smallHeight": 348
+  },
+  "frontend-backend-secrets-production-deployment": {
+    "caption": "Search the finished frontend files, not only the source code. That is what visitors download.",
+    "files": [
+      "frontend-backend-secrets-production-deployment.ipynb",
+      "frontend-backend-secrets-production-deployment-checklist.pdf"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 558,
+    "smallWidth": 480,
+    "smallHeight": 187
+  },
+  "github-pages-custom-domain-https-slap-ai": {
+    "caption": "Check what each address points to before touching any other setting.",
+    "files": [
+      "github-pages-custom-domain-https-slap-ai.ipynb",
+      "github-pages-custom-domain-https-slap-ai-checklist.pdf"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 581,
+    "smallWidth": 480,
+    "smallHeight": 283
+  },
+  "how-to-compare-ai-and-human-advent-of-code-solutions-fairly": {
+    "caption": "One changed rule shows more than the finish time.",
+    "files": [
+      "how-to-compare-ai-and-human-advent-of-code-solutions-fairly.ipynb"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 695,
+    "smallWidth": 480,
+    "smallHeight": 323
+  },
+  "how-to-pick-a-python-benchmark-that-exposes-repeated-work": {
+    "caption": "When the input doubles, the list takes about four times as long. The set takes about twice as long.",
+    "files": [
+      "how-to-pick-a-python-benchmark-that-exposes-repeated-work.ipynb",
+      "benchmark.csv"
+    ],
+    "kind": "plot",
+    "width": 880,
+    "height": 1137,
+    "smallWidth": 480,
+    "smallHeight": 271
+  },
+  "idempotent-python-scheduled-jobs": {
+    "caption": "The same run key twice, and a crash in the middle: the report is stored exactly once.",
+    "files": [
+      "idempotent-python-scheduled-jobs.ipynb"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 477,
+    "smallWidth": 480,
+    "smallHeight": 162
+  },
+  "incremental-api-sync-cursors-checkpoints": {
+    "caption": "The checkpoint moves only together with the data, and old revisions cannot overwrite new ones.",
+    "files": [
+      "incremental-api-sync-cursors-checkpoints.ipynb"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 476,
+    "smallWidth": 480,
+    "smallHeight": 140
+  },
+  "jsonl-postgresql-catalog-data-pipeline": {
+    "caption": "Loading the same file twice changes nothing, because the shop's own product number is the key.",
+    "files": [
+      "jsonl-postgresql-catalog-data-pipeline.ipynb"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 667,
+    "smallWidth": 480,
+    "smallHeight": 211
+  },
+  "knowledge-graph-identity-resolution-architecture": {
+    "caption": "Evidence links records together. A person still has to accept the link.",
+    "files": [
+      "knowledge-graph-identity-resolution-architecture.ipynb"
+    ],
+    "kind": "plot",
+    "width": 880,
+    "height": 924,
+    "smallWidth": 480,
+    "smallHeight": 357
+  },
+  "knowledge-graph-vs-relational-product-data": {
+    "caption": "Two shops disagree about a material. In a graph both claims can stay, each with its source.",
+    "files": [
+      "knowledge-graph-vs-relational-product-data.ipynb"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 540,
+    "smallWidth": 480,
+    "smallHeight": 117
+  },
+  "llamaindex-for-pdf-processing": {
+    "caption": "Before the language model says anything, look at which passages were found and on which page.",
+    "files": [
+      "llamaindex-for-pdf-processing.ipynb",
+      "retrieval.csv"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 831,
+    "smallWidth": 480,
+    "smallHeight": 356
+  },
+  "llamaindex-pdf-extraction-pilot-evaluation": {
+    "caption": "Five separate checks show which part of the pilot failed. One overall score would hide it.",
+    "files": [
+      "llamaindex-pdf-extraction-pilot-evaluation.ipynb",
+      "pilot-review.csv",
+      "llamaindex-pdf-extraction-pilot-evaluation-checklist.pdf"
+    ],
+    "kind": "plot",
+    "width": 880,
+    "height": 704,
+    "smallWidth": 480,
+    "smallHeight": 275
+  },
+  "monitoring-web-scraping-data-quality": {
+    "caption": "Every page of source C loaded, and it is still the one to look at first.",
+    "files": [
+      "monitoring-web-scraping-data-quality.ipynb",
+      "source-health.csv",
+      "monitoring-web-scraping-data-quality-checklist.pdf"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 655,
+    "smallWidth": 480,
+    "smallHeight": 313
+  },
+  "orbis-recruitment-timeline": {
+    "caption": "The dates from the correspondence, in one line.",
+    "files": [],
+    "kind": "plot",
+    "width": 880,
+    "height": 912,
+    "smallWidth": 480,
+    "smallHeight": 214
+  },
+  "orgelia-product-comparison-platform-architecture": {
+    "caption": "The middle price in the cheapest and the dearest of three Swiss shops, by category.",
+    "files": [
+      "orgelia-product-comparison-platform-architecture.ipynb",
+      "orgelia-price-levels.csv"
+    ],
+    "kind": "plot",
+    "width": 880,
+    "height": 935,
+    "smallWidth": 480,
+    "smallHeight": 385
+  },
+  "pdf-document-processing-python-pipeline": {
+    "caption": "Decide per page. A PDF can have a perfect text layer on page one and a photo on page two.",
+    "files": [
+      "pdf-document-processing-python-pipeline.ipynb",
+      "page-routing.csv",
+      "pdf-document-processing-python-pipeline-checklist.pdf"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 690,
+    "smallWidth": 480,
+    "smallHeight": 306
+  },
+  "pdf-knowledge-assistant-rag-architecture": {
+    "caption": "Permission is checked before the search, so a hidden document cannot slip into an answer.",
+    "files": [
+      "pdf-knowledge-assistant-rag-architecture.ipynb"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 690,
+    "smallWidth": 480,
+    "smallHeight": 299
+  },
+  "pdf-section-extraction-missing-headings": {
+    "caption": "Section C is missing, so the search has to stop at whichever later heading does exist.",
+    "files": [
+      "pdf-section-extraction-missing-headings.ipynb"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 606,
+    "smallWidth": 480,
+    "smallHeight": 140
+  },
+  "pdf-tables-in-python-detect-a-shifted-column-with-one-receipt": {
+    "caption": "The same receipt read twice. The blank discount got lost, and everything after it moved left.",
+    "files": [
+      "pdf-tables-in-python-detect-a-shifted-column-with-one-receipt.ipynb",
+      "receipt.csv"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 672,
+    "smallWidth": 480,
+    "smallHeight": 310
+  },
+  "product-matching-across-languages-a-test-for-false-bargains": {
+    "caption": "Two of the three matches this example matcher accepted are not the same offer at all.",
+    "files": [
+      "product-matching-across-languages-a-test-for-false-bargains.ipynb",
+      "offer-pairs.csv"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 723,
+    "smallWidth": 480,
+    "smallHeight": 413
+  },
+  "product-matching-service-pilot-brief": {
+    "caption": "Three outcomes, not two. The uncertain pairs are the work a pilot has to plan for.",
+    "files": [
+      "product-matching-service-pilot-brief.ipynb",
+      "pilot-scores.csv",
+      "product-matching-service-pilot-brief-checklist.pdf"
+    ],
+    "kind": "plot",
+    "width": 880,
+    "height": 982,
+    "smallWidth": 480,
+    "smallHeight": 394
+  },
+  "python-ocr-accuracy-what-one-wrong-digit-costs-an-invoice": {
+    "caption": "One wrong character out of a thousand, and the invoice is off by 800 francs.",
+    "files": [
+      "python-ocr-accuracy-what-one-wrong-digit-costs-an-invoice.ipynb"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 428,
+    "smallWidth": 480,
+    "smallHeight": 187
+  },
+  "python-pdf-ocr-layout-business-documents": {
+    "caption": "Read straight across and two columns turn into nonsense. Sort by column first.",
+    "files": [
+      "python-pdf-ocr-layout-business-documents.ipynb",
+      "python-pdf-ocr-layout-business-documents-checklist.pdf"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 494,
+    "smallWidth": 480,
+    "smallHeight": 278
+  },
+  "recurring-website-audit-monitoring-plan": {
+    "caption": "A check that could not run is its own state. It is neither good news nor bad news.",
+    "files": [
+      "recurring-website-audit-monitoring-plan.ipynb",
+      "audit-changes.csv",
+      "recurring-website-audit-monitoring-plan-checklist.pdf"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 769,
+    "smallWidth": 480,
+    "smallHeight": 354
+  },
+  "reliable-ecommerce-web-scraping-schema-drift": {
+    "caption": "The shop changed its price format overnight. The contract noticed before the database did.",
+    "files": [
+      "reliable-ecommerce-web-scraping-schema-drift.ipynb"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 647,
+    "smallWidth": 480,
+    "smallHeight": 259
+  },
+  "scraping-pipeline-missing-updates-recovery": {
+    "caption": "The job was green every day. The dates show when one category quietly stopped.",
+    "files": [
+      "scraping-pipeline-missing-updates-recovery.ipynb",
+      "daily-updates.csv",
+      "scraping-pipeline-missing-updates-recovery-checklist.pdf"
+    ],
+    "kind": "plot",
+    "width": 880,
+    "height": 886,
+    "smallWidth": 480,
+    "smallHeight": 378
+  },
+  "search-console-content-opportunity-workflow": {
+    "caption": "How I pick the next page to improve, and the clicks from Google to my own nine websites.",
+    "files": [
+      "search-console-content-opportunity-workflow.ipynb",
+      "opportunities.csv",
+      "clicks-by-month.csv",
+      "search-console-content-opportunity-workflow-checklist.pdf"
+    ],
+    "kind": "plot",
+    "width": 880,
+    "height": 1196,
+    "smallWidth": 480,
+    "smallHeight": 635
+  },
+  "shacl-in-python-why-an-invalid-record-can-pass-validation": {
+    "caption": "Three records, one rule. The record without a type is broken too, and nobody checks it.",
+    "files": [
+      "shacl-in-python-why-an-invalid-record-can-pass-validation.ipynb"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 649,
+    "smallWidth": 480,
+    "smallHeight": 140
+  },
+  "shacl-validation-python-rdf-data": {
+    "caption": "The price looks right to a person. For the validator it is a piece of text.",
+    "files": [
+      "shacl-validation-python-rdf-data.ipynb"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 561,
+    "smallWidth": 480,
+    "smallHeight": 95
+  },
+  "slap-ai-astro-github-pages-prelaunch": {
+    "caption": "The address a visitor arrives with already says which campaign brought them. Keep it with the signup.",
+    "files": [
+      "slap-ai-astro-github-pages-prelaunch.ipynb"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 558,
+    "smallWidth": 480,
+    "smallHeight": 187
+  },
+  "software-taxonomy-for-research-software": {
+    "caption": "The data from my 2025 study: one in five of the 2,275 methods sits in more than one category.",
+    "files": [
+      "software-taxonomy-for-research-software.ipynb",
+      "areas-per-method.csv"
+    ],
+    "kind": "plot",
+    "width": 880,
+    "height": 945,
+    "smallWidth": 480,
+    "smallHeight": 456
+  },
+  "sqlite-postgresql-migration-project-checklist": {
+    "caption": "Before the move, ask SQLite which columns hold more than one kind of value. PostgreSQL will not be so relaxed.",
+    "files": [
+      "sqlite-postgresql-migration-project-checklist.ipynb",
+      "column-types.csv",
+      "sqlite-postgresql-migration-project-checklist-checklist.pdf"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 668,
+    "smallWidth": 480,
+    "smallHeight": 282
+  },
+  "sqlite-to-postgresql-catch-duplicate-customers-before-import": {
+    "caption": "Two customers in the old shop, one customer under the new rule.",
+    "files": [
+      "sqlite-to-postgresql-catch-duplicate-customers-before-import.ipynb"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 473,
+    "smallWidth": 480,
+    "smallHeight": 72
+  },
+  "sqlite-to-postgresql-production-migration": {
+    "caption": "A strict export stops at the first strange value. That is better than finding it after the move.",
+    "files": [
+      "sqlite-to-postgresql-production-migration.ipynb"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 537,
+    "smallWidth": 480,
+    "smallHeight": 301
+  },
+  "static-form-google-sheets-apps-script": {
+    "caption": "A name that starts with an equals sign would run as a formula in the sheet, so it is stored as plain text.",
+    "files": [
+      "static-form-google-sheets-apps-script.ipynb"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 689,
+    "smallWidth": 480,
+    "smallHeight": 237
+  },
+  "transactional-email-when-smtp-is-blocked": {
+    "caption": "A temporary problem gets another try, a wrong address does not.",
+    "files": [
+      "transactional-email-when-smtp-is-blocked.ipynb"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 736,
+    "smallWidth": 480,
+    "smallHeight": 323
+  },
+  "webhook-idempotency-durable-inbox": {
+    "caption": "The same event arrives twice and is stored once. The same number from another account is a different event.",
+    "files": [
+      "webhook-idempotency-durable-inbox.ipynb"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 519,
+    "smallWidth": 480,
+    "smallHeight": 185
+  },
+  "website-audit-deliverables-action-plan": {
+    "caption": "A list of findings becomes a plan once each one has an effort, an effect and an owner.",
+    "files": [
+      "website-audit-deliverables-action-plan.ipynb",
+      "action-plan.csv",
+      "website-audit-deliverables-action-plan-checklist.pdf"
+    ],
+    "kind": "plot",
+    "width": 880,
+    "height": 1017,
+    "smallWidth": 480,
+    "smallHeight": 373
+  },
+  "websiteli-astro-multilingual-seo": {
+    "caption": "One list of pages and one list of languages. The tags for Google are generated, never typed.",
+    "files": [
+      "websiteli-astro-multilingual-seo.ipynb"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 587,
+    "smallWidth": 480,
+    "smallHeight": 320
+  },
+  "websiteli-information-architecture-small-business": {
+    "caption": "What the customer says, what the menu used to say, and whether they share a single word.",
+    "files": [
+      "websiteli-information-architecture-small-business.ipynb"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 495,
+    "smallWidth": 480,
+    "smallHeight": 327
+  },
+  "what-gsoc-taught-me-about-open-source": {
+    "caption": "My commits to the ontology time machine by month, from its public Git history.",
+    "files": [
+      "what-gsoc-taught-me-about-open-source.ipynb",
+      "gsoc-commits.csv"
+    ],
+    "kind": "plot",
+    "width": 880,
+    "height": 683,
+    "smallWidth": 480,
+    "smallHeight": 382
+  },
+  "why-matching-row-counts-can-hide-a-postgresql-migration-error": {
+    "caption": "Three rows and 100 francs on both sides, and two of the three invoices are wrong.",
+    "files": [
+      "why-matching-row-counts-can-hide-a-postgresql-migration-error.ipynb",
+      "invoice-comparison.csv"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 548,
+    "smallWidth": 480,
+    "smallHeight": 243
+  },
+  "zero-shot-learning": {
+    "caption": "The word \"starfruit\" was never in the examples. Its description is enough.",
+    "files": [
+      "zero-shot-learning.ipynb"
+    ],
+    "kind": "notebook",
+    "width": 880,
+    "height": 581,
+    "smallWidth": 480,
+    "smallHeight": 233
+  }
+}

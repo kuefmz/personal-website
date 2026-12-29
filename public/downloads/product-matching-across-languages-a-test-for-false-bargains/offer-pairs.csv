@@ -1,0 +1,6 @@
+German offer,English offer,label,accepted
+"Lampe Nora, 2er-Set","Lamp Nora, set of 2",identical offer unit,True
+"Lampe Nora, 2er-Set","Lamp Nora, single",related product,True
+Starter-Kit Seife,Soap refill,related product,True
+"Seife, Nachfüllpack",Soap refill,identical offer unit,False
+Lampe Nora,Lamp Nora II,uncertain,False

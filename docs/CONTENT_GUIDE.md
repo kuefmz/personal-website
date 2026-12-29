@@ -34,11 +34,11 @@ npm exec --package=node@22 -- node node_modules/astro/bin/astro.mjs build
 | Projects and websites | `src/content/projects/` |
 | Publications | `src/content/publications/` |
 | Blog posts | `src/content/blog/` |
-| Biography, experience, education, skills, and CV section | `src/pages/about.astro` and `src/data/site.ts` |
-| Optional standalone profile routes | `src/pages/experience.astro`, `src/pages/skills.astro`, and `src/pages/cv.astro` |
-| Research overview | `src/pages/research.astro` |
-| Homepage introduction | `src/pages/index.astro` |
-| Contact page | `src/pages/contact.astro` |
+| Biography, experience, education, skills, and CV section | `src/pages/[...lang]/about.astro` and `src/data/site.ts` |
+| Optional standalone profile routes | `experience.astro`, `skills.astro` and `cv.astro` in `src/pages/[...lang]/` |
+| Research overview | `src/pages/[...lang]/research.astro` |
+| Homepage introduction | `src/pages/[...lang]/index.astro` |
+| Contact page | `src/pages/[...lang]/contact.astro` |
 | Social links and email | `src/data/site.ts` |
 | Downloadable CV | `public/assets/jenifer_tabita_ciuciu_kiss_cv.pdf` |
 | Profile photo | `public/images/jenifer-ciuciu-kiss.jpg` |
@@ -54,6 +54,32 @@ src/content/blog/my-new-post.md
 ```
 
 Use lowercase file names with words separated by hyphens. Do not rename a published file unless you also want its URL to change.
+
+## Translations
+
+The site is in English, German and Hungarian, and the build stops when a translation is missing.
+
+- Text on a page: write it in English inside `t("...")`, then add the same sentence with its translation to `src/i18n/de.json` and `src/i18n/hu.json`.
+- A project: add `src/content/projectTranslations/de/<file name>.md` and the same in `hu/`, with `title`, `description`, `status` and the text.
+- A publication: the same in `src/content/publicationTranslations/`, with `abstract` and the text.
+
+To see everything that is missing at once: `I18N_MISSING=missing.txt npx astro build`.
+
+## Pictures and Downloads for a Blog Post
+
+There are two ways.
+
+1. By hand. Put the picture next to the article and add `image: "./my-plot.png"` and `imageAlt: "What it shows"`. Put files into `public/downloads/` and list them:
+
+```yaml
+downloads:
+  - file: "my-post/analysis.ipynb"
+    label: "The notebook"
+```
+
+2. With a small notebook. Add a block to `notebooks/figures-2.txt`, then run `python notebooks/build.py my-post-title` and `node notebooks/shoot.mjs my-post-title`. This makes the picture in both themes, the notebook and the CSV file. The top of `build.py` explains the format.
+
+The download links open after a visitor signs up for the newsletter. The files are on a public website, so somebody who knows the exact address can still open them without signing up. Do not put anything confidential there.
 
 ## Add a Blog Post
 

@@ -1,0 +1,4 @@
+,crawl success,records,missing price,against last run,status
+A,0.998,4982,0.004,-0.005588822355289458,healthy
+B,0.952,2104,0.117,0.006698564593301537,warning
+C,1.0,42,0.0,-0.9776595744680852,investigate volume

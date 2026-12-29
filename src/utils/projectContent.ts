@@ -22,6 +22,8 @@ export async function getProjects(locale: Locale = "en") {
     const translation = translations.find(({ id }) => id === `${locale}/${project.id}`);
     if (!translation && process.env.I18N_MISSING) return { project, content: project };
     if (!translation) throw new Error(`No ${locale} translation: src/content/projectTranslations/${locale}/${project.id}.md`);
+    const { publishedAt } = translation.data;
+    if (publishedAt && !isScheduledPublished({ data: { publishedAt } })) return { project, content: project };
     return { project: { ...project, data: { ...project.data, ...translation.data } }, content: translation };
   });
 }

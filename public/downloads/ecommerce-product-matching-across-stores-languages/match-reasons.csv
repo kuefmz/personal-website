@@ -1,0 +1,5 @@
+offer,decision,reason
+Schreibtischlampe Nora,exact,same EAN
+"Desk lamp Nora 40 cm, set of 2",no match,different pack size
+Lampe de bureau 40 cm,possible,"same brand and size, no EAN"
+Desk lamp Nova 40 cm,no match,different brand

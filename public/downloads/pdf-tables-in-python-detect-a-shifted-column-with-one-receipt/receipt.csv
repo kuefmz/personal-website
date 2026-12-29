@@ -1,0 +1,5 @@
+parser,item,quantity,unit price,discount,line total,check
+good,Item A,2,12.00,3.00,21.00,ok
+good,Item B,1,8.00,,8.00,ok
+shifted,Item A,2,12.00,3.00,21.00,ok
+shifted,Item B,1,8.00,8.00,,line total is empty

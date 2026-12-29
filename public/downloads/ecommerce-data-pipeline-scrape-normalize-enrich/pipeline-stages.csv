@@ -1,0 +1,6 @@
+id,title,price,country,rejected because
+1,Lamp,49.9,CH,
+2,Desk,,CH,no price
+,Chair,80.0,CH,no id
+4,Sofa,1290.0,XX,unknown country
+5,Shelf,99.0,CH,

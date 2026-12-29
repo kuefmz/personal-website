@@ -927,16 +927,17 @@ const structuredData = [
     }
 
     .track {
-      margin-inline: 8px 20px;
+      margin-inline: 8px 36px;
     }
 
     .tools li,
-    .topics > div {
-      grid-template-columns: 112px 1fr;
+    .topics:not(.sites) > div {
+      grid-template-columns: 120px 1fr;
     }
 
-    .topics > div {
-      grid-template-columns: 112px 1fr;
+    .topics.sites > div {
+      grid-template-columns: 1fr;
+      gap: 0;
     }
   }
 </style>

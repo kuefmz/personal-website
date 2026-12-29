@@ -1,0 +1,6 @@
+check,yesterday,today,what happens
+/contact form,passed,failed,alert the owner
+/prices title,failed,failed,"keep open, no new message"
+/blog sitemap,failed,passed,mark as resolved
+/shop checkout,passed,could not run,look at the monitor
+/ homepage,passed,passed,nothing

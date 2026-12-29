@@ -1,0 +1,716 @@
+@@ jsonl-postgresql-catalog-data-pipeline | Loading the same file twice changes nothing, because the shop's own product number is the key.
+%% md
+# Load it twice on purpose
+SQLite here so the example runs anywhere. PostgreSQL uses the same `ON CONFLICT` sentence.
+%% show
+import json, sqlite3
+
+lines = """{"shop": "a", "id": "17", "title": "Lamp", "price": 49.9}
+{"shop": "a", "id": "18", "title": "Desk", "price": 199}
+{"shop": "b", "id": "17", "title": "Chair", "price": 80}""".splitlines()
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE offers (shop, id, title, price, PRIMARY KEY (shop, id))")
+
+def load(lines):
+    db.executemany("""
+        INSERT INTO offers VALUES (:shop, :id, :title, :price)
+        ON CONFLICT (shop, id) DO UPDATE SET title = excluded.title, price = excluded.price
+    """, map(json.loads, lines))
+    return db.execute("SELECT COUNT(*), SUM(price) FROM offers").fetchone()
+
+print("first load ", load(lines))
+print("second load", load(lines))
+print("new price  ", load(['{"shop": "a", "id": "17", "title": "Lamp", "price": 39.9}']))
+@@ knowledge-graph-identity-resolution-architecture | Evidence links records together. A person still has to accept the link.
+%% md
+# Which records might be one company?
+Invented records. Lines are shared evidence, not proof.
+%% show
+import networkx as nx
+import matplotlib.pyplot as plt
+
+ink, paper = plt.rcParams["text.color"], plt.rcParams["figure.facecolor"]
+g = nx.Graph()
+g.add_edge("CRM 104", "Invoice 7", why="same VAT number")
+g.add_edge("Invoice 7", "Web form 31", why="same phone")
+g.add_edge("CRM 287", "Web form 44", why="same email")
+
+pos = {"CRM 104": (0, 1), "Invoice 7": (1.5, 1), "Web form 31": (3, 1),
+       "CRM 287": (0, 0), "Web form 44": (1.5, 0)}
+plt.figure(figsize=(7, 2.5))
+nx.draw(g, pos, node_color="C0", edge_color="C1", width=2, node_size=260)
+nx.draw_networkx_labels(g, {k: (x, y + 0.24) for k, (x, y) in pos.items()},
+                        font_size=10, font_color=ink)
+nx.draw_networkx_edge_labels(g, pos, nx.get_edge_attributes(g, "why"),
+                             font_size=9, font_color=ink, bbox={"color": paper})
+plt.xlim(-0.6, 3.6); plt.ylim(-0.4, 1.5)
+plt.show()
+print([sorted(group) for group in nx.connected_components(g)])
+@@ knowledge-graph-vs-relational-product-data | Two shops disagree about a material. In a graph both claims can stay, each with its source.
+%% show
+from rdflib import Dataset, Namespace, Literal
+
+EX = Namespace("https://example.org/")
+data = Dataset()
+data.graph(EX.ShopA).add((EX.Lamp, EX.material, Literal("aluminium")))
+data.graph(EX.ShopB).add((EX.Lamp, EX.material, Literal("steel")))
+data.graph(EX.ShopB).add((EX.Lamp, EX.height, Literal("40 cm")))
+
+rows = data.query("""
+PREFIX ex: <https://example.org/>
+SELECT ?property ?value ?source WHERE {
+  GRAPH ?source { ex:Lamp ?property ?value }
+} ORDER BY ?property ?value""")
+
+short = lambda term: str(term).split("/")[-1]
+for prop, value, source in rows:
+    print(f"{short(prop):9} {value:10} says {short(source)}")
+@@ llamaindex-for-pdf-processing | Before the language model says anything, look at which passages were found and on which page.
+%% md
+# What does the retriever return?
+A plain word-overlap retriever and invented contract text, to show the check. LlamaIndex would use embeddings here.
+%% show csv=retrieval
+import math, re
+from collections import Counter
+import pandas as pd
+
+chunks = [
+    (2, "Fees", "The monthly fee is CHF 400 and is due on the first day."),
+    (5, "Termination", "Either party may terminate this agreement with three months notice."),
+    (6, "Termination", "On termination, all customer data is returned within 30 days."),
+    (9, "Liability", "Liability is limited to the fees of the last twelve months."),
+]
+words = lambda text: Counter(re.findall(r"[a-z]{4,}", text.lower()))
+rarity = Counter(w for *_, text in chunks for w in words(text))
+
+def score(question, text):
+    shared = words(question) & words(text)
+    return round(sum(math.log(1 + len(chunks) / rarity[w]) for w in shared), 2)
+
+question = "How many months notice do we need to terminate the agreement?"
+found = pd.DataFrame([(p, s, score(question, t), t) for p, s, t in chunks], columns=["page", "section", "score", "text"])
+found.sort_values("score", ascending=False).head(3)
+@@ llamaindex-pdf-extraction-pilot-evaluation | Five separate checks show which part of the pilot failed. One overall score would hide it.
+%% md
+# Which part broke?
+An example review of twelve questions, not the results of a real pilot.
+%% show csv=pilot-review
+import pandas as pd
+import matplotlib.pyplot as plt
+
+review = pd.Series({
+    "Parsing: rows kept together": 11,
+    "Extraction: value, currency, page": 10,
+    "Retrieval: right passage found": 11,
+    "Answer: follows the evidence": 8,
+    "Missing answer admitted": 5,
+}) 
+ax = review.plot.barh(color=["C1" if v < 9 else "C0" for v in review], figsize=(7, 2.7), width=0.6)
+ax.bar_label(ax.containers[0], [f"{v} of 12" for v in review], padding=5)
+ax.invert_yaxis(); ax.set_xticks([]); ax.set_xlim(0, 14)
+plt.show()
+@@ monitoring-web-scraping-data-quality | Every page of source C loaded, and it is still the one to look at first.
+%% md
+# Three sources, one morning
+The example table from the article, with an invented previous run.
+%% show csv=source-health
+import pandas as pd
+
+today = pd.DataFrame({
+    "crawl success": [0.998, 0.952, 1.0],
+    "records": [4982, 2104, 42],
+    "missing price": [0.004, 0.117, 0.0],
+}, index=["A", "B", "C"])
+previous = pd.Series({"A": 5010, "B": 2090, "C": 1880})
+
+today["against last run"] = today["records"] / previous - 1
+def status(row):
+    if row["against last run"] < -0.3: return "investigate volume"
+    return "warning" if row["missing price"] > 0.05 else "healthy"
+today["status"] = today.apply(status, axis=1)
+today.style.format({"crawl success": "{:.1%}", "missing price": "{:.1%}", "against last run": "{:+.0%}"})
+@@ orbis-recruitment-timeline | The dates from the correspondence, in one line.
+%% show
+from datetime import date
+import matplotlib.pyplot as plt
+
+events = [
+    (date(2026, 8, 25), "passport copy sent"),
+    (date(2026, 8, 31), "follow-up about the offer"),
+    (date(2026, 11, 24), "next email about the role"),
+    (date(2026, 12, 1), "interview cancelled"),
+]
+silence = (events[2][0] - events[1][0]).days
+
+fig, ax = plt.subplots(figsize=(7, 2.3))
+ax.plot([events[0][0], events[-1][0]], [0, 0], color="C3", lw=2)
+ax.plot([events[1][0], events[2][0]], [0, 0], color="C1", lw=6)
+for i, (day, what) in enumerate(events):
+    up = 1 if i % 2 else -1
+    ax.plot(day, 0, "o", color="C0", ms=9)
+    ax.annotate(f"{day:%d %b}\n{what}", (day, 0), (0, 16 * up), textcoords="offset points",
+                ha="left" if i < 2 else "right", va="bottom" if up > 0 else "top", fontsize=9)
+ax.annotate(f"{silence} days without an email", (date(2026, 10, 13), 0), (0, -20),
+            textcoords="offset points", ha="center")
+ax.set_ylim(-1, 1); ax.axis("off")
+plt.show()
+@@ orgelia-product-comparison-platform-architecture | The middle price in the cheapest and the dearest of three Swiss shops, by category.
+%% md
+# Same shelf, different price tags
+Middle prices in Swiss francs, read from orgelia.com on 29 December 2026. The shops sell different products, so this is the price level and not the same item.
+%% show csv=orgelia-price-levels
+import pandas as pd
+import matplotlib.pyplot as plt
+
+prices = pd.DataFrame({
+    "cheapest shop": [69.90, 29.90, 21.92, 16.90, 24.90],
+    "dearest shop": [129.00, 79.90, 44.90, 39.90, 32.40],
+}, index=["Vibrators", "Lingerie", "Massage oils", "Lubricants", "Sex games"])
+
+fig, ax = plt.subplots(figsize=(7, 2.7))
+ax.hlines(prices.index, prices["cheapest shop"], prices["dearest shop"], color="C2", lw=4)
+ax.scatter(prices["cheapest shop"], prices.index, color="C1", s=70, zorder=3, label="cheapest shop")
+ax.scatter(prices["dearest shop"], prices.index, color="C0", s=70, zorder=3, label="dearest shop")
+ax.invert_yaxis(); ax.set_xlim(0); ax.set_xlabel("CHF")
+ax.legend(ncols=2, loc="lower center", bbox_to_anchor=(0.45, 1), frameon=False)
+plt.show()
+@@ pdf-document-processing-python-pipeline | Decide per page. A PDF can have a perfect text layer on page one and a photo on page two.
+%% md
+# Which pages need OCR?
+The text a PDF library might return for four example pages.
+%% show csv=page-routing
+import pandas as pd
+
+pages = [
+    "Invoice 2026-104. Supplier: Example AG, Seestrasse 1, Zurich. Total CHF 180.00",
+    "",
+    "%&$ #@!~ ^^ %$ ()/ &&%$ #@ !!~~ ^^%",
+    "Terms of delivery. The goods remain the property of the seller until payment.",
+]
+def route(text):
+    letters = sum(c.isalpha() or c.isspace() for c in text)
+    if len(text) < 20: return "OCR", "no text layer"
+    if letters / len(text) < 0.6: return "OCR", "text layer is broken"
+    return "read text", "text layer looks usable"
+
+pd.DataFrame([(i, len(t), *route(t)) for i, t in enumerate(pages, 1)],
+             columns=["page", "characters", "next step", "why"])
+@@ pdf-knowledge-assistant-rag-architecture | Permission is checked before the search, so a hidden document cannot slip into an answer.
+%% md
+# Two people ask the same question
+Invented documents.
+%% show
+documents = [
+    {"title": "Holiday policy", "page": 3, "version": 2026, "groups": {"all"}, "text": "25 days of holiday"},
+    {"title": "Holiday policy", "page": 3, "version": 2024, "groups": {"all"}, "text": "23 days of holiday"},
+    {"title": "Management contracts", "page": 8, "version": 2026, "groups": {"hr"}, "text": "30 days of holiday"},
+]
+def search(word, groups):
+    allowed = [d for d in documents if d["groups"] & groups]
+    newest = {}
+    for d in sorted(allowed, key=lambda d: d["version"]):
+        newest[d["title"]] = d
+    return [d for d in newest.values() if word in d["text"]]
+
+for person, groups in {"Employee": {"all"}, "HR": {"all", "hr"}}.items():
+    print(person)
+    for d in search("holiday", groups):
+        print(f"    {d['text']}  [{d['title']} {d['version']}, page {d['page']}]")
+@@ pdf-section-extraction-missing-headings | Section C is missing, so the search has to stop at whichever later heading does exist.
+%% show
+import re
+
+ORDER = ["SECTION A", "SECTION B", "SECTION C", "SECTION D"]
+
+def find(text, heading, start=0):
+    match = re.compile(rf"(?m)^\s*{heading}\s*$").search(text, start)
+    return match.start() if match else -1
+
+def section(text, name):
+    start = find(text, name)
+    if start < 0: return None
+    later = [find(text, h, start + len(name)) for h in ORDER[ORDER.index(name) + 1:]]
+    return text[start:min([p for p in later if p >= 0], default=len(text))].split("\n", 1)[1].strip()
+
+text = "SECTION A\nScope\nSECTION B\nPayment, see SECTION D below\nSECTION D\nTermination"
+for name in ORDER:
+    print(name, "→", repr(section(text, name)))
+@@ pdf-tables-in-python-detect-a-shifted-column-with-one-receipt | The same receipt read twice. The blank discount got lost, and everything after it moved left.
+%% show csv=receipt
+import pandas as pd
+from decimal import Decimal
+
+columns = ["item", "quantity", "unit price", "discount", "line total"]
+good = [["Item A", "2", "12.00", "3.00", "21.00"], ["Item B", "1", "8.00", "", "8.00"]]
+shifted = [["Item A", "2", "12.00", "3.00", "21.00"], ["Item B", "1", "8.00", "8.00", ""]]
+
+def check(row):
+    _, quantity, price, discount, total = row
+    if not total: return "line total is empty"
+    expected = int(quantity) * Decimal(price) - Decimal(discount or 0)
+    return "ok" if expected == Decimal(total) else f"expected {expected}"
+
+both = pd.DataFrame([["good", *r, check(r)] for r in good] + [["shifted", *r, check(r)] for r in shifted],
+                    columns=["parser", *columns, "check"])
+both
+@@ product-matching-across-languages-a-test-for-false-bargains | Two of the three matches this example matcher accepted are not the same offer at all.
+%% md
+# How many bargains are real?
+Example pairs labelled by hand.
+%% show csv=offer-pairs
+import pandas as pd
+
+pairs = pd.DataFrame([
+    ("Lampe Nora, 2er-Set", "Lamp Nora, set of 2", "identical offer unit", True),
+    ("Lampe Nora, 2er-Set", "Lamp Nora, single", "related product", True),
+    ("Starter-Kit Seife", "Soap refill", "related product", True),
+    ("Seife, Nachfüllpack", "Soap refill", "identical offer unit", False),
+    ("Lampe Nora", "Lamp Nora II", "uncertain", False),
+], columns=["German offer", "English offer", "label", "accepted"])
+
+accepted = pairs[pairs.accepted]
+print(f"{(accepted.label == 'identical offer unit').sum()} of {len(accepted)} accepted matches are comparable")
+pairs
+@@ product-matching-service-pilot-brief | Three outcomes, not two. The uncertain pairs are the work a pilot has to plan for.
+%% md
+# Where should the line be?
+120 made-up similarity scores: 60 true matches and 60 false ones.
+%% show csv=pilot-scores
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(7)
+scores = pd.DataFrame({
+    "score": np.clip(np.r_[rng.normal(0.80, 0.10, 60), rng.normal(0.48, 0.13, 60)], 0, 1),
+    "truth": ["same product"] * 60 + ["different product"] * 60,
+})
+fig, ax = plt.subplots(figsize=(7, 2.8))
+ax.hist([scores.score[scores.truth == t] for t in ("same product", "different product")],
+        bins=np.arange(0.1, 1.05, 0.05), stacked=True, color=["C0", "C1"], label=["same product", "different product"])
+ax.axvspan(0.60, 0.75, color="C2", alpha=0.5, zorder=0, label="send to a person")
+ax.set_xlabel("similarity score"); ax.set_ylabel("pairs")
+ax.legend(frameon=False, loc="upper left")
+plt.show()
+between = scores.score.between(0.60, 0.75).sum()
+print(between, "of", len(scores), "pairs go to review")
+@@ python-ocr-accuracy-what-one-wrong-digit-costs-an-invoice | One wrong character out of a thousand, and the invoice is off by 800 francs.
+%% md
+# What one digit costs
+An example page of exactly 1,000 characters.
+%% show
+truth = "Total CHF 180.00 ".ljust(1000, ".")
+read = truth.replace("180", "980")
+
+same = sum(a == b for a, b in zip(truth, read))
+total = lambda text: float(text.split("CHF")[1].split()[0])
+
+print(f"characters right: {same} of {len(truth)} ({same / len(truth):.1%})")
+print(f"totals right:     {int(total(truth) == total(read))} of 1 (0.0%)")
+print(f"invoice is wrong by CHF {total(read) - total(truth):.0f}")
+@@ python-pdf-ocr-layout-business-documents | Read straight across and two columns turn into nonsense. Sort by column first.
+%% md
+# Reading order
+Word blocks with their position on an example page with two columns.
+%% show
+blocks = [  # x, y, text
+    (50, 100, "The supplier delivers"), (320, 100, "Payment is due"),
+    (50, 120, "within ten days."),      (320, 120, "after thirty days."),
+]
+across = sorted(blocks, key=lambda b: (b[1], b[0]))
+by_column = sorted(blocks, key=lambda b: (b[0] > 200, b[1]))
+
+print("straight across:")
+print("   ", " ".join(text for *_, text in across))
+print("column by column:")
+print("   ", " ".join(text for *_, text in by_column))
+@@ recurring-website-audit-monitoring-plan | A check that could not run is its own state. It is neither good news nor bad news.
+%% md
+# Who gets a message today?
+Example checks.
+%% show csv=audit-changes
+import pandas as pd
+
+checks = pd.DataFrame([
+    ("/contact form", "passed", "failed"),
+    ("/prices title", "failed", "failed"),
+    ("/blog sitemap", "failed", "passed"),
+    ("/shop checkout", "passed", "could not run"),
+    ("/ homepage", "passed", "passed"),
+], columns=["check", "yesterday", "today"])
+
+def action(row):
+    if row.today == "could not run": return "look at the monitor"
+    if row.today == "failed": return "alert the owner" if row.yesterday == "passed" else "keep open, no new message"
+    return "mark as resolved" if row.yesterday == "failed" else "nothing"
+
+checks["what happens"] = checks.apply(action, axis=1)
+checks
+@@ reliable-ecommerce-web-scraping-schema-drift | The shop changed its price format overnight. The contract noticed before the database did.
+%% md
+# Does today's page still keep the contract?
+Example records from two days.
+%% show
+contract = {
+    "sku": lambda v: isinstance(v, str) and v,
+    "price": lambda v: isinstance(v, (int, float)) and v > 0,
+    "currency": lambda v: v in {"CHF", "EUR"},
+    "url": lambda v: str(v).startswith("https://shop.example/de-ch/"),
+}
+yesterday = {"sku": "L-40", "price": 49.9, "currency": "CHF", "url": "https://shop.example/de-ch/l-40"}
+today = {"sku": "L-40", "price": {"value": 49.9}, "currency": "USD", "url": "https://shop.example/en-us/l-40"}
+
+for day, record in (("yesterday", yesterday), ("today", today)):
+    broken = [f"{field} = {record.get(field)!r}" for field, ok in contract.items() if not ok(record.get(field))]
+    print(f"{day}: {'ok' if not broken else 'stop'}")
+    for problem in broken:
+        print("   ", problem)
+@@ scraping-pipeline-missing-updates-recovery | The job was green every day. The dates show when one category quietly stopped.
+%% md
+# When did the updates stop?
+Example data for 14 days.
+%% show csv=daily-updates
+import pandas as pd
+import matplotlib.pyplot as plt
+
+days = pd.date_range("2026-11-01", periods=14)
+updated = pd.DataFrame({
+    "lamps": [410, 402, 415, 408, 399, 411, 405, 412, 407, 401, 414, 409, 403, 410],
+    "chairs": [260, 255, 262, 258, 251, 263, 0, 0, 0, 0, 0, 0, 0, 0],
+}, index=days)
+
+updated.plot(color=["C0", "C1"], figsize=(7, 2.8), marker="o", ms=4)
+plt.ylabel("records updated"); plt.ylim(-15)
+plt.legend(frameon=False, loc="center left")
+plt.show()
+stopped = updated.index[(updated["chairs"] == 0)][0]
+print(f"replay chairs from {stopped - pd.Timedelta(days=1):%d %B}")
+@@ search-console-content-opportunity-workflow | How I pick the next page to improve, and the clicks from Google to my own nine websites.
+%% md
+# Which page deserves the next hour?
+The three example pages from the article.
+%% show csv=opportunities
+import pandas as pd
+
+pages = pd.DataFrame({"impressions": [600, 80, 350], "clicks": [8, 11, 1], "position": [8.4, 3.1, 16.0]},
+                     index=["Page A", "Page B", "Page C"])
+pages["CTR"] = pages["clicks"] / pages["impressions"]
+
+def idea(p):
+    if p.impressions < 100: return "leave it, too little data"
+    if p.position <= 10: return "better title and description"
+    return "stronger content and internal links"
+pages["next step"] = pages.apply(idea, axis=1)
+pages.style.format({"CTR": "{:.1%}", "position": "{:.1f}"})
+%% md
+## My own nine websites
+Clicks from Google Search Console, July to 26 December 2026.
+%% show csv=clicks-by-month
+import matplotlib.pyplot as plt
+
+clicks = pd.Series([4, 24, 29, 50, 162, 226], index=["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], name="clicks")
+ax = clicks.plot.bar(color="C0", figsize=(7, 2.4), width=0.7, rot=0)
+ax.bar_label(ax.containers[0], padding=3); ax.set_yticks([])
+plt.show()
+@@ shacl-in-python-why-an-invalid-record-can-pass-validation | Three records, one rule. The record without a type is broken too, and nobody checks it.
+%% show
+from rdflib import Graph, Namespace, RDF
+from pyshacl import validate
+
+EX = Namespace("https://example.test/")
+data = Graph().parse(format="turtle", data="""
+@prefix ex: <https://example.test/> .
+ex:good     a ex:Product ; ex:sku "A-101" ; ex:name "Desk lamp" .
+ex:missing  a ex:Product ; ex:name "Chair" .
+ex:untyped  ex:name "Table" .
+""")
+shapes = Graph().parse(format="turtle", data="""
+@prefix ex: <https://example.test/> . @prefix sh: <http://www.w3.org/ns/shacl#> .
+ex:ProductShape a sh:NodeShape ; sh:targetClass ex:Product ;
+  sh:property [ sh:path ex:sku ; sh:minCount 1 ] .
+""")
+conforms, _, _ = validate(data, shacl_graph=shapes)
+for record in (EX.good, EX.missing, EX.untyped):
+    checked = (record, RDF.type, EX.Product) in data
+    has_sku = (record, EX.sku, None) in data
+    print(f"{record.split('/')[-1]:8} has a SKU: {has_sku!s:6} checked: {checked}")
+print("whole graph valid:", conforms)
+@@ shacl-validation-python-rdf-data | The price looks right to a person. For the validator it is a piece of text.
+%% show
+from rdflib import Graph
+from pyshacl import validate
+
+shapes = Graph().parse(format="turtle", data="""
+@prefix ex: <https://example.org/catalog/> . @prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+ex:ProductShape a sh:NodeShape ; sh:targetClass ex:Product ;
+  sh:property [ sh:path ex:price ; sh:minCount 1 ; sh:datatype xsd:decimal ;
+                sh:message "price must be a decimal number" ] .
+""")
+def check(price):
+    data = Graph().parse(format="turtle", data=f"""
+    @prefix ex: <https://example.org/catalog/> .
+    ex:product-42 a ex:Product ; ex:price {price} .""")
+    conforms, _, report = validate(data, shacl_graph=shapes)
+    return "valid" if conforms else report.split("Message: ")[1].strip()
+
+print('"12.50" →', check('"12.50"'))
+print("12.50   →", check("12.50"))
+@@ slap-ai-astro-github-pages-prelaunch | The address a visitor arrives with already says which campaign brought them. Keep it with the signup.
+%% md
+# Where did this signup come from?
+Example visits.
+%% show
+from collections import Counter
+from urllib.parse import urlsplit, parse_qs
+
+visits = [
+    "https://shop.example/?utm_source=instagram&utm_campaign=teaser",
+    "https://shop.example/?utm_source=instagram&utm_campaign=teaser",
+    "https://shop.example/?utm_source=linkedin&utm_campaign=launch",
+    "https://shop.example/",
+]
+def source(url):
+    query = parse_qs(urlsplit(url).query)
+    return query.get("utm_source", ["direct"])[0], query.get("utm_campaign", ["none"])[0]
+
+for (where, campaign), signups in Counter(map(source, visits)).most_common():
+    print(f"{where:10} {campaign:8} {'■ ' * signups}{signups}")
+@@ software-taxonomy-for-research-software | The data from my 2025 study: one in five of the 2,275 methods sits in more than one category.
+%% md
+# How many areas does one method belong to?
+2,275 machine learning methods from Papers with Code, the data behind my 2025 paper with Daniel Garijo. The file is `data/pwc/methods.json` in [github.com/kuefmz/pow_categories](https://github.com/kuefmz/pow_categories).
+%% show csv=areas-per-method
+import json
+import pandas as pd
+import matplotlib.pyplot as plt
+
+methods = json.load(open("methods.json"))
+areas = pd.Series([len({c["area"] for c in m["collections"]}) for m in methods])
+categories = pd.Series([len({c["collection"] for c in m["collections"]}) for m in methods])
+
+counts = pd.DataFrame({"areas": areas.value_counts(), "categories": categories.value_counts()}).fillna(0).astype(int)
+counts.index.name = "per method"
+ax = counts.plot.bar(color=["C0", "C1"], figsize=(7, 2.8), width=0.75, rot=0)
+for bars in ax.containers:
+    ax.bar_label(bars, padding=2, fontsize=8)
+ax.set_yticks([]); ax.legend(frameon=False)
+plt.show()
+@@ sqlite-postgresql-migration-project-checklist | Before the move, ask SQLite which columns hold more than one kind of value. PostgreSQL will not be so relaxed.
+%% md
+# What is really in that column?
+An example table.
+%% show csv=column-types
+import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE invoices (id INTEGER, paid BOOLEAN, amount NUMERIC, due DATE)")
+db.executemany("INSERT INTO invoices VALUES (?, ?, ?, ?)", [
+    (1, 1, 20, "2026-10-01"), (2, "yes", 30.5, "01.10.2026"), (3, 0, "n/a", None),
+])
+rows = []
+for _, column, declared, *_ in db.execute("PRAGMA table_info(invoices)").fetchall():
+    found = db.execute(f"SELECT typeof({column}), COUNT(*) FROM invoices GROUP BY 1").fetchall()
+    rows.append((column, declared, ", ".join(f"{n} {kind}" for kind, n in found), "check" if len(found) > 1 else "ok"))
+pd.DataFrame(rows, columns=["column", "declared as", "really holds", "before importing"])
+@@ sqlite-to-postgresql-catch-duplicate-customers-before-import | Two customers in the old shop, one customer under the new rule.
+%% show
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE customers (id INTEGER PRIMARY KEY, email TEXT)")
+db.executemany("INSERT INTO customers VALUES (?, ?)", [
+    (104, "Alex@example.org"), (287, " alex@example.org"), (311, "kim@example.org"),
+])
+query = """
+SELECT lower(trim(email)) AS new_key, group_concat(id, ' and ') AS old_ids, count(*)
+FROM customers
+WHERE email IS NOT NULL
+GROUP BY new_key
+HAVING count(*) > 1
+"""
+for key, ids, n in db.execute(query):
+    print(f"{key}: {n} rows, customers {ids}")
+@@ sqlite-to-postgresql-production-migration | A strict export stops at the first strange value. That is better than finding it after the move.
+%% md
+# What stops the export?
+The checks are the ones from the article, on example accounts.
+%% show
+def problem(account_id, name, active, seen):
+    if type(account_id) is not int or account_id <= 0 or account_id in seen:
+        return "invalid or duplicate account ID"
+    if not isinstance(name, str) or not name.strip():
+        return "account name is required"
+    if type(active) is not int or active not in (0, 1):
+        return "active must be integer 0 or 1"
+
+seen = set()
+for row in [(42, 'Name, with "quotes"', 1), (43, "Kim", 2), (44, "  ", 0), (42, "Again", 1)]:
+    print(f"{row!s:34}", problem(*row, seen) or "exported")
+    seen.add(row[0])
+@@ static-form-google-sheets-apps-script | A name that starts with an equals sign would run as a formula in the sheet, so it is stored as plain text.
+%% md
+# Three things to check before writing a row
+Example submissions, in Python for easy testing.
+%% show
+def prepare(form, already_seen):
+    if form.get("website"):                      # hidden field, only bots fill it in
+        return "ignored: bot"
+    if "@" not in form.get("email", ""):
+        return "rejected: email address"
+    if form["email"].lower() in already_seen:
+        return "skipped: already on the list"
+    already_seen.add(form["email"].lower())
+    name = form.get("name", "")
+    return ["'" + name if name[:1] in "=+-@" and name else name, form["email"], "Pending"]
+
+seen = set()
+for form in [
+    {"name": "Kim", "email": "kim@example.org"},
+    {"name": "Kim", "email": "Kim@example.org"},
+    {"name": "=IMPORTXML(...)", "email": "alex@example.org"},
+    {"name": "Bot", "email": "bot@example.org", "website": "spam"},
+]:
+    print(prepare(form, seen))
+@@ transactional-email-when-smtp-is-blocked | A temporary problem gets another try, a wrong address does not.
+%% md
+# Queue first, send later
+A pretend provider that is down for the first two attempts.
+%% show
+answers = {
+    "anna@example.org": [503, 503, 202],
+    "no-such-user@example.org": [400],
+}
+def deliver(address):
+    history, wait = ["queued"], 1
+    for status in answers[address]:
+        if status == 202:
+            return history + ["accepted by the provider"]
+        if status < 500:
+            return history + [f"failed ({status}), do not repeat"]
+        history.append(f"error {status}, wait {wait} min")
+        wait *= 5
+    return history
+
+for address in answers:
+    print(address)
+    print("    " + "\n    ".join(deliver(address)))
+@@ webhook-idempotency-durable-inbox | The same event arrives twice and is stored once. The same number from another account is a different event.
+%% article python 0
+%% show
+with sqlite3.connect(":memory:") as db:
+    initialize(db)
+    deliveries = [
+        ("account-a", "event-1", {"version": 3}),
+        ("account-a", "event-1", {"version": 3}),
+        ("account-b", "event-1", {"version": 3}),
+        ("account-a", "event-1", {"version": 4}),
+    ]
+    for account, event, payload in deliveries:
+        try:
+            result = "stored" if accept(db, "demo", account, event, payload) else "duplicate, skipped"
+        except ValueError as problem:
+            result = f"stop: {problem}"
+        print(account, event, payload, "→", result)
+@@ website-audit-deliverables-action-plan | A list of findings becomes a plan once each one has an effort, an effect and an owner.
+%% md
+# What first?
+Example findings, scored from 1 to 5 together with the owner.
+%% show csv=action-plan
+import pandas as pd
+import matplotlib.pyplot as plt
+
+plan = pd.DataFrame([
+    ("Fix the broken enquiry link", 1, 5, "maintainer"),
+    ("Write missing page titles", 3, 3, "marketing"),
+    ("Compress the hero image", 1, 3, "maintainer"),
+    ("Rebuild the navigation", 5, 4, "agency"),
+    ("Change the footer colour", 1, 1, "agency"),
+], columns=["finding", "effort", "effect", "owner"])
+
+fig, ax = plt.subplots(figsize=(7, 3))
+ax.scatter(plan.effort, plan.effect, color=["C0" if a > b else "C1" for a, b in zip(plan.effect, plan.effort)], s=80)
+for _, row in plan.iterrows():
+    left = row.effort > 3
+    ax.annotate(row.finding, (row.effort, row.effect), (-9 if left else 9, 0), textcoords="offset points",
+                va="center", ha="right" if left else "left")
+ax.set(xlabel="effort", ylabel="effect", xlim=(0.5, 5.5), ylim=(0.5, 5.5), xticks=range(1, 6), yticks=range(1, 6))
+plt.show()
+@@ websiteli-astro-multilingual-seo | One list of pages and one list of languages. The tags for Google are generated, never typed.
+%% show
+languages = ["en", "de", "hu"]
+translated = {"website-design": ["en", "de", "hu"], "ai-integration": ["en", "de"]}
+
+def tags(service, language):
+    page = lambda l: f"https://example.com/{l}/services/{service}/"
+    lines = [f'<link rel="canonical" href="{page(language)}">']
+    for other in translated[service]:
+        lines.append(f'<link rel="alternate" hreflang="{other}" href="{page(other)}">')
+    return "\n".join(lines)
+
+print(tags("ai-integration", "de"))
+for service, done in translated.items():
+    print(f"\n{service}: missing {sorted(set(languages) - set(done)) or 'nothing'}", end="")
+@@ websiteli-information-architecture-small-business | What the customer says, what the menu used to say, and whether they share a single word.
+%% md
+# Does the menu speak the customer's language?
+Example wishes and menu entries.
+%% show
+wishes = {
+    "I need a better website": "Website design",
+    "I want more leads": "Embeddings and RAG",
+    "I want to automate repetitive work": "Automate repetitive work",
+    "I need forms and systems to connect": "Webhooks and APIs",
+}
+filler = {"i", "need", "want", "a", "to", "and", "more", "better"}
+for wish, menu in wishes.items():
+    shared = (set(wish.lower().split()) & set(menu.lower().split())) - filler
+    print(f"{wish:37} {menu:26} {', '.join(sorted(shared)) or 'nothing in common'}")
+@@ what-gsoc-taught-me-about-open-source | My commits to the ontology time machine by month, from its public Git history.
+%% md
+# What a summer of open source looks like
+My own commits in [github.com/kuefmz/ontology-time-machine](https://github.com/kuefmz/ontology-time-machine), May to October 2024.
+%% data gsoc-commits
+%% show csv=gsoc-commits
+import pandas as pd
+import matplotlib.pyplot as plt
+
+commits = pd.read_csv("gsoc-commits.csv", index_col="month")["commits"]
+ax = commits.plot.bar(color="C0", figsize=(7, 2.6), width=0.7, rot=0)
+ax.bar_label(ax.containers[0], padding=3)
+ax.set_yticks([]); ax.set_xlabel("")
+plt.show()
+@@ why-matching-row-counts-can-hide-a-postgresql-migration-error | Three rows and 100 francs on both sides, and two of the three invoices are wrong.
+%% show csv=invoice-comparison
+import pandas as pd
+
+source = pd.DataFrame({"invoice": [1, 2, 3], "chf": [20, 30, 50]})
+target = pd.DataFrame({"invoice": [1, 2, 3], "chf": [20, 20, 60]})
+
+print("same number of rows:", len(source) == len(target))
+print("same total:         ", source.chf.sum() == target.chf.sum())
+
+both = source.merge(target, on="invoice", how="outer", suffixes=(" before", " after"))
+both["difference"] = both["chf after"] - both["chf before"]
+both
+@@ zero-shot-learning | The word "starfruit" was never in the examples. Its description is enough.
+%% md
+# Naming something you have never seen
+A toy version with hand-written descriptions instead of a trained model.
+%% show
+descriptions = {
+    "apple":     {"fruit", "round", "red", "sweet"},
+    "banana":    {"fruit", "long", "yellow", "sweet"},
+    "starfruit": {"fruit", "yellow", "star-shaped", "ridges"},   # no example picture
+    "hammer":    {"tool", "metal", "handle"},
+}
+seen_in_the_picture = {"yellow", "star-shaped", "ridges"}
+
+def similarity(a, b):
+    return len(a & b) / len(a | b)
+
+for name, words in sorted(descriptions.items(), key=lambda d: -similarity(d[1], seen_in_the_picture)):
+    value = similarity(words, seen_in_the_picture)
+    print(f"{name:10} {'█' * int(value * 24):19} {value:.2f}")

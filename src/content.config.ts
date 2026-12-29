@@ -104,6 +104,8 @@ const projectTranslations = defineCollection({
     description: z.string(),
     status: z.string(),
     previewImageAlt: z.string().optional(),
+    // For a text that belongs to a dated project update: English until that moment.
+    publishedAt: z.coerce.date().optional(),
   }),
 });
 

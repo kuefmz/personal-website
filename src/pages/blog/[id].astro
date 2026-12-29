@@ -1,7 +1,11 @@
 ---
 import { adventOfCodeDay, adventOfCodeSeriesId } from "../../utils/adventOfCodeSeries";
 import { isBlogPublished } from "../../utils/blogPublication";
+import { Image } from "astro:assets";
 import { getCollection, render } from "astro:content";
+import ArticleDownloads from "../../components/ArticleDownloads.astro";
+import ArticleFigure from "../../components/ArticleFigure.astro";
+import figures from "../../data/articleFigures.json";
 import FunnelLinks from "../../components/FunnelLinks.astro";
 import ContentLayout from "../../layouts/ContentLayout.astro";
 import Icon from "../../components/Icon.astro";
@@ -14,6 +18,19 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
+// Pictures and files made by notebooks/build.py, plus anything added by hand in the article itself.
+type Figure = { caption: string; files: string[]; width: number; height: number; smallWidth: number; smallHeight: number };
+const figure = (figures as Record<string, Figure>)[post.id];
+const labels: Record<string, string> = {
+  ipynb: "The notebook, with the code and its results",
+  csv: "The data in the picture, as a table",
+  pdf: "The checklist, to print or tick off",
+};
+const downloads = [
+  ...(figure?.files ?? []).map((file) => ({ file: `${post.id}/${file}`, label: labels[file.split(".").pop()!] })),
+  ...post.data.downloads,
+];
+const picture = post.data.image?.src ?? (figure ? `/images/blog/${post.id}-light.webp` : "/images/og-default.png");
 const { Content, headings } = await render(post);
 const allPosts = await getCollection("blog", isBlogPublished);
 const isSeries = post.id === adventOfCodeSeriesId;
@@ -57,7 +74,7 @@ const structuredData = [
     articleSection: post.data.category,
     mainEntityOfPage: `${canonicalUrl}#webpage`,
     url: canonicalUrl,
-    image: absoluteUrl("/images/og-default.png"),
+    image: absoluteUrl(picture),
     inLanguage: "en",
   },
 ];
@@ -85,7 +102,11 @@ const structuredData = [
   {seriesDay !== undefined && (
     <p><a href={`/blog/${adventOfCodeSeriesId}/`}>All Advent of Code 2026 posts</a></p>
   )}
+  {post.data.image
+    ? <Image class="own-image" src={post.data.image} alt={post.data.imageAlt ?? ""} widths={[480, 960, 1440]} sizes="(max-width: 800px) 100vw, 760px" />
+    : figure && <ArticleFigure id={post.id} figure={figure} />}
   <Content />
+  {downloads.length > 0 && <ArticleDownloads id={post.id} files={downloads} />}
   {isSeries && (
     <section aria-labelledby="daily-posts">
       <h2 id="daily-posts">Daily comparisons</h2>
@@ -158,6 +179,13 @@ const structuredData = [
 
   .series-grid p {
     margin: 8px 0 0;
+  }
+
+  .own-image {
+    width: 100%;
+    height: auto;
+    margin-bottom: 48px;
+    border-radius: var(--radius);
   }
 
   .article-author {

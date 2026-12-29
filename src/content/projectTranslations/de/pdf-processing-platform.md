@@ -1,6 +1,7 @@
 ---
 title: "PDF-Plattform: ein PDF-Editor im Browser"
 description: "Ein Rundgang durch einen PDF-Editor mit React: Seiten auswählen, zusammenfügen, drehen und sichtbar unterschreiben, mit klaren Grenzen für die Extraktion."
+publishedAt: "2026-11-16T09:00:00+01:00"
 status: "Öffentliche Webanwendung"
 previewImageAlt: "Screenshot des PDF-Editors"
 ---
