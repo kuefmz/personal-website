@@ -1,5 +1,6 @@
 ---
 title: "How to Send Transactional Email When a Hosting Platform Blocks SMTP"
+seoTitle: "Send Transactional Email When Your Host Blocks SMTP"
 description: "Practical alternatives for sending transactional emails from deployed applications when outbound SMTP is restricted or unreliable."
 publishedAt: 2026-09-23
 tags: ["Transactional Email", "SMTP", "Serverless", "Backend Deployment", "Automation"]

@@ -7,7 +7,7 @@ category: "Website"
 tags: ["Semantic Web", "Association", "Academic Website", "Information Architecture"]
 technologies: ["Drupal", "HTML", "CSS", "Google Analytics 4", "GitHub", "DNS"]
 featured: false
-previewImage: "/images/projects/swsa-desktop.png"
+previewImage: "/images/projects/swsa-desktop.webp"
 previewImageAlt: "Screenshot of the Semantic Web Science Association homepage"
 previewUrl: "https://swsa.semanticweb.org/"
 links:

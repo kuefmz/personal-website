@@ -1,5 +1,6 @@
 ---
 title: "Building Websiteli with Astro: Multilingual SEO for a Service Website"
+seoTitle: "Building Websiteli With Astro: Multilingual SEO"
 description: "How I structured Websiteli with Astro, localized routes, canonical URLs, hreflang, structured data, sitemaps, analytics, and reusable SEO content."
 publishedAt: 2026-09-09
 tags: ["Astro", "Multilingual SEO", "Technical SEO", "Web Development", "Websiteli"]

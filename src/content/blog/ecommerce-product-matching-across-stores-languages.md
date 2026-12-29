@@ -1,6 +1,8 @@
 ---
 title: "Product Matching Across Stores and Languages: E-commerce Entity Resolution"
+seoTitle: "E-commerce Product Matching Across Stores and Languages"
 description: "How to match the same product across e-commerce stores and languages using identifiers, normalized attributes, variants, and conservative entity-resolution rules."
+seoDescription: "How to match the same product across online stores and languages, using identifiers, normalized attributes, variants and conservative matching rules."
 publishedAt: 2026-09-13
 tags: ["Product Matching", "Entity Resolution", "E-commerce", "Data Engineering", "Multilingual Data"]
 category: "Data Engineering"

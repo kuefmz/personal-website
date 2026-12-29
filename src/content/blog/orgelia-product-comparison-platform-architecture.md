@@ -1,5 +1,6 @@
 ---
 title: "Building Orgelia: Architecture for a Multi-Country Product Comparison Platform"
+seoTitle: "Orgelia: Multi-Country Product Comparison Architecture"
 description: "How I separated frontend, API, catalog data, shop discovery, maps, and data ingestion while building Orgelia as a multi-country product comparison platform."
 publishedAt: 2026-09-11
 tags: ["Product Comparison", "E-commerce", "Data Engineering", "Architecture", "Orgelia"]

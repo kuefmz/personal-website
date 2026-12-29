@@ -7,7 +7,7 @@ category: "Product"
 tags: ["Ontology engineering", "Knowledge representation", "Inclusive design"]
 technologies: ["OWL", "RDF", "SHACL", "SPARQL"]
 featured: true
-previewImage: "/images/projects/sex-toy-ontology-desktop.png"
+previewImage: "/images/projects/sex-toy-ontology-desktop.webp"
 previewImageAlt: "Desktop screenshot of the KISS AI demo website"
 previewUrl: "https://kiss-ai.fly.dev/"
 links:

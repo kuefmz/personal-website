@@ -1,5 +1,6 @@
 ---
 title: "SQLite to PostgreSQL Migration: A Project Checklist for Small Teams"
+seoTitle: "SQLite to PostgreSQL Migration Checklist for Small Teams"
 description: "Plan a SQLite to PostgreSQL migration with an application inventory, data checks, rehearsal, cutover ownership, and a workable rollback decision."
 publishedAt: 2026-11-11
 tags: ["PostgreSQL", "SQLite", "Database Migration", "Backend Development"]

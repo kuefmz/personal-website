@@ -1,6 +1,8 @@
 ---
 title: "Reliable E-commerce Web Scraping: Locale Redirects, Schema Drift and Validation"
+seoTitle: "Reliable E-commerce Web Scraping and Schema Drift"
 description: "Lessons from scraping e-commerce sites reliably when locale redirects, changing HTML, incomplete categories, anti-bot behavior, and schema drift break assumptions."
+seoDescription: "Lessons from scraping online stores reliably despite locale redirects, changing HTML, incomplete categories, anti-bot behaviour and schema drift."
 publishedAt: 2026-09-14
 tags: ["Web Scraping", "E-commerce", "Schema Drift", "Data Validation", "Python"]
 category: "Data Engineering"

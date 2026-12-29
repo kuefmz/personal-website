@@ -1,5 +1,6 @@
 ---
 title: "JSONL to PostgreSQL: Designing a Reproducible Product Catalog Pipeline"
+seoTitle: "JSONL to PostgreSQL: A Reproducible Catalog Pipeline"
 description: "How to use JSONL stage files, object storage, validation, idempotent loading, and PostgreSQL to build a reproducible product catalog data pipeline."
 publishedAt: 2026-09-15
 tags: ["JSONL", "PostgreSQL", "ETL", "Data Pipeline", "E-commerce"]

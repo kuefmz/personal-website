@@ -7,7 +7,7 @@ category: "Data"
 tags: ["PDF Processing", "Document AI", "OCR", "Information Extraction", "Automation"]
 technologies: ["Python", "Machine Learning", "MongoDB", "Docker", "Jenkins"]
 featured: true
-previewImage: "/images/projects/pdf-processing-platform-desktop.png"
+previewImage: "/images/projects/pdf-processing-platform-desktop.webp"
 previewImageAlt: "Desktop screenshot of the PDF processing platform website"
 previewUrl: "https://kuefmz.github.io/process_pdfs/"
 links:

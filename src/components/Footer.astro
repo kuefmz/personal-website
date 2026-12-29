@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import { isScheduledPublished } from "../utils/scheduledPublication";
 import Icon from "./Icon.astro";
+import Joke from "./Joke.astro";
 import NewsletterForm from "./NewsletterForm.astro";
 import { navigation, site } from "../data/site";
 const workingTogether = (await getCollection("funnel", isScheduledPublished)).find(({ id }) => id === "working-together");
@@ -39,7 +40,7 @@ const workingTogether = (await getCollection("funnel", isScheduledPublished)).fi
   </div>
   <div class="shell footer-bottom">
     <span>© {new Date().getFullYear()} {site.shortName}</span>
-    <span>Designed and built in Zurich.</span>
+    <div class="colophon"><span>Designed and built in Zurich.</span><Joke>A query walks into a bar, sees two tables and asks: may I join you?</Joke></div>
   </div>
 </footer>
 
@@ -48,7 +49,7 @@ const workingTogether = (await getCollection("funnel", isScheduledPublished)).fi
     padding: clamp(52px, 6vw, 84px) 0 24px;
     border-top: 1px solid var(--line);
     background: var(--footer-bg);
-    color: #f8f7fc;
+    color: #f5f7fc;
   }
 
   .footer-grid {
@@ -59,7 +60,7 @@ const workingTogether = (await getCollection("funnel", isScheduledPublished)).fi
 
   .footer-label {
     margin: 0 0 20px;
-    color: #b3aecb;
+    color: #aeb6cc;
     font-size: var(--t-xs);
   }
 
@@ -78,7 +79,7 @@ const workingTogether = (await getCollection("funnel", isScheduledPublished)).fi
   }
 
   .footer-mail a {
-    color: #ff9dc6;
+    color: #ffe066;
   }
 
   .footer-nav {
@@ -109,8 +110,29 @@ const workingTogether = (await getCollection("funnel", isScheduledPublished)).fi
     padding-top: 44px;
     margin-top: 44px;
     border-top: 1px solid rgba(220, 210, 245, 0.16);
-    color: #b3aecb;
+    color: #aeb6cc;
     font-size: var(--t-xs);
+  }
+
+  .colophon {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 12px;
+  }
+
+  .colophon :global(.joke) {
+    display: flex;
+    gap: 8px;
+    margin-top: -6px;
+  }
+
+  .colophon :global(.joke summary) {
+    color: inherit;
+  }
+
+  .colophon :global(.joke[open] summary),
+  .colophon :global(.joke summary:hover) {
+    color: var(--on-mark);
   }
 
   .footer-newsletter {
@@ -130,7 +152,7 @@ const workingTogether = (await getCollection("funnel", isScheduledPublished)).fi
 
   .footer-newsletter .footer-label {
     margin-bottom: 8px;
-    color: #b3aecb;
+    color: #aeb6cc;
   }
 
   @media (max-width: 720px) {

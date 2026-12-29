@@ -1,5 +1,6 @@
 ---
 title: "Website Information Architecture for Small Businesses: Lessons from Websiteli"
+seoTitle: "Website Information Architecture for Small Businesses"
 description: "What I learned simplifying Websiteli's navigation, service positioning, portfolio, pricing, and conversion paths for a small-business technology website."
 publishedAt: 2026-09-10
 tags: ["Information Architecture", "Conversion", "SEO", "Small Business Website", "Websiteli"]

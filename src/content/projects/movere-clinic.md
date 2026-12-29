@@ -7,7 +7,7 @@ category: "Website"
 tags: ["Healthcare", "Web Development", "SEO", "Responsive Design"]
 technologies: ["Astro", "TypeScript", "HTML", "CSS", "SEO", "Responsive Design"]
 featured: false
-previewImage: "/images/projects/movere-clinic-desktop.png"
+previewImage: "/images/projects/movere-clinic-desktop.webp"
 previewImageAlt: "Screenshot of the Movere Clinic homepage"
 previewUrl: "https://movereclinic.com/"
 links:

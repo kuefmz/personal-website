@@ -21,7 +21,7 @@ const relatedProject = publication.data.project
   ? projects.find((project) => project.id === publication.data.project)
   : undefined;
 const canonicalUrl = absoluteUrl(`/publications/${publication.id}/`);
-const toMetaDescription = (text: string, maxLength = 165) => {
+const toMetaDescription = (text: string, maxLength = 158) => {
   const normalized = text.replace(/\s+/g, " ").trim();
   if (normalized.length <= maxLength) return normalized;
   const shortened = normalized.slice(0, maxLength - 1).replace(/\s+\S*$/, "").trim();

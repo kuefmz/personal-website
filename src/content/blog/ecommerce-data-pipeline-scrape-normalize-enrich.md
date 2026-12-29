@@ -1,5 +1,6 @@
 ---
 title: "E-commerce Data Pipeline Design: Scrape, Normalize, Enrich, Validate and Load"
+seoTitle: "E-commerce Data Pipeline: Scrape, Normalize, Validate, Load"
 description: "A practical e-commerce data pipeline architecture for scraping product data, normalization, enrichment, validation, product matching, and database loading."
 publishedAt: 2026-09-12
 tags: ["E-commerce Data Pipeline", "ETL", "Web Scraping", "Data Engineering", "Python"]

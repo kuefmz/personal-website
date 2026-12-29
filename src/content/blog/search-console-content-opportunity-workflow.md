@@ -1,5 +1,6 @@
 ---
 title: "How to Use Google Search Console to Decide What Content to Improve Next"
+seoTitle: "Use Google Search Console to Decide What to Improve Next"
 description: "A practical workflow for finding SEO opportunities from Search Console impressions, CTR, average position, pages, and query intent."
 publishedAt: 2026-09-28
 tags: ["Google Search Console", "SEO", "Content Strategy", "Analytics", "Technical SEO"]

@@ -4,6 +4,7 @@ import { getCollection } from "astro:content";
 import { getProjects } from "../utils/projectContent";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import CareerTimeline from "../components/CareerTimeline.astro";
+import Joke from "../components/Joke.astro";
 import { site } from "../data/site";
 import { adventOfCode, f1, overlap, studentsTaught } from "../data/numbers";
 import { contentDateSortValue, formatContentDate } from "../utils/contentDate";
@@ -207,6 +208,7 @@ const structuredData = [
             <span>Matched through shared papers</span>
             <span>Still unmatched</span>
           </div>
+          <Joke>Why is the equals sign so humble? It knows it is neither less than nor greater than anyone else.</Joke>
         </figure>
       </article>
 
@@ -227,6 +229,7 @@ const structuredData = [
             <div><dt>Mine, on unseen projects</dt><dd><span class="hbar" style={`width:${f1.test}%`}></span><b class="num">{f1.test}%</b></dd></div>
             <div><dt>Mine, in cross-validation</dt><dd><span class="hbar pale" style={`width:${f1.crossValidation}%`}></span><b class="num">{f1.crossValidation}%</b></dd></div>
           </dl>
+          <Joke>Not the racing kind of F1, although car makers worry about recall too.</Joke>
         </figure>
       </article>
 
@@ -273,6 +276,7 @@ const structuredData = [
             </div>
           </div>
           <p class="source">Log scale: each label is 100 times the one before.</p>
+          <Joke>Why did the nested loop take so long? It kept going over the same ground.</Joke>
         </figure>
       </article>
     </div>
@@ -298,6 +302,7 @@ const structuredData = [
             </li>
           ))}
         </ul>
+        <Joke>Why does Python get so much of the work? It is good at wrapping itself around a problem.</Joke>
       </div>
       <div>
         <h2 class="section-title">What I write about</h2>
@@ -412,6 +417,10 @@ const structuredData = [
   }
 
   .sentence .num {
+    padding-inline: 0.15em;
+    border-radius: 3px;
+    background: var(--mark);
+    color: var(--on-mark);
     font-variation-settings: normal;
     font-weight: 700;
   }

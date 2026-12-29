@@ -3,7 +3,7 @@ export const site = {
   shortName: "Jenifer Ciuciu-Kiss",
   title: "AI & Data Engineer in Zurich",
   description:
-    "Jenifer Tabita Ciuciu-Kiss is an AI and Data Engineer in Zurich working on machine learning, LLM systems, RAG, data pipelines, knowledge graphs, and applied AI research.",
+    "Jenifer Ciuciu-Kiss is an AI and data engineer in Zurich working on machine learning, LLM and RAG systems, data pipelines and knowledge graphs.",
   url: "https://jeniferciuciukiss.com",
   email: "jenifer.tabita.ciuciu.kiss@gmail.com",
   location: "Zurich, Switzerland",

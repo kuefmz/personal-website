@@ -1,5 +1,6 @@
 ---
 title: "How to Monitor a Web Scraping Pipeline Without Checking Data by Hand"
+seoTitle: "How to Monitor Web Scraping Data Quality Automatically"
 description: "How to detect scraper breakage with data-quality checks, schema monitoring, anomaly detection, crawl metrics, and targeted alerts."
 publishedAt: 2026-09-26
 tags: ["Web Scraping", "Data Quality", "Monitoring", "Python", "Data Pipeline"]

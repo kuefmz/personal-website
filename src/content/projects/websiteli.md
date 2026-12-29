@@ -18,7 +18,7 @@ technologies:
   - "GitHub Pages"
   - "Cloudflare"
 featured: true
-previewImage: "/images/projects/websiteli-desktop.png"
+previewImage: "/images/projects/websiteli-desktop.webp"
 previewImageAlt: "Desktop screenshot of the Websiteli homepage for websites, automation, and AI services"
 previewUrl: "https://websiteli.ch"
 links:

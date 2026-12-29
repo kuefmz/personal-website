@@ -32,28 +32,30 @@
 
 /* Design decisions and their reasons are in DESIGN.md. */
 :root {
-  --ink: #15173b;
-  --muted: #494a69;
-  --faint: #62627f;
+  --ink: #16213a;
+  --muted: #4a5268;
+  --faint: #5f677d;
   --paper: #ffffff;
-  --surface: #f7f2f6;
-  --field: #fbd0e2;
-  --field-line: #e9afc8;
+  --surface: #f4f5f9;
+  --field: #ffffff;
+  --field-line: #d3d7e2;
   --panel: #ffffff;
   --panel-solid: #ffffff;
-  --line: #e0dae5;
-  --line-strong: #a7a2ba;
-  --accent: #b80f62;
-  --accent-dark: #960a4e;
-  --accent-soft: #fde8f0;
+  --line: #dfe2ea;
+  --line-strong: #a3a9ba;
+  --accent: #2447d6;
+  --accent-dark: #1a36a8;
+  --accent-soft: #e9edfc;
   --on-accent: #ffffff;
-  --data: #b80f62;
-  --data-soft: #f0bfd4;
-  --data-other: #8582a0;
+  --data: #2447d6;
+  --data-soft: #c3cdf7;
+  --data-other: #7d8297;
+  --mark: #ffe066;
+  --on-mark: #16213a;
   --header-bg: var(--field);
   --input-bg: #ffffff;
-  --footer-bg: #15173b;
-  --footer-text: #d9d6e8;
+  --footer-bg: #16213a;
+  --footer-text: #d5daea;
   --max-width: 1200px;
   --reading-width: 720px;
   --radius: 6px;
@@ -72,26 +74,28 @@
 }
 
 :root[data-theme="dark"] {
-  --ink: #f7f1f7;
-  --muted: #c6c1d9;
-  --faint: #a7a2bf;
-  --paper: #101230;
-  --surface: #181a40;
-  --field: #4b1238;
-  --field-line: #7a2f5e;
-  --panel: #181a40;
-  --panel-solid: #181a40;
-  --line: #2f3160;
-  --line-strong: #6c6a97;
-  --accent: #ff86b9;
-  --accent-dark: #ff9dc6;
-  --accent-soft: #33183f;
-  --on-accent: #15173b;
-  --data: #ee5f9d;
-  --data-soft: #6d2a55;
-  --data-other: #9a96b8;
-  --input-bg: #101230;
-  --footer-bg: #0a0b22;
+  --ink: #eff1f8;
+  --muted: #bcc3d6;
+  --faint: #9da5bc;
+  --paper: #0f1626;
+  --surface: #172036;
+  --field: #0f1626;
+  --field-line: #33405f;
+  --panel: #172036;
+  --panel-solid: #172036;
+  --line: #2a3550;
+  --line-strong: #66718f;
+  --accent: #9db1ff;
+  --accent-dark: #bccaff;
+  --accent-soft: #1f2b4d;
+  --on-accent: #0f1626;
+  --data: #6f8bff;
+  --data-soft: #34447f;
+  --data-other: #8e95ad;
+  --mark: #ffe066;
+  --on-mark: #16213a;
+  --input-bg: #0f1626;
+  --footer-bg: #0a0f1c;
   color-scheme: dark;
 }
 
@@ -499,4 +503,39 @@ h3 {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+/* Dad jokes, kept behind a small asterisk. */
+.joke {
+  max-width: 52ch;
+  margin-top: 4px;
+  font-size: var(--t-sm);
+}
+
+.joke summary {
+  display: inline-grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  margin-left: -8px;
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: var(--t-md);
+  line-height: 1;
+  cursor: pointer;
+  list-style: none;
+}
+
+.joke summary::-webkit-details-marker {
+  display: none;
+}
+
+.joke summary:hover,
+.joke[open] summary {
+  background: var(--mark);
+  color: var(--on-mark);
+}
+
+.joke p {
+  margin: 4px 0 0;
 }

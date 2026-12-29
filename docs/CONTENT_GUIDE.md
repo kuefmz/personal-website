@@ -105,7 +105,7 @@ category: "Product"
 tags: ["AI", "Knowledge Graphs"]
 technologies: ["Python", "Astro"]
 featured: false
-previewImage: "/images/projects/my-project-desktop.png"
+previewImage: "/images/projects/my-project-desktop.webp"
 previewImageAlt: "Desktop screenshot of the project"
 links:
   - label: "Visit the project"

@@ -1,5 +1,6 @@
 ---
 title: "How to Keep API Keys and Admin Secrets Safe in a Frontend + Backend App"
+seoTitle: "Keep API Keys Safe in a Frontend and Backend App"
 description: "A practical deployment pattern for keeping API keys, database credentials, and admin secrets out of public frontend code."
 publishedAt: 2026-09-24
 tags: ["API Security", "Environment Variables", "Frontend", "Backend", "Deployment"]

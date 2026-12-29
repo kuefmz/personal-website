@@ -1,5 +1,6 @@
 ---
 title: "Knowledge Graph or Relational Database for Identity Resolution?"
+seoTitle: "Knowledge Graph or SQL Database for Identity Resolution?"
 description: "Compare knowledge graphs and relational databases for identity resolution, including match evidence, false merges, provenance, and architecture choices."
 publishedAt: 2026-11-07
 tags: ["Knowledge Graphs", "Entity Resolution", "PostgreSQL", "Data Architecture"]

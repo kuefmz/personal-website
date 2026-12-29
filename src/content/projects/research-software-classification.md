@@ -7,7 +7,7 @@ category: "Data"
 tags: ["Research software", "Software Taxonomy", "FAIR", "Taxonomies", "NLP"]
 technologies: ["Python", "Transformers", "Knowledge Graphs", "SOMEF"]
 featured: true
-previewImage: "/images/projects/research-software-classification-desktop.png"
+previewImage: "/images/projects/research-software-classification-desktop.webp"
 previewImageAlt: "Desktop screenshot of the SOMEF documentation website"
 previewUrl: "https://somef.readthedocs.io/en/latest/"
 links:

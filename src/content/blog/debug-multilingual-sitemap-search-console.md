@@ -1,5 +1,6 @@
 ---
 title: "How to Debug a Multilingual Sitemap When Google Is Missing Pages"
+seoTitle: "Debug a Multilingual Sitemap With Missing Google Pages"
 description: "A practical checklist for multilingual sitemap, canonical, hreflang, routing, and Search Console issues when Google discovers only part of a website."
 publishedAt: 2026-09-25
 tags: ["Multilingual SEO", "Sitemap", "Google Search Console", "Technical SEO", "Astro"]

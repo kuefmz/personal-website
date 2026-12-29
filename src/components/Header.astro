@@ -73,7 +73,8 @@ const localizedNavigation = [
     const isLight = document.documentElement.dataset.theme === "light";
     const label = isLight ? "Switch to dark theme" : "Switch to light theme";
     themeToggle?.setAttribute("aria-label", label);
-    themeToggle?.setAttribute("title", label);
+    themeToggle?.setAttribute("title", isLight ? label : `${label} (light attracts bugs)`);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isLight ? "#ffffff" : "#0f1626");
     themeToggle?.classList.toggle("is-light", isLight);
   };
 
@@ -101,6 +102,7 @@ const localizedNavigation = [
   .site-header {
     position: relative;
     z-index: 20;
+    border-bottom: 1px solid var(--line);
     background: var(--header-bg);
   }
 
@@ -170,7 +172,7 @@ const localizedNavigation = [
 
   .language-switcher a:hover,
   .language-switcher a[aria-current="page"] {
-    background: var(--paper);
+    background: var(--accent-soft);
   }
 
   .theme-toggle {
@@ -187,7 +189,7 @@ const localizedNavigation = [
   }
 
   .theme-toggle:hover {
-    background: var(--field-line);
+    background: var(--accent-soft);
   }
 
   .site-nav .nav-contact {

@@ -1,5 +1,6 @@
 ---
 title: "How to Turn Company PDFs Into a Searchable RAG Knowledge Assistant"
+seoTitle: "Turn Company PDFs Into a RAG Knowledge Assistant"
 description: "A practical RAG architecture for turning internal PDFs into searchable knowledge with OCR, chunking, retrieval, citations, validation, and access controls."
 publishedAt: 2026-09-20
 tags: ["RAG", "Document AI", "PDF Processing", "LLM", "Knowledge Assistant"]
