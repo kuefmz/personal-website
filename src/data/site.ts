@@ -50,7 +50,7 @@ export const navigation = [
 
 export const experience = [
   {
-    period: "Since 2026",
+    period: "Since 2024",
     role: "Data / AI Automation Engineer",
     organization: "UBS",
     location: "Zurich, Switzerland",
