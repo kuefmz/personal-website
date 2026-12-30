@@ -10,7 +10,7 @@ category: "Web Strategy"
 draft: false
 downloads:
   - file: "website-audit-deliverables-action-plan/website-action-plan.xlsx"
-    label: "The action plan in Excel, which sorts out what comes first"
+    label: "The action plan in Excel, which works out what to fix first"
   - file: "website-audit-deliverables-action-plan/sample-audit-report.pdf"
     label: "A sample audit report, two pages"
 ---
