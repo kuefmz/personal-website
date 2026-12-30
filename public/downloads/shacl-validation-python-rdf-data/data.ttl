@@ -1,0 +1,7 @@
+@prefix ex: <https://example.org/catalog/> .
+
+ex:brand-7 a ex:Brand .
+ex:product-42 a ex:Product ;
+    ex:sku "SKU-42" ;
+    ex:price "12.50" ;
+    ex:brand ex:brand-7 .

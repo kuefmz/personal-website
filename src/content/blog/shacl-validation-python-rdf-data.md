@@ -1,40 +1,34 @@
 ---
-title: "SHACL Validation in Python: Check RDF Data Before Publishing"
-description: "Validate RDF data with SHACL and Python using a runnable product example, explicit datatype rules, useful reports, and a staged publishing workflow."
-seoTitle: "SHACL Validation in Python"
+title: "SHACL in Python: Find Bad RDF Data Before Your Users Do"
+description: "A SHACL tutorial in Python with pySHACL: write a shape, validate RDF data, read the report, and avoid the trap where broken data passes unchecked."
+seoTitle: "SHACL Validation in Python: a Tutorial"
 publishedAt: 2026-10-12
+updatedAt: 2026-12-30
 tags: ["SHACL", "RDF", "Python", "Knowledge Graphs", "Data Quality"]
 category: "Knowledge Graphs"
 draft: false
+downloads:
+  - file: "shacl-validation-python-rdf-data/shapes.ttl"
+    label: "The SHACL shape from the article"
+  - file: "shacl-validation-python-rdf-data/data.ttl"
+    label: "The example data with the hidden mistake"
 ---
 
-Use SHACL to express the RDF constraints your application requires, then validate a staged graph before publishing it. In Python, pySHACL can return both a conformance result and an RDF validation report. Treat that report as a pipeline artifact that helps explain and repair bad data.
+RDF lets you say almost anything. That's its strength, and the reason why a product without a price, or with a price that is really a piece of text, gets into your graph without a warning. You notice when an application breaks.
 
-RDF's flexible model is useful for integrating sources, but flexibility does not remove data-quality requirements. A product without an identifier, an amount stored with the wrong datatype, or a link to the wrong entity class can still break a consuming application.
+SHACL is the W3C standard for checking this. You describe what a good record looks like, and a validator lists everything that doesn't fit. In Python it takes about twenty lines.
 
-The [knowledge graph versus relational database guide](/blog/knowledge-graph-vs-relational-product-data/) explains when a semantic layer helps. This article shows how to validate that layer without claiming that a graph automatically makes the data correct.
+At the end I show a broken record that passes the check without any message. If you only read one section, read [that one](#the-trap-data-that-nobody-checks).
 
-## Separate ontology meaning from validation rules
+## What we check
 
-An ontology describes concepts and relationships. A shape describes conditions that selected nodes must satisfy for a particular use. Keep these responsibilities explicit.
+Every product in our small catalog needs:
 
-A shared vocabulary might allow several kinds of identifiers, while your catalog export requires exactly one local SKU. That export requirement belongs in a versioned validation profile. Another consuming application may legitimately have a different profile.
+- exactly one SKU, which is text;
+- exactly one price, which is a decimal number and not negative;
+- exactly one brand, which is known in the graph.
 
-SHACL validation is not a test that every real-world statement is true. A price can have the correct datatype and still be factually wrong. A referenced brand can exist in the graph while being incorrectly assigned. Use source reconciliation and review for those errors.
-
-The [W3C SHACL Recommendation](https://www.w3.org/TR/shacl/) defines shapes, targets, constraints, and validation results. The following example uses a small subset of SHACL Core rather than custom rules or JavaScript extensions.
-
-## Select the validation boundary
-
-Choose whether you are validating incoming source records, a normalized integration graph, or a published application projection. Each boundary has different completeness expectations.
-
-An incoming record may be allowed to omit a brand until entity resolution finishes. The final catalog may require a resolved brand IRI. Applying the final shape too early can reject data that is valid for its current stage.
-
-Document the graph scope. A shape requiring a linked node to have class `Brand` needs the relevant type information in the validation graph. If it lives in another graph or store, decide how it is included rather than assuming the validator can see it.
-
-## Define a small product shape
-
-Save the following as `shapes.ttl`. It targets nodes explicitly typed as products and requires one string SKU, one nonnegative decimal price, and one IRI referring to a brand.
+Written as a SHACL shape, that is the following. Save it as `shapes.ttl`.
 
 ```turtle
 @prefix ex: <https://example.org/catalog/> .
@@ -66,13 +60,13 @@ ex:ProductShape a sh:NodeShape ;
     ] .
 ```
 
-This is an illustrative application profile, not a universal retail ontology. Prices often belong to offers with currencies, markets, and validity periods; a single product-level price is only sufficient for this demonstration.
+Read it from the top. `sh:targetClass` says who is checked: everything of the type `ex:Product`. Then there is one block for each property. `sh:minCount 1` means it must be there, `sh:maxCount 1` means not twice, and `sh:datatype` says what kind of value it is.
 
-The shape also does not establish SKU uniqueness across products. Cardinality applies to each focus node, not to the dataset as a whole. Add an explicit cross-entity uniqueness check if your system requires it.
+In a real shop the price would belong to an offer, with a currency and a date. One price per product keeps the example short.
 
-## Prepare data with a deliberate error
+## A mistake you can't see
 
-Save this as `data.ttl`. The price is a quoted string, so it should fail the decimal constraint.
+Save this as `data.ttl`. It looks fine, and it is wrong:
 
 ```turtle
 @prefix ex: <https://example.org/catalog/> .
@@ -84,13 +78,11 @@ ex:product-42 a ex:Product ;
     ex:brand ex:brand-7 .
 ```
 
-A visually plausible value is not enough. In RDF, `"12.50"` and a decimal-typed literal have different datatypes. Decide how source values are parsed and normalized before creating RDF statements.
+The price stands in quotation marks. For RDF, `"12.50"` is a text and `12.50` is a number. You can't calculate with the first one, and a query for all products under 20 francs can miss it.
 
-Do not fix this by converting every numeric-looking string. Postal codes and identifiers can contain digits while still being strings. Use field-specific transformations and keep the original source value for auditability.
+## Run the check
 
-## Run validation and inspect the report
-
-Create a virtual environment, install the example dependencies with `python -m pip install pyshacl rdflib`, and save the following as `validate_catalog.py`. Run it from the directory containing the two Turtle files.
+Install the two packages with `python -m pip install pyshacl rdflib`. Save the program as `validate_catalog.py` in the same folder and start it.
 
 ```python
 from pathlib import Path
@@ -129,36 +121,40 @@ assert conforms
 print("repaired example conforms")
 ```
 
-The [pySHACL project documentation](https://github.com/RDFLib/pySHACL) describes the validator interface and configuration. Pin tested dependency versions in your pipeline rather than relying on an unrecorded environment.
+The first check fails and the report names the product, the property and the rule. Then the program repairs the price and checks again, and the product passes.
 
-The first report should identify the product, price path, and failed constraint. The repaired graph should conform. A malformed shape or parser failure is an operational error, not an ordinary nonconforming data result; handle those separately in production.
+The repair is right here because we know that this field is a price. Don't turn everything that looks like a number into one. A postal code or an SKU can start with a zero, and as a number it loses it.
 
-## Be deliberate about targeting and inference
+## The trap: data that nobody checks
 
-Data can evade a target-class shape if it lacks the type statement that would select it. Check ingestion requirements and report how many nodes were targeted. Zero violations with zero intended focus nodes is not useful evidence of quality.
+The notebook for this article checks five products, four of them broken. The report in the picture above names only three.
 
-Inference settings can alter what type information the validator sees. Keep them fixed and documented. If a profile relies on subclass relationships or inferred types, include the ontology and test those cases explicitly.
+This is the fourth:
 
-The example permits additional properties. A closed shape can reject properties outside an allowlist, but can also obstruct interoperability when sources legitimately add information. Use strict closure only where the application contract requires it.
+```turtle
+ex:no-type ex:sku "M-5" ; ex:price -3.00 .
+```
 
-## Publish only a completed validated generation
+It has a negative price and no brand. But it also doesn't say that it is an `ex:Product`. The shape only looks at products, so nobody looks at this one. If it were the only record in your file, SHACL would report that everything is fine.
 
-Keep incoming data in staging. Validate the complete graph or a carefully defined affected subgraph, inspect the report, and publish a new generation only when required conditions pass.
+**So don't only count the errors. Count how many records were checked.** If your import had 500 products and SHACL looked at 480, the 20 others are your first problem. The notebook does this with two lines.
 
-For incremental changes, deleting a relationship can invalidate another node, and global constraints may require wider checks. Do not assume that validating only newly added triples is equivalent to validating the resulting dataset.
+You can also catch them with a second shape. `sh:targetSubjectsOf ex:sku` selects everything that has an SKU, whatever its type. There, you can require the type.
 
-Record the dataset checksum, source versions, shape version, validator version, inference mode, and report. Keep the previous published generation available for rollback. This connects validation to the recovery practices in [incremental API synchronization](/blog/incremental-api-sync-cursors-checkpoints/).
+I look at this trap in more detail in [a separate article](/blog/shacl-in-python-why-an-invalid-record-can-pass-validation/).
 
-Need a validation profile for a multi-source graph? [Describe the entities, consuming applications, and required constraints](/contact/#project-request).
+## What SHACL can't tell you
 
-## Make reports actionable
+- **If the data is true.** A price of 12.50 passes, also when the shop asks for 15.
+- **If two products have the same SKU.** This shape looks at one product at a time.
+- **If the brand is in another file.** The validator only knows the graph you give it. If your brands are stored elsewhere, load them too, or every product fails.
 
-Group results by source, focus node, property path, and constraint. Link each item to source evidence so someone can repair the mapping or input rather than editing generated RDF without understanding why it failed.
+## Use it before you publish
 
-Separate blocking violations from warnings according to the publication policy. If warnings are allowed, record that decision and monitor their trend. Avoid silently weakening shapes just to make a pipeline pass.
+Put the check between your import and the graph that people use. Load the new data into a separate graph, validate it, and replace the old version only when it passes. Keep the old one, so you can go back.
 
-For research metadata, connect the validation profile to the categories discussed in [software taxonomy design](/blog/software-taxonomy-for-research-software/). A vocabulary's category structure and the completeness of each metadata record are related but distinct concerns.
+Start with the three or four rules that would really break something. A shape with fifty rules that everybody ignores is worth less than one with three that stop the import.
 
-## Next step
+Knowledge graphs are the subject of [my PhD research](/research/). If you have RDF data that nobody quite trusts, [tell me where it comes from and who uses it](/contact/#project-request).
 
-Start with a few constraints that protect an actual consuming application. Add valid, invalid, and missing-type fixtures, then put validation before publication. [Send an inquiry about your RDF data workflow](/contact/#project-request) if you need help designing shapes and a recovery process around them.
+<small>Sources: [W3C SHACL](https://www.w3.org/TR/shacl/), [pySHACL](https://github.com/RDFLib/pySHACL).</small>

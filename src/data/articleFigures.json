@@ -12,16 +12,16 @@
     "smallHeight": 410
   },
   "advent-of-code-2026-day-1": {
-    "caption": "Same speed, half the code: day 1 in four measurements.",
+    "caption": "With 500 different IDs, sorting everything costs almost nothing. With 200,000 it does.",
     "files": [
       "advent-of-code-2026-day-1.ipynb",
       "day-1.csv"
     ],
     "kind": "plot",
     "width": 880,
-    "height": 842,
+    "height": 837,
     "smallWidth": 480,
-    "smallHeight": 400
+    "smallHeight": 419
   },
   "advent-of-code-2026-day-2": {
     "caption": "Day 2 in three measurements. The shorter script was slightly slower.",
@@ -31,9 +31,9 @@
     ],
     "kind": "plot",
     "width": 880,
-    "height": 726,
+    "height": 774,
     "smallWidth": 480,
-    "smallHeight": 302
+    "smallHeight": 318
   },
   "advent-of-code-2026-day-3": {
     "caption": "A list lookup inside a pair loop against a set lookup, timed on made-up forests of growing size.",
@@ -174,28 +174,28 @@
     "smallHeight": 315
   },
   "ecommerce-product-matching-across-stores-languages": {
-    "caption": "Fields decide first. A similar title alone is never enough.",
+    "caption": "The three most similar titles are all wrong pairs. The rules merged none of them.",
     "files": [
       "ecommerce-product-matching-across-stores-languages.ipynb",
-      "match-reasons.csv"
+      "match-decisions.csv"
     ],
-    "kind": "notebook",
+    "kind": "plot",
     "width": 880,
-    "height": 820,
+    "height": 1111,
     "smallWidth": 480,
-    "smallHeight": 341
+    "smallHeight": 662
   },
   "evaluate-pdf-extraction-accuracy-python": {
-    "caption": "One wrong value counts twice: a wrong answer was given and the right one was missed.",
+    "caption": "88% of all fields are right, but only half of the invoices can be used without a person.",
     "files": [
       "evaluate-pdf-extraction-accuracy-python.ipynb",
       "field-scores.csv"
     ],
     "kind": "plot",
     "width": 880,
-    "height": 889,
+    "height": 1039,
     "smallWidth": 480,
-    "smallHeight": 348
+    "smallHeight": 370
   },
   "frontend-backend-secrets-production-deployment": {
     "caption": "Search the finished frontend files, not only the source code. That is what visitors download.",
@@ -289,15 +289,16 @@
     "smallHeight": 357
   },
   "knowledge-graph-vs-relational-product-data": {
-    "caption": "Two shops disagree about a material. In a graph both claims can stay, each with its source.",
+    "caption": "Two labels that mean different things on the same papers. You only see it when you compare the papers.",
     "files": [
-      "knowledge-graph-vs-relational-product-data.ipynb"
+      "knowledge-graph-vs-relational-product-data.ipynb",
+      "category-check.csv"
     ],
     "kind": "notebook",
     "width": 880,
-    "height": 540,
+    "height": 617,
     "smallWidth": 480,
-    "smallHeight": 117
+    "smallHeight": 376
   },
   "llamaindex-for-pdf-processing": {
     "caption": "Before the language model says anything, look at which passages were found and on which page.",
@@ -320,9 +321,9 @@
     ],
     "kind": "plot",
     "width": 880,
-    "height": 704,
+    "height": 747,
     "smallWidth": 480,
-    "smallHeight": 275
+    "smallHeight": 289
   },
   "monitoring-web-scraping-data-quality": {
     "caption": "Every page of source C loaded, and it is still the one to look at first.",
@@ -359,17 +360,16 @@
     "smallHeight": 425
   },
   "pdf-document-processing-python-pipeline": {
-    "caption": "Decide per page. A PDF can have a perfect text layer on page one and a photo on page two.",
+    "caption": "One file, two kinds of page. And a total that was read well can still be wrong.",
     "files": [
       "pdf-document-processing-python-pipeline.ipynb",
-      "page-routing.csv",
-      "pdf-document-processing-python-pipeline-checklist.pdf"
+      "pages.csv"
     ],
     "kind": "notebook",
     "width": 880,
-    "height": 690,
+    "height": 375,
     "smallWidth": 480,
-    "smallHeight": 306
+    "smallHeight": 298
   },
   "pdf-knowledge-assistant-rag-architecture": {
     "caption": "Permission is checked before the search, so a hidden document cannot slip into an answer.",
@@ -500,9 +500,9 @@
     ],
     "kind": "plot",
     "width": 880,
-    "height": 1196,
+    "height": 1235,
     "smallWidth": 480,
-    "smallHeight": 635
+    "smallHeight": 646
   },
   "shacl-in-python-why-an-invalid-record-can-pass-validation": {
     "caption": "Three records, one rule. The record without a type is broken too, and nobody checks it.",
@@ -516,15 +516,16 @@
     "smallHeight": 140
   },
   "shacl-validation-python-rdf-data": {
-    "caption": "The price looks right to a person. For the validator it is a piece of text.",
+    "caption": "Four products are broken, but only three show up in the report. Nobody checked the fourth.",
     "files": [
-      "shacl-validation-python-rdf-data.ipynb"
+      "shacl-validation-python-rdf-data.ipynb",
+      "shacl-report.csv"
     ],
     "kind": "notebook",
     "width": 880,
-    "height": 561,
+    "height": 721,
     "smallWidth": 480,
-    "smallHeight": 95
+    "smallHeight": 322
   },
   "slap-ai-astro-github-pages-prelaunch": {
     "caption": "The address a visitor arrives with already says which campaign brought them. Keep it with the signup.",
@@ -545,9 +546,9 @@
     ],
     "kind": "plot",
     "width": 880,
-    "height": 945,
+    "height": 951,
     "smallWidth": 480,
-    "smallHeight": 456
+    "smallHeight": 446
   },
   "sqlite-postgresql-migration-project-checklist": {
     "caption": "Before the move, ask SQLite which columns hold more than one kind of value. PostgreSQL will not be so relaxed.",
@@ -574,15 +575,16 @@
     "smallHeight": 72
   },
   "sqlite-to-postgresql-production-migration": {
-    "caption": "A strict export stops at the first strange value. That is better than finding it after the move.",
+    "caption": "SQLite accepted all of this. PostgreSQL refuses three of the five columns.",
     "files": [
-      "sqlite-to-postgresql-production-migration.ipynb"
+      "sqlite-to-postgresql-production-migration.ipynb",
+      "preflight.csv"
     ],
     "kind": "notebook",
     "width": 880,
-    "height": 537,
+    "height": 737,
     "smallWidth": 480,
-    "smallHeight": 301
+    "smallHeight": 461
   },
   "static-form-google-sheets-apps-script": {
     "caption": "A name that starts with an equals sign would run as a formula in the sheet, so it is stored as plain text.",
@@ -618,17 +620,16 @@
     "smallHeight": 185
   },
   "website-audit-deliverables-action-plan": {
-    "caption": "A list of findings becomes a plan once each one has an effort, an effect and an owner.",
+    "caption": "Effect divided by effort puts the broken enquiry link first and the new navigation near the end.",
     "files": [
       "website-audit-deliverables-action-plan.ipynb",
-      "action-plan.csv",
-      "website-audit-deliverables-action-plan-checklist.pdf"
+      "action-plan.csv"
     ],
     "kind": "plot",
     "width": 880,
-    "height": 1017,
+    "height": 850,
     "smallWidth": 480,
-    "smallHeight": 373
+    "smallHeight": 311
   },
   "websiteli-astro-multilingual-seo": {
     "caption": "One list of pages and one list of languages. The tags for Google are generated, never typed.",
@@ -660,9 +661,9 @@
     ],
     "kind": "plot",
     "width": 880,
-    "height": 683,
+    "height": 700,
     "smallWidth": 480,
-    "smallHeight": 382
+    "smallHeight": 392
   },
   "why-matching-row-counts-can-hide-a-postgresql-migration-error": {
     "caption": "Three rows and 100 francs on both sides, and two of the three invoices are wrong.",

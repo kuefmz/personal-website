@@ -1,234 +1,97 @@
 ---
-title: "Knowledge Graph vs Relational Database: When a Hybrid Model Helps"
-description: "Compare knowledge graphs and relational databases for multi-source data, identity, provenance, validation, and queries with a practical decision table."
+title: "Knowledge Graph or Relational Database? Start With Your Question"
+description: "Knowledge graph vs relational database: a clear comparison, the same question in SQL and SPARQL, a real example from my research, and a scorecard to help you decide."
 seoTitle: "Knowledge Graph vs Relational Database"
 publishedAt: 2026-09-27
-updatedAt: 2026-10-12
+updatedAt: 2026-12-30
 tags: ["Knowledge Graph", "RDF", "PostgreSQL", "Data Modeling", "Semantic Web"]
 category: "Knowledge Graphs"
 draft: false
+downloads:
+  - file: "knowledge-graph-vs-relational-product-data/graph-or-tables-scorecard.xlsx"
+    label: "Excel scorecard: ten questions to decide with your team"
 ---
 
-For a knowledge graph versus relational database decision, start with the integration requirements. Relational databases support transactions, joins, constraints, and provenance models. An RDF knowledge graph becomes useful when shared vocabularies, heterogeneous relationships, and semantic interoperability justify the additional engineering cost.
+Take tables, unless you can name the problem that they don't solve.
 
-A knowledge graph should not be introduced simply because the data contains relationships.
+I say that as somebody who does [a PhD about knowledge graphs](/research/). A relational database such as PostgreSQL is easier to run, more people know it, and it handles relationships very well. That your data has connections is not a reason for a graph. All data has connections.
 
-The useful question is:
+There is one situation where I would think about a graph early: **when several sources describe the same things in different words, and the meaning matters.**
 
-> When does the meaning and connectivity of the data become difficult to manage with only tables and application-specific joins?
+## The short comparison
 
-That is where graph and semantic models become interesting.
+| Your situation | Better start |
+| --- | --- |
+| Orders, payments, user accounts | Relational |
+| The structure is known and stable | Relational |
+| Your team knows SQL | Relational |
+| Many sources, each with its own words | Knowledge graph |
+| Other organisations should understand your data | Knowledge graph |
+| Sources disagree and you must keep both statements | Both can do it, a graph has a standard way |
+| New kinds of relationships appear all the time | Knowledge graph |
 
-## Start with the relational model
+## The same question, twice
 
-For many applications, PostgreSQL is the right default.
+"Which products are from a Swiss brand?"
 
-A normal product system might have:
+In SQL, you know the tables and how they fit together:
 
-- products;
-- brands;
-- categories;
-- offers;
-- shops;
-- countries;
-- attributes.
+```sql
+SELECT p.name
+FROM products p
+JOIN brands b ON b.id = p.brand_id
+WHERE b.country = 'CH';
+```
 
-Foreign keys represent the important relationships clearly.
+In SPARQL, you describe the path through the data:
 
-This model is efficient, familiar, and easy to operate.
+```sparql
+SELECT ?name WHERE {
+  ?product ex:name ?name ;
+           ex:brand ?brand .
+  ?brand ex:country "CH" .
+}
+```
 
-A knowledge graph becomes valuable when the system needs to express relationships that are **heterogeneous, evolving, or shared across several domains**.
+They are about equally long. If this is your kind of question, a graph gives you nothing except a new language to learn.
 
-## Compare the requirements, not just the diagram
+The difference comes when a second source calls it `manufacturer` and a third one `madeBy`. In tables, you translate them in your import code, and the knowledge about what is the same stays hidden in that code. In a graph, you can write it down as data: *these two mean the same*. Others can read it, question it and use it again.
 
-| Requirement | Relational approach | RDF knowledge graph approach |
-| --- | --- | --- |
-| Operational writes | Transactions and schema constraints | Depends on the store and application design |
-| Shared meaning | Mapping tables and application contracts | Reusable vocabularies and globally named entities |
-| Provenance | Claim/source tables or audit records | Named graphs or an explicit provenance vocabulary |
-| Identity resolution | Matching pipeline and identifier tables | Matching pipeline and explicit identity links |
-| New relationship types | Schema or association-table changes | New predicates, with governance and validation |
-| Team operation | Familiar SQL tooling | RDF, SPARQL, shapes, and graph-store expertise |
+## Why names are not enough: an example from my research
 
-Neither model performs entity resolution automatically. A graph can retain conflicting claims and match evidence, but the decision that two records describe the same entity still needs a defensible rule. Avoid asserting strong equivalence for a merely probable match.
+In 2024 I compared how two large scientific graphs, OpenAlex and OpenAIRE, sort the same research papers into categories. There were more than 100,000 papers that both of them contain.
 
-Likewise, provenance is possible in SQL. The advantage of RDF is a shared semantic representation when several systems need to interpret the claims, not an exclusive ability to record sources.
+One case shows the whole problem. OpenAIRE has the category *lasso (statistics)*. OpenAlex has *lasso (programming language)*. By name, these are clearly two different things. But when we read the papers, the ones in the second category were about statistics too. The label was wrong.
 
-## The challenge of multi-source meaning
+We found it because we didn't only compare the names. We also looked at which papers the two categories share. The picture above shows the same check on a small invented example. It also shows the opposite case: both sources say *python*, and not a single paper is the same.
 
-Different sources may use different terms for the same concept.
+**A knowledge graph would not have solved this for us.** Both sources *are* knowledge graphs. A graph gives you a good place to write down what things mean. Somebody still has to find out if it's true. The details are in [the paper](/publications/assessing-skg-overlap/).
 
-One dataset might use:
+## What a graph costs you
 
-`manufacturer`
+- Your team learns RDF, SPARQL and how to model meaning.
+- You run one more system, with its own backups and its own problems.
+- You need rules, because a graph accepts almost everything. [SHACL](/blog/shacl-validation-python-rdf-data/) can check them.
+- Somebody has to own the vocabulary and decide when two words mean the same.
 
-another:
+The last point is not a technical one, and I'd settle it first.
 
-`brand`
+## You can have both
 
-and another:
+You don't have to choose for the whole system. A sensible way is to keep orders, users and prices in PostgreSQL, and to build a small graph only for the meaning: which categories match, which names belong to the same thing, who said so.
 
-`madeBy`
+Make one of them the boss. If you can change the same fact in both places, they will soon disagree. The simplest rule is that the graph is built from the tables and can be deleted and built again at any time.
 
-A relational ETL pipeline can normalize those fields.
+## "Graph database" and "knowledge graph" are not the same
 
-But when many sources have partially overlapping concepts, it can become useful to represent the mapping itself as data.
+A graph **database**, such as Neo4j, is a way to store data as points and lines. It is good at following long chains of connections. A **knowledge graph** is about shared meaning: things have global names, and the relationships are defined so that others understand them. You can build one in a graph database, in an RDF store, or partly in PostgreSQL.
 
-Semantic models make relationships explicit:
+If your question is "who is connected to whom over five steps?", look at graph databases. If it is "do we mean the same thing?", look at knowledge graphs.
 
-`Product -> hasBrand -> Brand`
+## Test it in a week
 
-`Offer -> offeredBy -> Shop`
+Take one real question that is painful today. Answer it once with tables and once with a small graph, using the same data. Then compare how long it took, who in your team could change it, and what happens when a new source arrives.
 
-`Product -> hasCategory -> Category`
+The scorecard below has ten questions to answer with your team before that. It tells you where to start, and the discussion is worth more than the result.
 
-The vocabulary becomes a shared contract.
-
-## Graph models handle evolving relationships well
-
-Relational schemas work best when the shape of the data is relatively stable.
-
-Graph models can be useful when new relationships are frequently introduced.
-
-For example, a system might later need to connect:
-
-- products to materials;
-- products to safety information;
-- categories to broader concepts;
-- brands to organizations;
-- offers to geographic regions;
-- entities to external identifiers.
-
-RDF allows these relationships to be added without redesigning a large join structure every time.
-
-## Identity is a first-class concern
-
-Multi-source systems often need to decide whether two records describe the same entity.
-
-A graph can represent:
-
-- canonical entities;
-- source-specific records;
-- identifiers;
-- equivalence links;
-- provenance.
-
-This is useful when the system must preserve where each claim came from rather than flattening everything into one row.
-
-Product matching is one example. See [Product Matching Across Stores and Languages](/blog/ecommerce-product-matching-across-stores-languages/).
-
-## Provenance can become easier to express
-
-Suppose two sources disagree about an attribute.
-
-A simple flattened table often stores only one value.
-
-A provenance-aware model can represent:
-
-- source A claims value X;
-- source B claims value Y;
-- the normalized application currently prefers X.
-
-This distinction can matter in research, catalog aggregation, regulatory data, and metadata integration.
-
-## Knowledge graphs do not remove the need for operational databases
-
-A common architecture uses both.
-
-For example:
-
-`Sources -> normalization -> semantic model -> application projection`
-
-The graph may be useful for:
-
-- integration;
-- reasoning;
-- linking;
-- semantic search;
-- metadata exploration.
-
-PostgreSQL may still serve:
-
-- user accounts;
-- transactions;
-- application filters;
-- operational APIs.
-
-The right architecture does not need to choose one storage model for every job.
-
-## RDF adds costs too
-
-Knowledge graphs introduce complexity.
-
-Teams need to understand:
-
-- URIs;
-- vocabularies;
-- RDF serialization;
-- SPARQL;
-- ontology design;
-- validation;
-- graph storage.
-
-If the application has a stable schema and straightforward queries, adding RDF may be unnecessary.
-
-This is why "graph-shaped data" alone is not a sufficient reason.
-
-## Validation still matters
-
-Flexible data models can become inconsistent without constraints.
-
-Useful approaches include:
-
-- SHACL;
-- controlled vocabularies;
-- required-property rules;
-- datatype validation;
-- identifier conventions;
-- provenance requirements.
-
-Flexibility should not mean accepting arbitrary data.
-
-The [SHACL validation tutorial](/blog/shacl-validation-python-rdf-data/) provides a runnable Python example for checking a staged RDF graph before publication.
-
-## Rehearse a hybrid architecture before migrating
-
-Take one representative query and one integration requirement. Model them in SQL and in a small RDF projection. Compare query clarity, update behavior, validation, and operational effort using the same source records.
-
-Keep ownership explicit: for example, PostgreSQL owns transactional records, while a versioned graph projection owns semantic links derived from them. If both stores can independently edit the same fact, synchronization complexity grows quickly. Define refresh timing, stale-data behavior, and how corrections reach both representations.
-
-For standards-based context, see the [W3C RDF primer](https://www.w3.org/TR/rdf11-primer/) and [SHACL Recommendation](https://www.w3.org/TR/shacl/). Do not assume that a graph database and an RDF knowledge graph are interchangeable: graph databases include other data models, while a knowledge graph also involves identity, meaning, and governance.
-
-## A practical decision checklist
-
-A knowledge graph is more likely to help when several of these are true:
-
-- many sources use different schemas;
-- entity identity must be reconciled;
-- provenance matters;
-- relationships evolve frequently;
-- external vocabularies should be reused;
-- cross-domain queries are important;
-- semantic interoperability is a goal.
-
-A relational model is often enough when:
-
-- the schema is stable;
-- the data is operational;
-- relationships are known;
-- queries are predictable;
-- the team does not need semantic interoperability.
-
-## The best model may be hybrid
-
-The useful question is rarely "graph or SQL?"
-
-It is:
-
-> Which representation makes each part of the system easier to reason about and maintain?
-
-A graph can act as the semantic integration layer while a relational database remains the operational serving layer.
-
-For a research-oriented example of structured concepts, see [Software Taxonomy for Research Software](/blog/software-taxonomy-for-research-software/).
-
-Need to model data that is becoming difficult to connect across sources? [Describe the entities and relationships here](/contact/#project-request).
+If your sources don't agree with each other, [give me one example of two words that should mean the same](/contact/#project-request). It's my favourite kind of problem.

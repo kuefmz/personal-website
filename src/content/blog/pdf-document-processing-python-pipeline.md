@@ -1,164 +1,96 @@
 ---
-title: "PDF Document Processing in Python: OCR, Extraction, Validation and RAG"
-description: "Build a Python PDF processing pipeline with native text extraction, page-level OCR, layout evidence, field validation, and a deliberate human-review path."
-seoTitle: "Python PDF Processing: OCR and Validation"
+title: "PDF Processing in Python: From a Pile of PDFs to Data You Can Trust"
+description: "How to process PDFs in Python: read text or use OCR page by page, extract fields, check that the numbers add up, and send doubtful documents to a person."
+seoTitle: "PDF Processing in Python, Step by Step"
 publishedAt: 2026-09-04
-updatedAt: 2026-10-12
+updatedAt: 2026-12-30
 tags: ["PDF Processing", "Python", "OCR", "RAG", "Document AI", "Data Engineering"]
 category: "Document AI"
 draft: false
+downloads:
+  - file: "pdf-document-processing-python-pipeline/example-invoices.pdf"
+    label: "The example PDF with the three invoices"
 ---
 
-For PDF processing in Python, try native text extraction first, route pages that need OCR separately, preserve layout evidence, and validate the fields before loading them into another system. Mixed PDFs can require both native parsing and OCR within the same document.
+Getting text out of a PDF takes three lines of Python. Getting data that you can put into your accounting without looking at it is a different job.
 
-A document can contain embedded text, scanned pages, tables, repeated headers, broken reading order, missing sections, or fields that only make sense in context. If the output is used by another system, the pipeline also needs validation, traceability, retries, monitoring, and a way to handle uncertain cases.
+The difference is what happens when something is wrong: a page is a scan, two digits are swapped, a supplier changes the layout. This article shows how I would build that, with a small example you can run.
 
-This is the architecture I use when thinking about end-to-end document automation in Python.
+## The example: one file, three invoices
 
-## 1. Start with document ingestion
+The notebook makes a PDF with three pages and reads it. This is what comes out:
 
-The first step is to make the document itself traceable.
+| Page | What it is | What the program does |
+| ---: | --- | --- |
+| 1 | An invoice with text | Accepts it: 120.00 + 80.50 is 200.50 |
+| 2 | The same kind of invoice, as a picture | Finds no text and sends the page to OCR |
+| 3 | An invoice where the total is wrong | Reads 354.00 perfectly, and stops, because the lines add up to 345.00 |
 
-At ingestion time I normally keep metadata such as:
+Page 3 is the important one. The program made no mistake in reading. A better model would not have helped. Only the check found it.
 
-- original file name;
-- stable document identifier;
-- upload or processing timestamp;
-- page count;
-- source system;
-- detected document type;
-- pipeline version.
+## Step 1: Decide for each page, not for each file
 
-That metadata becomes important later when a field is wrong and you need to reproduce exactly how it was produced.
+A PDF can contain text, pictures of text, or both. If somebody scanned one page into a digital contract, a decision for the whole file is wrong for one part of it.
 
-## 2. Decide between text extraction and OCR
+```python
+def needs_ocr(page):
+    return len(page.get_text().strip()) < 20 and bool(page.get_images())
+```
 
-A PDF is a container, not a guarantee that useful text exists inside it.
+Read the text where there is text. It is faster than OCR, and it doesn't confuse a 1 with a 7. Use OCR only where you have to. The limit of 20 characters is a starting point, so try it on your own files. Some scanners also add a hidden text layer that is full of errors, so look at a few of those by hand.
 
-For digitally generated PDFs, native text extraction is usually faster and more accurate than OCR. For scanned PDFs, OCR is necessary. Mixed documents may require both.
+This example uses [PyMuPDF](https://pymupdf.readthedocs.io/en/latest/recipes-text.html). Check its licence before you use it in a commercial product. [pypdf](https://pypdf.readthedocs.io/en/stable/user/extract-text.html) is an alternative for reading text.
 
-A practical pipeline can therefore perform a lightweight first pass:
+## Step 2: Start with simple rules
 
-1. attempt native text extraction;
-2. measure whether meaningful text was recovered;
-3. fall back to OCR for pages that need it;
-4. keep page boundaries and coordinates when layout matters.
+If you know what you are looking for, you often don't need a language model:
 
-The goal is not merely to obtain characters. It is to preserve enough structure for the downstream task.
+```python
+total = re.search(r"Total\s+CHF ([\d.]+)", text)
+```
 
-### Choose the extraction output deliberately
+A rule like this costs nothing, gives the same result every time, and you can see why it failed. It works well when the documents look alike.
 
-| Input or requirement | Starting point | Limitation to check |
-| --- | --- | --- |
-| Native text, simple layout | Text-layer extraction | Font encodings and reading order |
-| Native text with coordinates | Word/block extraction | Geometric order is not semantic order |
-| Scanned page | OCR with an appropriate language model | Recognition errors and layout quality |
-| Tables | Layout-aware table extraction | Headers and values can become misassociated |
-| Mixed PDF | Per-page routing | OCR can duplicate a usable text layer |
+When every supplier has another layout, or the information is hidden in a sentence, a model is the better tool. You can use both: rules for the ten suppliers that send most of the invoices, a model for the rest. What comes next stays the same.
 
-For native text, [pypdf's extraction documentation](https://pypdf.readthedocs.io/en/stable/user/extract-text.html) explains text and layout-oriented extraction and its limitations; it does not perform OCR. [PyMuPDF's text recipes](https://pymupdf.readthedocs.io/en/latest/recipes-text.html) describe word and block outputs with coordinates.
+## Step 3: Check every value as if a stranger had typed it
 
-Layout-preserving output is useful evidence, but should not be mistaken for a guarantee of correct reading order. Test multi-column pages and table associations. Route decisions should combine text coverage, document type, and sampled quality checks rather than a character-count threshold alone: sparse text can be legitimate, while a broken text layer can still contain many characters.
+This is the step that turns extracted text into data you can trust. Good checks use something that the document says twice:
 
-## 3. Normalize before extracting business fields
+- Do the lines add up to the total?
+- Is the VAT the right percentage of the amount?
+- Is the due date after the invoice date?
+- Does the check digit of the IBAN fit?
+- Do we know this supplier, and is this invoice number new?
 
-Raw PDF text often contains artifacts: repeated headers, page numbers, duplicated whitespace, broken hyphenation, or columns read in the wrong order.
+None of this needs AI. And it works for values from a rule, from OCR and from a model alike.
 
-I prefer a normalization stage before business logic. That might include:
+## Step 4: Remember where each value came from
 
-- whitespace cleanup;
-- header/footer removal;
-- page marker preservation;
-- line reconstruction;
-- Unicode normalization;
-- table-specific handling;
-- section heading detection.
+Store the page number and the piece of text next to every value. When somebody asks "where does this 354.00 come from?", they should get an answer in seconds, not search through a 40-page file.
 
-Keeping normalization separate makes it easier to debug whether an error came from the parser or from the extraction rule.
+It also makes step 5 much faster.
 
-## 4. Use deterministic extraction where the schema is known
+## Step 5: Give the doubtful ones to a person, and make it easy
 
-If the target is a fixed schema, deterministic logic is often the right first choice.
+No tool reads everything correctly. The question is whether it tells you when it didn't.
 
-For example, dates, identifiers, amounts, document numbers, section boundaries, and known labels can often be extracted with a combination of:
+Show the person the value, the reason ("lines add up to 345.00") and the place on the page. They correct one number and continue. They should not have to read the whole document again, because then you saved nothing.
 
-- regular expressions;
-- anchor text;
-- positional rules;
-- parsing functions;
-- document-specific configuration.
+Keep these corrections. They are the best test data you will ever get.
 
-Machine learning or LLMs can help when layouts and wording vary, but they should not replace simple rules that are easier to validate.
+## Step 6: Watch what changes
 
-## 5. Validate every important field
+Count each week how many pages went to OCR, how many documents failed a check, and how many went to a person. If one of these numbers jumps, a supplier probably changed their invoice. You want to hear that from your numbers, not from your accountant.
 
-Extraction and validation are different stages.
+How to measure whether the values are right is in [a separate article, with an Excel scorecard](/blog/evaluate-pdf-extraction-accuracy-python/).
 
-A value can be successfully extracted and still be wrong. That is why I add field-level and document-level checks such as:
+## And where does a chatbot fit in?
 
-- type validation;
-- allowed ranges;
-- required/optional rules;
-- cross-field consistency;
-- checksum or format rules;
-- duplicate detection;
-- confidence thresholds.
+If people want to ask questions like "which contracts end next year?", searching the documents with a language model helps, and I explain it in [the article on LlamaIndex](/blog/llamaindex-for-pdf-processing/). For values that go into another system, I'd stay with the steps above. You can test a number. A paragraph is harder to test.
 
-For financial or operational workflows, this validation layer is often more important than a small improvement in model accuracy.
+## Start with one document type
 
-## 6. Keep evidence with the extracted value
+Take the document that costs your team the most time. Collect twenty of them, write down the five values you need, and add one check. That is a small project, and it shows you quickly if more is worth it.
 
-A production document-processing system should be able to answer: **where did this value come from?**
-
-Depending on the use case, I store evidence such as the page number, source text, bounding box, section name, or extraction rule/model that produced the value.
-
-This makes human review faster and creates better data for debugging and evaluation.
-
-## 7. Use RAG for questions, not as a universal extractor
-
-Retrieval-augmented generation is valuable when users want to ask flexible questions across long documents or collections of documents.
-
-My preferred boundary is:
-
-- deterministic or schema-based extraction for fields that must be correct and structured;
-- RAG for exploratory questions, summaries, assisted review, and contextual lookup.
-
-That boundary reduces the temptation to ask an LLM to perform tasks that are easier to test with conventional code.
-
-I discuss the retrieval side in more detail in [LlamaIndex PDF Querying](/blog/llamaindex-for-pdf-processing/) and on my [RAG and Document Processing Systems](/projects/rag-document-processing/) project page.
-
-## 8. Design the human-review path deliberately
-
-No extraction system is perfect. The important question is what happens when confidence is low or validation fails.
-
-A review queue can prioritize only the documents or fields that need attention. The reviewer should see the extracted value next to its evidence and be able to correct it without reprocessing the entire document manually.
-
-That is how automation becomes operationally useful instead of simply moving errors downstream.
-
-## 9. Monitor the pipeline, not only the model
-
-Useful production metrics include:
-
-- documents processed;
-- failure rate;
-- OCR fallback rate;
-- validation failure rate;
-- percentage sent to human review;
-- processing time by stage;
-- extraction accuracy on a maintained evaluation set.
-
-The [Python extraction evaluation guide](/blog/evaluate-pdf-extraction-accuracy-python/) includes a runnable field scorer and explains why schema-valid output can still contain incorrect values.
-
-These metrics reveal whether a new document template, OCR issue, or upstream change is degrading the system.
-
-## A reusable PDF processing architecture
-
-A simple mental model is:
-
-**ingest → parse/OCR → normalize → detect structure → extract → validate → store evidence → review uncertain cases → expose structured data or retrieval**
-
-The exact tools can change. The architecture matters more.
-
-I use the same principle in my [PDF Processing Platform](/projects/pdf-processing-platform/): combine automation with explicit validation and review boundaries rather than treating document intelligence as a single model call.
-
-Need to extract dependable information from mixed or scanned PDFs? [Describe the documents, target fields, and review requirements](/contact/#project-request).
+I have built PDF processing for business documents in production, and you can read about it on [the project page](/projects/pdf-processing-platform/). If somebody in your company copies numbers from PDFs by hand, [tell me which document it is](/contact/#project-request).

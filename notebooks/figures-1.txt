@@ -15,25 +15,6 @@ runs.plot.barh(logx=True, color=["C0", "C1"], figsize=(7, 2.8), width=0.7)
 plt.gca().invert_yaxis()
 plt.xlabel("seconds, each step is ten times slower")
 plt.show()
-@@ advent-of-code-2026-day-1 | Same speed, half the code: day 1 in four measurements.
-%% md
-# Day 1: the three most and least frequent IDs
-Median of nine batches of 250 runs on CPython 3.12.16. Memory measured with `tracemalloc`.
-%% show csv=day-1
-import pandas as pd
-import matplotlib.pyplot as plt
-
-day1 = pd.DataFrame({
-    "me": [544.4, 67.3, 38, 14],
-    "chatgpt": [540.4, 50.3, 19, 1],
-}, index=["Runtime (µs)", "Memory (KiB)", "Lines of code", "Minutes to write"])
-
-share = day1.div(day1["me"], axis=0) * 100
-share.plot.barh(color=["C0", "C1"], figsize=(7, 3.1), width=0.7)
-plt.gca().invert_yaxis()
-plt.xlabel("my solution = 100")
-plt.legend(ncols=2, loc="lower center", bbox_to_anchor=(0.5, 1), frameon=False)
-plt.show()
 @@ advent-of-code-2026-day-2 | Day 2 in three measurements. The shorter script was slightly slower.
 %% md
 # Day 2: one shortcut
@@ -51,7 +32,7 @@ ax = day2.plot.barh(color=["C0", "C1"], figsize=(7, 2.7), width=0.7)
 for bars in ax.containers:
     ax.bar_label(bars, padding=4)
 ax.invert_yaxis()
-ax.set_xticks([])
+ax.set_xticks([]); ax.set_xlabel("measured value, in the unit named on the left (shorter is better)")
 plt.show()
 @@ advent-of-code-2026-day-3 | A list lookup inside a pair loop against a set lookup, timed on made-up forests of growing size.
 %% md
@@ -82,7 +63,7 @@ for n in (50, 100, 200, 400):
 
 t = pd.DataFrame(rows, columns=["trees", "lookup", "ms"]).pivot(index="trees", columns="lookup", values="ms")
 t.plot(marker="o", color=["C0", "C1"], figsize=(7, 3))
-plt.ylabel("milliseconds")
+plt.xlabel("trees in the forest"); plt.ylabel("milliseconds")
 plt.show()
 @@ advent-of-code-in-python-test-the-parser-before-the-puzzle | Three tiny inputs show what a parser really does with blank lines.
 %% show
@@ -292,51 +273,6 @@ rules = {"no id": lambda r: not r["id"], "no price": lambda r: not r["price"],
 for r in clean:
     r["rejected because"] = ", ".join(n for n, broken in rules.items() if broken(r))
 pd.DataFrame(clean)
-@@ ecommerce-product-matching-across-stores-languages | Fields decide first. A similar title alone is never enough.
-%% md
-# Same product, different shop
-Invented offers.
-%% show csv=match-reasons
-import pandas as pd
-
-a = {"title": "Desk lamp Nora 40 cm", "ean": "4006381333931", "brand": "nora", "size": 40, "pack": 1}
-others = [
-    {"title": "Schreibtischlampe Nora", "ean": "4006381333931", "brand": "nora", "size": 40, "pack": 1},
-    {"title": "Desk lamp Nora 40 cm, set of 2", "ean": "", "brand": "nora", "size": 40, "pack": 2},
-    {"title": "Lampe de bureau 40 cm", "ean": "", "brand": "nora", "size": 40, "pack": 1},
-    {"title": "Desk lamp Nova 40 cm", "ean": "", "brand": "nova", "size": 40, "pack": 1},
-]
-def decide(a, b):
-    if a["pack"] != b["pack"]: return "no match", "different pack size"
-    if a["ean"] and a["ean"] == b["ean"]: return "exact", "same EAN"
-    if a["brand"] != b["brand"]: return "no match", "different brand"
-    if a["size"] == b["size"]: return "possible", "same brand and size, no EAN"
-    return "no match", "different size"
-
-pd.DataFrame([(b["title"], *decide(a, b)) for b in others], columns=["offer", "decision", "reason"])
-@@ evaluate-pdf-extraction-accuracy-python | One wrong value counts twice: a wrong answer was given and the right one was missed.
-%% md
-# Field-level scores for a small example
-The scorer is the one from the article. Eight example invoices, not the results of any tool.
-%% article python 0
-%% show csv=field-scores
-import pandas as pd
-import matplotlib.pyplot as plt
-
-gold = {str(i): {"invoice_id": f"00{i}", "total": f"{i * 10}.00",
-                 "due_date": "2026-10-01"} for i in range(1, 9)}
-guess = {k: dict(v) for k, v in gold.items()}
-guess["3"]["total"] = "90.00"      # wrong value
-guess["5"]["total"] = None         # missed value
-guess["2"]["due_date"] = None
-guess["4"]["due_date"] = None
-guess["7"]["due_date"] = "2026-01-10"
-
-scores = pd.DataFrame(score(gold, guess, ["invoice_id", "total", "due_date"])).T
-scores[["precision", "recall"]].astype(float).plot.barh(color=["C0", "C1"], figsize=(7, 2.7), width=0.7)
-plt.gca().invert_yaxis(); plt.xlim(0, 1)
-plt.legend(ncols=2, loc="lower center", bbox_to_anchor=(0.5, 1), frameon=False)
-plt.show()
 @@ frontend-backend-secrets-production-deployment | Search the finished frontend files, not only the source code. That is what visitors download.
 %% md
 # Is there a secret in the public bundle?

@@ -1,41 +1,87 @@
 ---
-title: "Advent of Code 2026 Day 1: My Python Solution vs. ChatGPT"
-description: "A side-by-side comparison of two Python solutions for Advent of Code Day 1, including implementation time, runtime, memory, and algorithmic complexity."
+title: "I Needed 14 Minutes, ChatGPT Needed One. Our Code Was Equally Fast"
+description: "Advent of Code 2026, day 1: my Python solution against ChatGPT's. Same speed, half the code, and a test that shows when the difference starts to matter."
+seoTitle: "Advent of Code 2026 Day 1: Python vs ChatGPT"
 publishedAt: 2026-12-02
+updatedAt: 2026-12-30
 tags: ["Advent of Code", "Python", "ChatGPT", "Benchmarking"]
 category: "AI Engineering"
 draft: false
 ---
 
-I started solving Advent of Code again, and this year I’m comparing my solutions with ChatGPT’s. On Day 1, I took about 14 minutes to solve both parts in Python. ChatGPT took about one minute of implementation time. I supplied my actual puzzle input and the Part 2 description, which Advent of Code reveals after you answer Part 1 correctly. Those implementation times describe how this session went. I didn’t measure them under identical conditions.
+On day 1 of Advent of Code 2026 I solved both parts in about 14 minutes. ChatGPT needed about one. Then I measured the two programs, and they were equally fast: 544 against 540 microseconds.
 
-## Two ways to find three IDs
+So is there anything to learn from the shorter solution? Yes, but you only see it when the list gets longer.
 
-Day 1 asks for the product of the three most frequent IDs in Part 1 and the product of the three least frequent IDs in Part 2. My code streams the input, counts the IDs in a dictionary, and sorts all distinct IDs by frequency. ChatGPT’s final version also streams the input. It uses `Counter.most_common(3)` for Part 1 and `heapq.nsmallest` for Part 2, selecting three entries in each case.
+*This article explains how both of us solved the puzzle. If you still want to solve it yourself, do that first.*
 
-Both scripts run both parts in one command. Each part reads and counts the input afresh, so Part 1 can be implemented and tested independently before Part 2 is available.
+## The puzzle
 
-## Results
+You get a long list of IDs. Part 1 asks for the three that appear most often, multiplied with each other. Part 2 asks the same for the three that appear least often.
 
-| Metric | My solution | ChatGPT’s solution |
+## My solution: count, sort, take three
+
+I counted the IDs in a dictionary, sorted all of them by how often they appear, and took three from the end. In short, it does this:
+
+```python
+counts = {}
+for line in file:
+    line = line.rstrip("\n")
+    if line not in counts:
+        counts[line] = 1
+    else:
+        counts[line] += 1
+
+ordered = sorted(counts.items(), key=lambda x: x[1])
+top_three = ordered[-3:]
+```
+
+It's correct and easy to read. For part 2, I copied the function and took three from the other end.
+
+## ChatGPT's solution: never sort at all
+
+```python
+from collections import Counter
+from heapq import nsmallest
+
+counts = Counter(int(line) for line in file if line.strip())
+top_three = counts.most_common(3)
+bottom_three = nsmallest(3, counts, key=counts.__getitem__)
+```
+
+`Counter` replaces my whole loop. `most_common(3)` and `nsmallest(3, ...)` go through the IDs once and only remember the best three so far. All the others are never put in order, because nobody asked for that.
+
+## The numbers
+
+| | Me | ChatGPT |
 | --- | ---: | ---: |
-| Implementation time | About 14 minutes | About 1 minute |
-| Runtime for both parts on both inputs | 544.4 µs | 540.4 µs |
-| Peak Python memory | 67.3 KiB | 50.3 KiB |
-| Total lines | 55 | 27 |
-| Nonblank lines | 38 | 19 |
-| Worst-case time per part per input | O(n + k log k) | O(n + k) |
-| Extra space per part per input | O(k) | O(k) |
+| Time to write it | about 14 minutes | about 1 minute |
+| Runtime, both parts and both inputs | 544.4 µs | 540.4 µs |
+| Peak memory | 67.3 KiB | 50.3 KiB |
+| Lines that are not blank | 38 | 19 |
 
-Here, *n* is the number of input rows and *k* is the number of distinct IDs. My actual input had 2,012 rows and 500 distinct IDs. Both scripts agreed on all four answers.
+ChatGPT's version is half as long and needs a quarter less memory. The writing times are only what happened in this session. I didn't measure them under equal conditions.
 
-| Input | Part 1 | Part 2 |
-| --- | ---: | ---: |
-| Example | 186276 | 193050 |
-| Actual | 118738980 | 151461720 |
+But the runtime is a tie. My input had 2,012 lines and only 500 different IDs. Sorting 500 things is so quick that reading the file takes most of the time.
 
-I benchmarked the full scripts on CPython 3.12.16 using the median of nine batches of 250 in-process runs, excluding Python startup. Memory is the median peak Python allocation across five runs measured with `tracemalloc`.
+## When does it start to matter?
 
-The AI version used about 25% less peak Python memory and half as many nonblank lines. Despite the better worst-case time complexity, it finished only about four microseconds faster in this benchmark. The idea I’m taking into the next puzzle is to check whether I need a full sort when I only care about a handful of entries.
+The notebook for this article compares only the step where we differ, on generated lists that get longer. That's the picture above.
 
-[Compare both Python solutions on GitHub.](https://github.com/kuefmz/aoc_2026/tree/main/day1)
+| Different IDs | Sort all of them | Keep only three |
+| ---: | ---: | ---: |
+| 500 | 0.05 ms | 0.03 ms |
+| 50,000 | 12 ms | 2 ms |
+| 200,000 | 63 ms | 11 ms |
+
+At 200,000 different IDs, sorting everything takes about five times as long. If that runs once a day, it still doesn't matter. If it runs for every visitor of a website, it does.
+
+## What I take with me
+
+**Ask how much of the result you really need.** If you sort a list and then take the first three, you did work that you throw away. In Python, `heapq.nlargest`, `heapq.nsmallest` and `Counter.most_common` are made for this.
+
+**Measure with the size you will really have.** With my puzzle input alone, I could have said that both solutions are equally good. With the larger lists alone, I could have said that mine is slow. Both are true, for different data.
+
+On [day 3](/blog/advent-of-code-2026-day-3/) the difference was not a tie at all: 38 seconds against 0.04. All days are in [the series](/blog/advent-of-code-2026/), and [both programs are on GitHub](https://github.com/kuefmz/aoc_2026/tree/main/day1).
+
+<small>Measured with CPython 3.12.16: the median of nine batches of 250 runs, without the start of Python. Memory is the median of five runs with `tracemalloc`. The longer lists were measured separately on another computer, so compare them only with each other.</small>

@@ -1,58 +1,57 @@
 ---
-title: "How to Evaluate PDF Extraction Accuracy with Python"
-description: "Evaluate PDF extraction against reviewed labels using field-level precision, recall, document completeness, and a reproducible Python scoring example."
-seoTitle: "Evaluate PDF Extraction with Python"
+title: "88% Correct, Half the Invoices Unusable: How to Measure PDF Extraction"
+description: "How to measure PDF extraction accuracy in Python: count wrong, missed and made-up values, then count how many documents need no person. With code and an Excel scorecard."
+seoTitle: "How to Measure PDF Extraction Accuracy"
 publishedAt: 2026-10-12
+updatedAt: 2026-12-30
 tags: ["PDF Processing", "Python", "OCR", "Evaluation", "Document AI"]
 category: "Document AI"
 draft: false
+downloads:
+  - file: "evaluate-pdf-extraction-accuracy-python/pdf-extraction-scorecard.xlsx"
+    label: "Excel scorecard: paste your values and see which field fails"
 ---
 
-Evaluate PDF extraction with a reviewed set of documents, explicit field-matching rules, and metrics that reflect the output your workflow actually needs. Successful parsing and valid JSON do not prove that extracted values are correct.
+Imagine a tool that reads your invoices and gets 88% of the values right. Would you let it work alone?
 
-For a field-extraction pipeline, measure correct values, missed values, and unsupported values separately. Add whole-document completeness and human-review effort before deciding whether a parser or model is useful. A small evaluation that exposes failure types is more informative than a polished demonstration on one easy PDF.
+In the example above, 88% means that **half** of the invoices contain a mistake. Four errors in 32 values sound harmless, but they sit in four different documents out of eight, and somebody has to find out which four.
 
-The [PDF processing architecture guide](/blog/pdf-document-processing-python-pipeline/) describes ingestion, OCR, validation, and review. This article adds the evaluation loop for choosing and maintaining those stages.
+That's why I would never judge an extraction tool by one number. Here is what to measure instead, with code you can run.
 
-## Define the task before selecting a metric
+## Start with 20 real documents and a person
 
-PDF processing can mean recovering text, reconstructing tables, extracting a fixed schema, or answering questions with citations. These require different evaluation units.
+You can't measure accuracy without knowing the right answers. So a person types them in first, **before** looking at what the tool found. Otherwise they will agree with it too easily.
 
-| Task | Unit to review | Useful measurement |
-| --- | --- | --- |
-| Text recognition | Characters or words | Character/word error rate |
-| Fixed fields | Field and value | Precision, recall, normalized match |
-| Tables | Cell, row, and header association | Cell accuracy and structural correctness |
-| Document completion | Required field set | Fully correct document rate |
-| Retrieval answers | Answer and evidence | Supported correctness and citation quality |
+Choose the documents for how different they are:
 
-The [multi-task PDF extraction benchmark](https://arxiv.org/abs/2303.09957) evaluates different content elements rather than treating extraction as a single undifferentiated task. Use that principle to design a workload-specific evaluation; published scores are not a substitute for testing your documents.
+- one from each important supplier or form;
+- some scans, also crooked ones;
+- a few with a missing value;
+- the ones your team already complains about.
 
-An invoice parser might recognize most words correctly and still associate the wrong amount with the total. A table extractor might recover every cell's text but attach the wrong column header. Preserve these associations in labels instead of scoring a flattened bag of words.
+Twenty like these tell you more than 200 invoices from the same supplier.
 
-## Build a representative reviewed set
+## Three kinds of mistakes
 
-Sample documents across the sources and layouts that occur in the workflow. Include native-text PDFs, scans, mixed documents, rotated pages, multi-column layouts, unusual number formats, and missing sections when those occur in practice.
+| | Correct value | The tool says | What it costs you |
+| --- | --- | --- | --- |
+| Wrong | 20.00 | 21.00 | You pay the wrong amount, and nobody notices |
+| Missed | 20.00 | nothing | Somebody has to type it in |
+| Made up | nothing | 2026-01-10 | A value enters your system that was never on the page |
 
-Keep the sampling rule and source distribution alongside the dataset. A set dominated by one supplier template can hide failures on another. Report results by document type as well as overall results.
+"Missed" is annoying. "Wrong" and "made up" are dangerous, because they look exactly like correct values. A tool that admits it found nothing can be better than one that always answers.
 
-Assign stable document IDs and checksums. Record the correct value, page, and supporting region or text where available. Have ambiguous labels reviewed rather than forcing the annotator to guess. Separate unavailable fields from fields that the extractor failed to recover.
+This is what the two usual measures describe. **Precision** asks: if the tool gives me a value, can I trust it? **Recall** asks: how many of the values did it find?
 
-Use a development set for rules and prompts, then a held-out set for the final comparison. When several documents share almost identical templates, splitting only by random page can leak layout information between those sets. Consider holding out sources or template families.
+## Decide what counts as equal
 
-## Write matching rules that preserve meaning
+Is `12.5` the same as `12.50`? For an amount, yes. Is `001` the same as `1`? For an invoice number, no.
 
-Normalization should remove irrelevant formatting differences without hiding real errors. Whitespace normalization may be appropriate for names. A known monetary field can be parsed into an exact decimal after its locale is resolved. An identifier may require exact characters, including leading zeros.
+Write these rules down for each field, and keep them strict. If you remove all dots, dashes and zeros before you compare, your tool gets a better score without getting any better. And never use "90% similar" for numbers: 1,200 and 7,200 are very similar.
 
-Do not strip every punctuation mark or compare every field with fuzzy similarity. `AB-012` and `AB012` may be equivalent in one system and different in another. A one-digit error in a bank or document identifier is still an error even if the strings are almost identical.
+## The scorer
 
-Store raw values and normalized values together so disagreements can be inspected. Version the normalization rules with the scorer. Otherwise a parser can appear to improve because the evaluation became more forgiving.
-
-## A runnable field-level Python scorer
-
-This example scores one value per field. It treats a wrong supplied value as both a false positive and a false negative: the prediction is incorrect, and the expected value was not recovered. Optional fields labeled `None` do not count as expected values, but invented predictions for them count as false positives.
-
-Save as `score_fields.py` and run `python score_fields.py`. This code scores extracted outputs; it does not parse a PDF.
+This program compares one value per field. A wrong value counts twice, because a wrong answer was given **and** the right one was missed. Save it as `score_fields.py` and start it with `python score_fields.py`.
 
 ```python
 from decimal import Decimal, InvalidOperation
@@ -113,34 +112,28 @@ if __name__ == "__main__":
     print(result)
 ```
 
-The synthetic fixtures demonstrate scorer behavior; they are not performance results for any extraction tool. This amount normalizer expects a decimal point and no grouping separator. Resolve currency and locale before using it on real documents. Do not assume that `1,234` has the same meaning everywhere.
+The amounts must already use a point and no thousands separator. `1,234` is one thousand in one country and one and a bit in another, so solve that before you compare.
 
-For dates, specify the accepted source format and output format. For repeated line items, replace this single-value scorer with row matching that respects item identity and associations. A list sorted differently should not automatically fail, but an amount attached to the wrong item should.
+## The number to show your boss
 
-## Measure complete documents and review workload
+Scores per field tell a developer what to repair. For everybody else, one question matters: **how many documents can go through without a person?**
 
-Calculate how many documents have every required field correct. Field-level averages can conceal a workflow where nearly every document still needs manual intervention.
+A document counts only if every field in it is right. In the example, the invoice number is right in all eight, and total and due date in six of eight. Together, only four of the eight invoices are complete.
 
-Track abstentions separately: an extractor that sends uncertain values to review can be preferable to one that confidently supplies incorrect values. Measure error rate among automatically accepted documents, the fraction routed to review, and correction time.
+This number also tells you what the tool is worth. If half of the documents still need a person, you save less than half of the work, because checking takes time as well.
 
-If the system exposes confidence scores, calibrate thresholds on held-out examples. A model's confidence label is not automatically a probability of correctness. Review performance separately for each major document class before selecting an automation threshold.
+## Let it say "I'm not sure"
 
-Need to compare extraction approaches on your documents? [Describe the document types, required fields, and review workflow](/contact/#project-request).
+The best way to improve that is often not a better model but a simple check. If the lines of an invoice don't add up to the total, send it to a person. Now you have two groups: accepted automatically, and sent to somebody.
 
-## Keep the comparison reproducible
+Measure the first group separately. The mistakes in there are the ones nobody will see. How such checks work is in [the article on processing PDFs](/blog/pdf-document-processing-python-pipeline/).
 
-Record parser/model versions, OCR settings, prompts, schema version, normalization rules, and document checksums. Save outputs so a scorer change can be evaluated without rerunning expensive extraction.
+## Keep the test
 
-Measure latency and cost under the same conditions. Distinguish cached from uncached requests and local processing from hosted calls. Run failures belong in the comparison rather than disappearing from the denominator.
+Save the documents, the correct values and the results. When you change the tool, the model or the settings, run the same test again. Keep a few documents aside that you never use while improving, or you'll end up with a tool that is excellent at exactly these twenty.
 
-Inspect disagreements in a simple review table with expected value, actual value, page evidence, and error category. Useful categories include OCR error, wrong reading order, missed section, incorrect association, normalization error, and unsupported output.
+## Try it without code
 
-## Use failures to improve the pipeline
+The Excel scorecard below does all of this. You paste the correct values next to the extracted ones, and it shows which field fails and how many documents are ready to use.
 
-Repeated heading failures may need the [missing-headings extraction strategy](/blog/pdf-section-extraction-missing-headings/). Retrieval failures belong in the [LlamaIndex PDF querying workflow](/blog/llamaindex-for-pdf-processing/), where answer support and citations matter alongside extraction.
-
-Keep regression examples for each repaired failure and maintain a separate untouched evaluation set. Review new template families before treating previous performance as transferable.
-
-## Next step
-
-Start with a small reviewed dataset and two baselines. Define field matching, count missing and unsupported values, and inspect failures before adding complexity. [Send an inquiry about your document-processing pipeline](/contact/#project-request) if you need help building an evaluation that matches its operational requirements.
+Would you like to know what is possible with your own documents? [Describe one of them and the values you need](/contact/#project-request). Please don't send confidential files through the form.

@@ -33,10 +33,10 @@ WORK = Path(os.environ.get("NOTEBOOK_WORK", "/tmp/notebook-figures"))
 DOWNLOADS = ROOT / "public/downloads"
 NO_DOWNLOAD = {"orbis-recruitment-timeline"}
 # Articles that read like a checklist also get a printable one, made from their own lists and tables.
-CHECKLISTS = {"website-audit-deliverables-action-plan", "recurring-website-audit-monitoring-plan", "scraping-pipeline-missing-updates-recovery",
+CHECKLISTS = {"recurring-website-audit-monitoring-plan", "scraping-pipeline-missing-updates-recovery",
               "sqlite-postgresql-migration-project-checklist", "llamaindex-pdf-extraction-pilot-evaluation", "crm-accounting-api-integration-scope",
               "product-matching-service-pilot-brief", "github-pages-custom-domain-https-slap-ai", "frontend-backend-secrets-production-deployment",
-              "debug-multilingual-sitemap-search-console", "search-console-content-opportunity-workflow", "pdf-document-processing-python-pipeline",
+              "debug-multilingual-sitemap-search-console", "search-console-content-opportunity-workflow",
               "python-pdf-ocr-layout-business-documents", "monitoring-web-scraping-data-quality"}
 LIGHT = dict(ink="#231a26", muted="#5b4e58", line="#d9cfd6", paper="#ffffff", c0="#d6337c", c1="#5b3f8f", c2="#f6c3da", c3="#a99ba6")
 DARK = dict(ink="#f7f1f5", muted="#c2b3bf", line="#4a3d50", paper="#17121b", c0="#f0559b", c1="#8478d8", c2="#6b2f50", c3="#7d6f7b")

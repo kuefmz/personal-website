@@ -1,108 +1,59 @@
 ---
-title: "SQLite to PostgreSQL Migration: Plan, Validate and Cut Over"
-description: "Plan a SQLite to PostgreSQL migration with type checks, repeatable imports, sequence repair, verification, and a cutover plan that accounts for new writes."
-seoTitle: "SQLite to PostgreSQL Migration Guide"
+title: "SQLite to PostgreSQL: Move Your Data Without Surprises"
+description: "Move from SQLite to PostgreSQL step by step: find bad values first, import, repair the ID sequence, compare both sides and switch. With tested code and an Excel plan."
+seoTitle: "SQLite to PostgreSQL Migration, Step by Step"
 publishedAt: 2026-09-22
-updatedAt: 2026-10-12
+updatedAt: 2026-12-30
 tags: ["PostgreSQL", "SQLite", "Database Migration", "Backend Development", "FastAPI"]
 category: "Data Engineering"
 draft: false
+downloads:
+  - file: "sqlite-to-postgresql-production-migration/sqlite-to-postgresql-cutover-plan.xlsx"
+    label: "Excel plan for the day you switch, with a comparison sheet"
 ---
 
-A SQLite to PostgreSQL migration should preserve identifiers, validate source types, import into an explicit target schema, repair generated-ID sequences, and verify data before switching writes. Rehearse the procedure against copies, and plan how new writes will be handled during cutover.
+Copying the rows from SQLite to PostgreSQL is the easy part. These three things go wrong around it:
 
-SQLite remains an excellent database for prototypes and small tools.
+1. SQLite accepted values that PostgreSQL refuses.
+2. The import works, and the first new record afterwards fails.
+3. Somebody keeps writing to the old database while you switch.
 
-The problem appears when a project moves from **local experiment to deployed application** and persistence starts to matter.
+This guide goes through them in order. The code below was tested with PostgreSQL 16, and the error messages are the real ones.
 
-This does not mean SQLite is bad. It means the operational requirements changed.
+## Do you need to move at all?
 
-## SQLite is often the right place to start
+SQLite is a very good database for one application on one server. Move when you have one of these reasons:
 
-For an early application, SQLite provides several advantages:
+- Your hosting deletes local files when it restarts or deploys.
+- Several servers or services need the same data.
+- Many users write at the same time, and SQLite allows only one writer at a time.
+- You need managed backups or separate database users.
 
-- almost zero setup;
-- no database server;
-- easy local development;
-- simple backups;
-- strong SQL support;
-- fast iteration.
+"PostgreSQL is more professional" is not on the list.
 
-For a tool used by one process on one machine, it can be all that is needed.
+## Step 1: Find the values PostgreSQL will refuse
 
-The decision to migrate should be driven by requirements, not by the assumption that every application needs a large database.
+In SQLite, a column type is more of a wish. You can store `"yes"` in a number column, and SQLite keeps it. PostgreSQL does not:
 
-## Deployment changes the problem
+| Stored in SQLite | Column in PostgreSQL | What happens |
+| --- | --- | --- |
+| an empty text | `boolean` | `invalid input syntax for type boolean: ""` |
+| `12,50` | `numeric` | `invalid input syntax for type numeric: "12,50"` |
+| `2026-02-30` | `date` | `date/time field value out of range` |
 
-Some hosting environments use ephemeral filesystems.
+You want to know this a week before the move, not in the middle of it. Ask SQLite what is really stored:
 
-A local SQLite file may disappear when:
+```sql
+SELECT typeof(active), COUNT(*) FROM accounts GROUP BY 1;
+```
 
-- the service is redeployed;
-- the container restarts;
-- the instance is replaced;
-- the platform moves the workload.
+If that returns more than one type, look at the rows. The notebook below does this for every column of every table, which is the picture above. Dates need their own check, because SQLite stores them as ordinary text.
 
-This is the moment many small applications discover that "the database worked in development" is different from "the data is durable in production."
+Decide for each case what the value should be, and write the rule into your script. Don't correct single rows by hand, because you will run this more than once.
 
-Before deploying SQLite, verify how the hosting platform handles persistent disk.
+## Step 2: Export only what you have checked
 
-## Concurrency may become the next limit
-
-SQLite supports concurrent reads well, but writes are serialized.
-
-That is acceptable for many workloads.
-
-Problems can appear when the application starts handling:
-
-- multiple simultaneous users;
-- background jobs;
-- repeated API writes;
-- admin operations;
-- scheduled processing;
-- several application instances.
-
-PostgreSQL is designed for this type of multi-client workload.
-
-## Look for operational requirements
-
-A migration becomes more attractive when the application needs:
-
-- durable managed storage;
-- multiple application instances;
-- backups and point-in-time recovery;
-- stronger concurrent write behavior;
-- database roles;
-- network access from several services;
-- monitoring;
-- more advanced indexing or extensions.
-
-These are operational capabilities, not just SQL features.
-
-## Prepare the schema before moving data
-
-A migration is a good opportunity to remove prototype shortcuts.
-
-Review:
-
-- primary keys;
-- foreign keys;
-- nullability;
-- unique constraints;
-- timestamps;
-- indexes;
-- enum-like fields;
-- default values.
-
-SQLite's permissive typing can hide data that a stricter PostgreSQL schema will reject.
-
-Running validation before import makes the migration much easier.
-
-SQLite uses dynamic typing unless a table is declared with supported strict typing. PostgreSQL will reject values that do not fit the target types. Review booleans, dates, money, binary data, JSON, case-sensitive identifiers, and collation behavior explicitly. See [SQLite datatype rules](https://www.sqlite.org/datatype3.html).
-
-## A small, explicit migration example
-
-For an illustrative `accounts(id, name, active)` table, export only validated rows. Save this as `export_accounts.py` beside a copy of `source.sqlite`. The script expects positive integer IDs, nonempty text names, and integer booleans; adapt those rules to the real schema.
+This script exports an example table `accounts(id, name, active)`. It stops at the first value it does not understand. Save it as `export_accounts.py` next to a **copy** of your database.
 
 ```python
 import csv
@@ -126,9 +77,11 @@ with sqlite3.connect("file:source.sqlite?mode=ro", uri=True) as db:
         writer.writerows((i, n, "true" if a else "false") for i, n, a in rows)
 ```
 
-This small example keeps all rows in memory so validation finishes before writing the output. Large migrations need chunked staging, stable snapshot semantics, and a manifest of validated outputs. A read transaction protects this single-table export from changes observed midway through the read, but it does not capture later writes or coordinate exports from separate connections.
+It keeps all rows in memory, which is fine for a small table. For a large one, work in parts.
 
-Create the target schema in a disposable PostgreSQL database first:
+## Step 3: Import, then repair the ID sequence
+
+Create the table in an empty test database:
 
 ```sql
 CREATE TABLE accounts (
@@ -138,7 +91,7 @@ CREATE TABLE accounts (
 );
 ```
 
-Then run the following in `psql` from the CSV directory. `\copy` is a psql command that reads the client-side file; it is not ordinary SQL for a driver to execute.
+Then run this in `psql`, in the folder with the CSV file. `\copy` is a command of `psql`, so it does not work from your application.
 
 ```sql
 BEGIN;
@@ -150,90 +103,46 @@ SELECT COUNT(*), MIN(id), MAX(id) FROM accounts;
 COMMIT;
 ```
 
-Set `ON_ERROR_STOP` in psql when running a script so failures stop execution. The sequence adjustment prevents the next generated ID from colliding with imported IDs; the empty-table case keeps the first sequence value available. Review whether your application uses identity columns, standalone sequences, or application-generated identifiers before applying it.
+The `setval` line is the one that is easy to forget. PostgreSQL has its own counter for new IDs, and your import does not move it. Without that line, the import looks perfect. Then the first new customer signs up, PostgreSQL gives them ID 1, and you get this:
 
-This example uses a fresh target table. A second import into the same table will fail on duplicate keys, so repeat rehearsals against a fresh disposable database or implement a deliberate staging-and-upsert strategy. Do not silently truncate an existing production table to make a script repeatable.
+```text
+ERROR:  duplicate key value violates unique constraint "accounts_pkey"
+DETAIL:  Key (id)=(1) already exists.
+```
 
-See the [PostgreSQL COPY reference](https://www.postgresql.org/docs/current/sql-copy.html) and [sequence functions](https://www.postgresql.org/docs/current/functions-sequence.html) for the import and sequence behavior. Verify new inserts, not only imported row counts.
+So always test one new record, not only the old ones.
 
-## Export in a controlled format
+## Step 4: Prove that both sides are the same
 
-For small applications, a migration can be performed with a straightforward export-transform-load process.
+An equal number of rows is a good start, but not enough. If `active` was turned around for everybody, the count is still right. Ask both databases the same questions:
 
-Useful intermediate formats include:
+- How many rows, and what are the lowest and highest ID?
+- How many are active? How many names are missing?
+- What is the sum of all amounts?
+- How many invoices belong to an account that does not exist?
 
-- CSV;
-- JSONL;
-- SQL dumps.
+I show an example where the counts match and the data is wrong in [this article](/blog/why-matching-row-counts-can-hide-a-postgresql-migration-error/).
 
-The important part is preserving stable identifiers and relationships.
+## Step 5: Switch, with a way back
 
-For larger JSONL-oriented workflows, see [From JSONL to PostgreSQL: A Reliable Catalog Data Pipeline](/blog/jsonl-postgresql-catalog-data-pipeline/).
+Do a full rehearsal on a copy first and write down how long each step takes. Then you know how long the app will be read-only, and you can tell your users.
 
-## Make the import repeatable
+1. Stop all writes. Think of scheduled jobs and admin pages too.
+2. Copy the SQLite file and don't touch that copy again.
+3. Export, import, repair the sequences, compare.
+4. Point the application to PostgreSQL.
+5. Sign in, create a record, change it and delete it.
+6. **Decide now** whether you stay or go back.
+7. Allow writes again.
 
-Avoid a migration script that can only be run once manually.
+The order of the last two matters. Until step 7 you can go back and lose nothing. After it, new data exists only in PostgreSQL, and going back means losing it. Agree before the day who makes that decision.
 
-A better script should:
+Then test your queries too. SQLite and PostgreSQL differ in placeholders, date functions and upper and lower case in searches, and a perfect import says nothing about that.
 
-- validate source rows;
-- transform data deterministically;
-- use transactions;
-- report failures;
-- support dry runs;
-- avoid creating duplicates;
-- print final record counts.
+## Take the plan with you
 
-This makes it possible to rehearse the migration before switching production traffic.
+The Excel file has these steps with a column for the minutes, a reason to stop for each one, and a sheet that compares the answers of both databases. The notebook checks your own SQLite file before you start. There is also [a shorter checklist](/blog/sqlite-postgresql-migration-project-checklist/) for planning the project.
 
-## Compare before switching
+If your prototype has real users now and you'd like somebody next to you for the move, [tell me what you have](/contact/#project-request).
 
-After import, compare both databases.
-
-Useful checks include:
-
-- row counts;
-- unique entity counts;
-- missing foreign keys;
-- null rates;
-- sample records;
-- aggregate totals.
-
-The goal is not merely to finish the import. It is to prove that the important information survived.
-
-## Plan the cutover
-
-A small application can often use this sequence:
-
-1. stop writes temporarily;
-2. perform the final export;
-3. run the migration;
-4. verify counts and constraints;
-5. update the production connection string;
-6. deploy;
-7. run smoke tests;
-8. keep the old database available temporarily for rollback.
-
-For systems that cannot stop writes, a more sophisticated synchronization strategy may be needed.
-
-The old database is a rollback source only until new writes reach PostgreSQL. After that, switching the connection string back can lose those writes. Define a rollback window, a write freeze or replay mechanism, and who decides whether to roll forward instead.
-
-Also test application behavior: parameter placeholders, database-specific SQL, transaction boundaries, timestamp handling, foreign-key enforcement, and connection pooling. A correct import does not prove that every application query is portable.
-
-## Use environment variables for configuration
-
-The application should not hard-code database credentials.
-
-A production backend should read a connection URL from the deployment environment.
-
-This makes local SQLite and production PostgreSQL easier to separate without changing application code.
-
-## The useful rule
-
-Do not migrate because PostgreSQL is more "professional."
-
-Migrate when the application needs **durability, concurrency, managed operations, or multi-service access** that SQLite is not providing comfortably.
-
-That keeps prototypes simple while giving production systems a clear upgrade path.
-
-Need to move a prototype into a durable production setup? [Share the current architecture here](/contact/#project-request).
+<small>Sources: [SQLite data types](https://www.sqlite.org/datatype3.html), [PostgreSQL COPY](https://www.postgresql.org/docs/current/sql-copy.html), [PostgreSQL sequence functions](https://www.postgresql.org/docs/current/functions-sequence.html).</small>

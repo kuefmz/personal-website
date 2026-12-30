@@ -27,8 +27,8 @@ const labels: Record<string, string> = {
   pdf: "The checklist, to print or tick off",
 };
 const downloads = [
-  ...(figure?.files ?? []).map((file) => ({ file: `${post.id}/${file}`, label: labels[file.split(".").pop()!] })),
   ...post.data.downloads,
+  ...(figure?.files ?? []).map((file) => ({ file: `${post.id}/${file}`, label: labels[file.split(".").pop()!] })),
 ];
 const picture = post.data.image?.src ?? (figure ? `/images/blog/${post.id}-light.webp` : "/images/og-default.png");
 const { Content, headings } = await render(post);
@@ -93,6 +93,11 @@ const structuredData = [
   <p class="article-author">By <a href="/about/">{site.shortName}</a>
     {post.data.updatedAt && <> · Updated {new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" }).format(post.data.updatedAt)}</>}
   </p>
+  {downloads.length > 0 && (
+    <p class="download-hint">
+      <a href="#downloads-title" data-analytics-event="article_download_hint" data-analytics-location="article_top">Free with this article</a>: {downloads[0].label.replace(/^The /, "the ")}
+    </p>
+  )}
   {headings.length > 1 && (
     <nav class="toc" aria-label="Table of contents">
       <p>On this page</p>

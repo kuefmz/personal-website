@@ -1,0 +1,304 @@
+@@ website-audit-deliverables-action-plan | Effect divided by effort puts the broken enquiry link first and the new navigation near the end.
+%% md
+# What should be fixed first?
+Six example findings. Effort and effect are scored from 1 to 5 together with the website owner.
+%% show csv=action-plan
+import pandas as pd
+import matplotlib.pyplot as plt
+
+plan = pd.DataFrame([
+    ("Fix the broken enquiry link", 1, 5, "maintainer"),
+    ("Compress the hero image", 1, 3, "maintainer"),
+    ("Write missing page titles", 2, 3, "marketing"),
+    ("Add opening hours to contact page", 1, 2, "owner"),
+    ("Rebuild the navigation", 5, 4, "agency"),
+    ("Change the footer colour", 1, 1, "agency"),
+], columns=["finding", "effort", "effect", "owner"])
+plan["priority"] = plan.effect / plan.effort
+plan = plan.sort_values("priority", ascending=False, ignore_index=True)
+
+ax = plan.plot.barh(x="finding", y="priority", color="C0", figsize=(7, 3), width=0.65, legend=False)
+ax.invert_yaxis()
+ax.set(xlabel="priority (effect divided by effort)", ylabel="")
+plt.show()
+
+@@ ecommerce-product-matching-across-stores-languages | The three most similar titles are all wrong pairs. The rules merged none of them.
+%% md
+# Can you trust a similar title?
+Six invented pairs of offers. For each one I know whether it is the same product.
+%% code
+import pandas as pd
+import matplotlib.pyplot as plt
+from difflib import SequenceMatcher
+
+
+def valid_ean(code):
+    """The last digit of an EAN-13 is a check digit, so most typing errors can be found."""
+    if len(code) != 13 or not code.isdigit():
+        return False
+    total = sum(int(d) * (3 if i % 2 else 1) for i, d in enumerate(code[:12]))
+    return (10 - total % 10) % 10 == int(code[12])
+
+
+def decide(a, b):
+    """Return a decision and the reason for it. Everything uncertain goes to a person."""
+    for field in ("size", "pack"):
+        if a[field] and b[field] and a[field] != b[field]:
+            return "different", f"{field} differs"
+    if valid_ean(a["ean"]) and valid_ean(b["ean"]):
+        return ("same", "same valid EAN") if a["ean"] == b["ean"] else ("different", "EAN differs")
+    if a["brand"] == b["brand"]:
+        return "ask a person", "same brand, but no EAN to prove it"
+    return "different", "brand differs"
+
+
+def offer(title, ean, brand, size, pack=1):
+    return dict(title=title, ean=ean, brand=brand, size=size, pack=pack)
+
+
+pairs = [
+    (offer("Nora desk lamp 40 cm", "4006381333931", "nora", 40), offer("Schreibtischlampe Nora", "4006381333931", "nora", 40), True),
+    (offer("Nora desk lamp 40 cm", "4006381333931", "nora", 40), offer("Nora desk lamp 60 cm", "", "nora", 60), False),
+    (offer("Tavo mug blue", "", "tavo", 30), offer("Tavo mug blue, set of 4", "", "tavo", 30, 4), False),
+    (offer("Tavo mug blue", "7612345678900", "tavo", 30), offer("Tasse bleue Tavo", "7612345678900", "tavo", 30), True),
+    (offer("Lumi night light", "", "lumi", None), offer("Lumo night light", "", "lumo", None), False),
+    (offer("Lumi night light", "", "lumi", None), offer("Veilleuse Lumi", "", "lumi", None), True),
+]
+%% show csv=match-decisions
+rows = []
+for a, b, same in pairs:
+    title = SequenceMatcher(None, a["title"].lower(), b["title"].lower()).ratio()
+    rows.append((f'{a["title"]} / {b["title"]}', same, round(title * 100), *decide(a, b)))
+result = pd.DataFrame(rows, columns=["pair", "really the same", "title similarity", "decision", "reason"])
+
+ordered = result.sort_values("title similarity", ignore_index=True)
+ax = ordered.plot.barh(x="pair", y="title similarity", figsize=(7, 3.2), width=0.65, legend=False,
+                       color=["C0" if s else "C1" for s in ordered["really the same"]])
+ax.set(xlabel="title similarity in percent (pink: same product, violet: different)", ylabel="", xlim=(0, 100))
+plt.show()
+%% show
+result[["pair", "decision", "reason"]]
+
+@@ advent-of-code-2026-day-1 | With 500 different IDs, sorting everything costs almost nothing. With 200,000 it does.
+%% md
+# When does sorting everything start to hurt?
+Both ways to find the three most frequent IDs, on generated lists. Median of seven runs on one computer, so yours will differ.
+%% code
+import random, statistics, time
+from collections import Counter
+from heapq import nlargest
+
+
+def mine(counts):
+    return [key for key, _ in sorted(counts.items(), key=lambda x: x[1])[-3:]]
+
+
+def chatgpt(counts):
+    return nlargest(3, counts, key=counts.__getitem__)
+
+
+def milliseconds(solve, counts):
+    runs = []
+    for _ in range(7):
+        start = time.perf_counter()
+        solve(counts)
+        runs.append((time.perf_counter() - start) * 1000)
+    return statistics.median(runs)
+
+
+def example(different):
+    """About four rows per ID, in random order."""
+    random.seed(1)
+    return Counter(random.randrange(different) for _ in range(different * 4))
+%% show csv=day-1
+import pandas as pd
+import matplotlib.pyplot as plt
+
+sizes = [500, 50_000, 100_000, 200_000]
+times = pd.DataFrame({
+    "my way: sort all": [milliseconds(mine, example(n)) for n in sizes],
+    "ChatGPT's way: keep three": [milliseconds(chatgpt, example(n)) for n in sizes],
+}, index=pd.Index(sizes, name="different IDs"))
+
+times.plot(marker="o", color=["C0", "C1"], figsize=(7, 3))
+plt.xticks(sizes, [f"{n:,}" for n in sizes]); plt.xlabel("different IDs in the list"); plt.ylabel("milliseconds")
+plt.show()
+
+@@ sqlite-to-postgresql-production-migration | SQLite accepted all of this. PostgreSQL refuses three of the five columns.
+%% md
+# What is really in my SQLite columns?
+SQLite lets you store text in a number column. This looks at every value before PostgreSQL does. The table is an example.
+%% code
+import sqlite3
+import pandas as pd
+
+
+def preflight(db):
+    """One row per column: the declared type, the types really stored in it, and how many are missing."""
+    report = []
+    tables = [r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")]
+    for table in tables:
+        for _, column, declared, *_ in db.execute(f'PRAGMA table_info("{table}")').fetchall():
+            found = dict(db.execute(f'SELECT typeof("{column}"), COUNT(*) FROM "{table}" GROUP BY 1').fetchall())
+            missing = found.pop("null", 0)
+            report.append((table, column, declared, ", ".join(f"{n} {t}" for t, n in sorted(found.items())),
+                           missing, "look here" if len(found) > 1 else ""))
+    return pd.DataFrame(report, columns=["table", "column", "declared", "stored", "missing", "mixed types"])
+
+
+# For your own database, on a copy: db = sqlite3.connect("file:copy.sqlite?mode=ro", uri=True)
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE accounts (id INTEGER PRIMARY KEY, name TEXT, active BOOLEAN, balance DECIMAL, joined DATE)")
+db.executemany("INSERT INTO accounts VALUES (?, ?, ?, ?, ?)", [
+    (1, "Kim", 1, 12.5, "2026-01-31"),
+    (2, "Noa", "yes", "12,50", "31.01.2026"),
+    (3, "Sam", 0, 8, "2026-02-30"),
+    (4, None, "", 40.25, None),
+])
+%% show csv=preflight
+preflight(db)
+%% show
+from datetime import date
+
+def is_date(text):
+    try:
+        return bool(date.fromisoformat(text))
+    except ValueError:
+        return False
+
+# The type is always text, so dates need their own check.
+[text for (text,) in db.execute("SELECT joined FROM accounts WHERE joined IS NOT NULL") if not is_date(text)]
+
+@@ evaluate-pdf-extraction-accuracy-python | 88% of all fields are right, but only half of the invoices can be used without a person.
+%% md
+# How good is the extraction, really?
+The scorer is the one from the article. Eight example invoices with four mistakes that I put in, not the results of any tool.
+%% article python 0
+%% show csv=field-scores
+import pandas as pd
+import matplotlib.pyplot as plt
+
+fields = ["invoice_id", "total", "due_date", "supplier"]
+gold = {str(i): {"invoice_id": f"00{i}", "total": f"{i * 10}.00",
+                 "due_date": "2026-10-01", "supplier": "Example AG"} for i in range(1, 9)}
+guess = {k: dict(v) for k, v in gold.items()}
+guess["3"]["total"] = "90.00"            # wrong value
+guess["5"]["total"] = None               # missed value
+guess["2"]["due_date"] = None            # missed value
+guess["7"]["due_date"] = "2026-01-10"    # day and month swapped
+
+right = {f: sum(normalize(f, gold[d][f]) == normalize(f, guess[d][f]) for d in gold) for f in fields}
+complete = sum(all(normalize(f, gold[d][f]) == normalize(f, guess[d][f]) for f in fields) for d in gold)
+share = pd.Series({**right, "ALL FIELDS": sum(right.values()) / len(fields), "WHOLE INVOICE": complete}) / len(gold) * 100
+
+ax = share.plot.barh(color=["C1"] * 4 + ["C0"] * 2, figsize=(7, 3), width=0.65)
+ax.invert_yaxis(); ax.bar_label(ax.containers[0], fmt="%.0f%%", padding=4)
+ax.set(xlabel="correct, in percent", xlim=(0, 112))
+plt.show()
+%% code
+pd.DataFrame(score(gold, guess, fields)).T
+
+@@ shacl-validation-python-rdf-data | Four products are broken, but only three show up in the report. Nobody checked the fourth.
+%% md
+# Which products does the shape catch?
+One good product and four broken ones, all invented.
+%% code
+import pandas as pd
+from rdflib import Graph, Namespace, RDF
+from pyshacl import validate
+
+SH = Namespace("http://www.w3.org/ns/shacl#")
+EX = Namespace("https://example.org/catalog/")
+
+shapes = Graph().parse(format="turtle", data='''
+@prefix ex: <https://example.org/catalog/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+ex:ProductShape a sh:NodeShape ; sh:targetClass ex:Product ;
+    sh:property [ sh:path ex:sku ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path ex:price ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0 ] ;
+    sh:property [ sh:path ex:brand ; sh:minCount 1 ; sh:class ex:Brand ] .
+''')
+
+data = Graph().parse(format="turtle", data='''
+@prefix ex: <https://example.org/catalog/> .
+ex:tavo a ex:Brand .
+ex:good-mug      a ex:Product ; ex:sku "M-1" ; ex:price 12.50   ; ex:brand ex:tavo .
+ex:quoted-price  a ex:Product ; ex:sku "M-2" ; ex:price "12.50" ; ex:brand ex:tavo .
+ex:no-sku        a ex:Product ;                ex:price 9.00    ; ex:brand ex:tavo .
+ex:unknown-brand a ex:Product ; ex:sku "M-4" ; ex:price 9.00    ; ex:brand ex:tawo .
+ex:no-type                      ex:sku "M-5" ; ex:price -3.00   .
+''')
+%% show csv=shacl-report
+_, report, _ = validate(data, shacl_graph=shapes, inference="none")
+name = lambda x: str(x).split("/")[-1].split("#")[-1]
+
+found = pd.DataFrame([
+    (name(report.value(r, SH.focusNode)), name(report.value(r, SH.resultPath)), name(report.value(r, SH.sourceConstraintComponent)))
+    for r in report.subjects(RDF.type, SH.ValidationResult)
+], columns=["product", "property", "broken rule"]).sort_values("product", ignore_index=True)
+found
+%% show
+products = {name(s) for s in data.subjects(EX.sku)} | {name(s) for s in data.subjects(EX.price)}
+checked = {name(s) for s in data.subjects(RDF.type, EX.Product)}
+print("Never checked:", products - checked)
+
+@@ pdf-document-processing-python-pipeline | One file, two kinds of page. And a total that was read well can still be wrong.
+%% md
+# One PDF, read page by page
+The notebook makes its own example PDF: an invoice with text, the same kind of invoice as a picture, and one with a wrong total.
+%% code
+import re
+from decimal import Decimal
+import pandas as pd
+import pymupdf
+
+
+def write(page, number, lines, total):
+    text = [f"Invoice {number}", ""] + [f"Item {i}   CHF {v}" for i, v in enumerate(lines, 1)] + ["", f"Total   CHF {total}"]
+    page.insert_text((60, 80), "\n".join(text), fontsize=12)
+
+
+pdf = pymupdf.open()
+write(pdf.new_page(), "2026-001", ["120.00", "80.50"], "200.50")
+hidden = pymupdf.open()
+write(hidden.new_page(), "2026-002", ["45.00", "15.00"], "60.00")
+scan = pdf.new_page()
+scan.insert_image(scan.rect, pixmap=hidden[0].get_pixmap(dpi=100))      # a picture of a page, like a scanner makes
+write(pdf.new_page(), "2026-003", ["300.00", "45.00"], "354.00")        # two digits swapped
+pdf.save("example-invoices.pdf")
+
+
+def read(page):
+    text = page.get_text()
+    if len(text.strip()) < 20 and page.get_images():
+        return {"route": "OCR", "check": "no text on this page"}
+    lines = [Decimal(v) for v in re.findall(r"Item \d+\s+CHF ([\d.]+)", text)]
+    total = Decimal(re.search(r"Total\s+CHF ([\d.]+)", text)[1])
+    problem = "" if sum(lines) == total else f"lines add up to {sum(lines)}"
+    return {"route": "ask a person" if problem else "accept", "invoice": re.search(r"Invoice (\S+)", text)[1],
+            "total": str(total), "check": problem or "lines add up"}
+%% show csv=pages
+pages = pymupdf.open("example-invoices.pdf")
+pd.DataFrame([{"page": p.number + 1, **read(p)} for p in pages]).fillna("")
+
+@@ knowledge-graph-vs-relational-product-data | Two labels that mean different things on the same papers. You only see it when you compare the papers.
+%% md
+# Same label, same meaning?
+A small invented example of a check from my 2024 paper: compare two categories by the papers they share, not only by their names.
+%% code
+import pandas as pd
+from difflib import SequenceMatcher
+
+# category -> the papers it was given to, in two sources
+source_a = {"lasso (programming language)": {1, 2, 3, 4, 5}, "neural network": {6, 7, 8, 9}, "python": {10, 11, 12}}
+source_b = {"lasso (statistics)": {1, 2, 3, 4, 6}, "artificial neural network": {6, 7, 8, 9}, "python": {20, 21, 22}}
+%% show csv=category-check
+rows = []
+for a, papers_a in source_a.items():
+    for b, papers_b in source_b.items():
+        name = SequenceMatcher(None, a, b).ratio()
+        shared = len(papers_a & papers_b) / len(papers_a | papers_b)
+        if name > 0.9 or shared > 0.5:
+            rows.append((a, b, f"{shared:.0%}", "same papers" if shared > 0.5 else "same word, other papers"))
+pd.DataFrame(rows, columns=["source A", "source B", "shared papers", "result"])

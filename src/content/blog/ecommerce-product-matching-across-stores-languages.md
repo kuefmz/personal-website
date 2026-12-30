@@ -1,157 +1,86 @@
 ---
-title: "Product Matching Across Stores and Languages: E-commerce Entity Resolution"
-seoTitle: "E-commerce Product Matching Across Stores and Languages"
-description: "How to match the same product across e-commerce stores and languages using identifiers, normalized attributes, variants, and conservative entity-resolution rules."
-seoDescription: "How to match the same product across online stores and languages, using identifiers, normalized attributes, variants and conservative matching rules."
+title: "Is It the Same Product? Matching Offers Across Shops and Languages"
+description: "How to match the same product across online shops and languages: why similar titles mislead, which fields to trust, and when to ask a person. With Python code."
+seoTitle: "Product Matching Across Shops and Languages"
 publishedAt: 2026-09-13
+updatedAt: 2026-12-30
 tags: ["Product Matching", "Entity Resolution", "E-commerce", "Data Engineering", "Multilingual Data"]
 category: "Data Engineering"
 draft: false
+downloads:
+  - file: "ecommerce-product-matching-across-stores-languages/product-matching-test.xlsx"
+    label: "Excel test sheet: finds the matches that would show a wrong price"
 ---
 
-A price comparison platform needs to answer a deceptively difficult question:
+"Nora desk lamp 40 cm" and "Nora desk lamp 60 cm" have almost the same name. They are different products. "Nora desk lamp 40 cm" and "Schreibtischlampe Nora" have almost nothing in common. They are the same lamp.
 
-**Are these two listings actually the same product?**
+If you compare prices between shops, this is the problem that decides whether people can trust you. I work on it for [Orgelia](/projects/orgelia/), where products come from several shops, countries and languages.
 
-This is the core **product matching** problem I encountered while building Orgelia across multiple shops and countries.
+## Similar titles are the wrong place to start
 
-## Why product matching is difficult
+I took six invented pairs and measured how similar their titles are. The result is in the picture above, and it is worse than useless:
 
-Each retailer controls its own catalog.
+- The three **most** similar pairs are all different products: another size, a set of four, another brand.
+- The three **least** similar pairs are all the same product, in another language.
 
-The same product can appear with different:
+You cannot repair this with a better threshold. Wherever you draw the line, you merge the lamps of different sizes before you merge the German and the English one. Shops write titles for people, and people see "60 cm" at once. A similarity score sees two changed characters.
 
-- titles;
-- languages;
-- punctuation;
-- brand formatting;
-- size units;
-- variant names;
-- descriptions;
-- category paths;
-- images.
+## Trust the fields, in this order
 
-One store may expose a manufacturer code while another omits it. One may translate the product name while another keeps the original brand wording.
+**1. What must not differ.** If both offers state a size or a pack quantity and they are not equal, stop. It is not the same thing to buy, however similar the rest looks.
 
-A string comparison is therefore not enough.
+**2. The barcode.** An EAN is the strongest sign you can get, but check it first. The last digit is calculated from the other twelve, so a few lines of code find most typing errors:
 
-## Start with strong identifiers
+```python
+def valid_ean(code):
+    if len(code) != 13 or not code.isdigit():
+        return False
+    total = sum(int(d) * (3 if i % 2 else 1) for i, d in enumerate(code[:12]))
+    return (10 - total % 10) % 10 == int(code[12])
+```
 
-When reliable identifiers exist, they should be used before fuzzy techniques.
+Two more traps: a barcode that appears on several products in one shop proves nothing, and a field called `sku` is normally the shop's own number. It means nothing in another shop.
 
-Examples include:
+**3. Brand and name.** The same brand and a similar name are a good reason to look closer. They are not proof.
 
-- GTIN/EAN;
-- UPC;
-- manufacturer part number;
-- stable model number;
-- source-specific SKU combined with source identity.
+## Give your code a third answer
 
-But identifiers also need validation. A field called `sku` is often only meaningful within one retailer.
+Most matching code can say yes or no. The most useful change is to allow a third answer: **ask a person**.
 
-The pipeline should distinguish global identifiers from local source identifiers.
+```python
+def decide(a, b):
+    for field in ("size", "pack"):
+        if a[field] and b[field] and a[field] != b[field]:
+            return "different", f"{field} differs"
+    if valid_ean(a["ean"]) and valid_ean(b["ean"]):
+        return ("same", "same valid EAN") if a["ean"] == b["ean"] else ("different", "EAN differs")
+    if a["brand"] == b["brand"]:
+        return "ask a person", "same brand, but no EAN to prove it"
+    return "different", "brand differs"
+```
 
-## Normalize before comparing
+On the six pairs, this finds the two that a barcode can prove, rejects the three wrong ones, and sends one to a person. It never merges two different products.
 
-Matching raw strings makes small formatting differences look important.
+It also returns a reason. When somebody asks in three months why two offers are shown together, "same valid EAN" is an answer. A score of 0.87 is not.
 
-Before generating candidate matches, I normalize fields such as:
+## Why I prefer a missed match
 
-- case;
-- whitespace;
-- Unicode;
-- punctuation;
-- units;
-- common brand variations;
-- size representation;
-- variant representation.
+The two possible mistakes do not cost the same.
 
-The original value should still be retained for traceability.
+If you miss a match, a visitor sees two separate products. That is a pity, and nobody is misled. If you merge two different products, you tell the visitor that one shop is much cheaper, and it is not true. They find out when the smaller lamp arrives.
 
-## Product identity includes the variant
+So I keep the bar for "same" high, and accept that some real matches wait for a person.
 
-Two listings can share the same base product but represent different purchasable variants.
+## Test it with difficult pairs
 
-For comparison purposes, differences such as these can matter:
+If you test with random products, nearly every pair is obviously different and your result looks wonderful. Collect the pairs that look alike instead: other sizes, sets, translations, brands with one letter changed. Fifty of them teach you more than five thousand easy ones.
 
-- size;
-- color;
-- capacity;
-- pack quantity;
-- included accessories;
-- model revision.
+Let a person decide first, without seeing what the code said. Then count one number before all others: **of the pairs your system merged, how many are wrong?**
 
-That means "same product family" and "same purchasable item" should be different concepts in the data model.
+The Excel file below does that count. You enter the decisions, and it marks every pair that would show a wrong price in red.
 
-A comparison engine should not show two prices as directly comparable if one listing contains a materially different variant.
+## Where this belongs in your system
 
-## Multilingual matching needs language-independent signals
+Match after you have cleaned the data and before you show it, never in the website itself. Then you can improve a rule without touching the pages. The steps around it are in [the article on the data pipeline](/blog/ecommerce-data-pipeline-scrape-normalize-enrich/).
 
-Translation makes title similarity less reliable.
-
-For cross-language catalogs, useful signals include:
-
-- brand;
-- identifiers;
-- structured attributes;
-- normalized measurements;
-- model codes;
-- category mappings;
-- images or image hashes when appropriate;
-- product-family metadata.
-
-Text similarity can help, but I do not want language to be the only reason two products match.
-
-The goal is a stable product identity that survives source wording changes.
-
-## Use candidate generation before expensive comparison
-
-As catalogs grow, comparing every record with every other record becomes impractical.
-
-A more scalable approach is:
-
-1. block or group records using strong fields;
-2. generate plausible candidates;
-3. compute richer comparison features only for those candidates;
-4. accept high-confidence exact matches;
-5. send ambiguous cases to review or leave them unmatched.
-
-Blocking can use brand, category, identifiers, model fragments, or compatible normalized attributes.
-
-## Conservative matching is better than confident mistakes
-
-A false positive can be worse than a missed match.
-
-If two different products are incorrectly merged, the platform can show a misleading price comparison. That damages trust in the catalog.
-
-I therefore prefer three states:
-
-- exact match;
-- possible/similar match;
-- no match.
-
-The threshold for "exact" should be deliberately high.
-
-## Store the reason for the match
-
-A useful matched record should be explainable.
-
-Instead of only storing `product_id = 123`, keep evidence such as:
-
-- exact identifier match;
-- brand + model match;
-- normalized title similarity;
-- matching size and variant;
-- manual confirmation.
-
-This makes debugging much easier when a shop changes its catalog.
-
-## Product matching belongs inside the pipeline
-
-Matching should happen after basic normalization and validation, not inside the frontend.
-
-The frontend needs a stable canonical product plus shop offers. It should not decide whether two listings are the same.
-
-That separation lets matching rules improve without changing the public application contract.
-
-For the full pipeline around this process, see [E-commerce Data Pipeline Design](/blog/ecommerce-data-pipeline-scrape-normalize-enrich/).
+Do you have product lists that should fit together and don't? [Send me two or three difficult examples](/contact/#project-request) and I'll tell you what I would try first.
