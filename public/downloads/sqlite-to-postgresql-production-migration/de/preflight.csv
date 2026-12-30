@@ -1,0 +1,6 @@
+Tabelle,Spalte,angegeben,gespeichert,fehlt,gemischte Typen
+accounts,id,INTEGER,4 integer,0,
+accounts,name,TEXT,3 text,1,
+accounts,active,BOOLEAN,"2 integer, 2 text",0,hier nachsehen
+accounts,balance,DECIMAL,"1 integer, 2 real, 1 text",0,hier nachsehen
+accounts,joined,DATE,3 text,1,

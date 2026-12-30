@@ -1,0 +1,7 @@
+pár,tényleg azonos,címhasonlóság,döntés,indok
+Nora desk lamp 40 cm / Schreibtischlampe Nora,True,19,azonos,azonos érvényes EAN
+Lumi night light / Veilleuse Lumi,True,27,kérdezz embert,"azonos márka, de nincs EAN, ami bizonyítja"
+Tavo mug blue / Tasse bleue Tavo,True,28,azonos,azonos érvényes EAN
+"Tavo mug blue / Tavo mug blue, set of 4",False,72,különböző,pack eltér
+Lumi night light / Lumo night light,False,94,különböző,eltérő márka
+Nora desk lamp 40 cm / Nora desk lamp 60 cm,False,95,különböző,size eltér

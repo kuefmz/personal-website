@@ -10,8 +10,12 @@ Each block in figures-*.txt starts with "@@ article-id | caption". Its cells are
     %% show [csv=name]    code and result shown in the picture; csv=name also saves the last table
     %% article python 0   the code of the article itself, so the two cannot drift apart
     %% data name          copies notebooks/data/name.csv next to the notebook
+
+An article with notebooks/translations/<article-id>.json is also made in German and Hungarian. The file
+holds {"de": {"English piece of the block": "German"}, "hu": {...}}. Every piece must occur in the block,
+so a changed sentence cannot stay untranslated unnoticed. Excel files have their own <article-id>.sheets.json.
 """
-import ast, base64, contextlib, html, io, json, os, re, shutil, sys, tempfile, traceback
+import ast, base64, contextlib, csv, html, io, json, os, re, shutil, sys, tempfile, time, traceback
 from pathlib import Path
 
 import matplotlib
@@ -76,6 +80,43 @@ def parse():
                 kind, text = cell.split("\n", 1)
                 cells.append((kind.split(), text.strip("\n")))
             yield slug, caption, cells
+
+
+# Articles about speed. The translations show the times measured for the English one, as (csv, runs per value, by row).
+TIMED = {"advent-of-code-2026-day-1": ("day-1", 7, False), "advent-of-code-2026-day-3": ("day-3-lookup", 1, True)}
+INTRO = {"en": "From the article {} by Jenifer Ciuciu-Kiss.", "de": "Aus dem Artikel {} von Jenifer Ciuciu-Kiss.",
+         "hu": "Ciuciu-Kiss Jenifer cikkéből: {}."}
+
+
+def translations(slug):
+    file = HERE / "translations" / f"{slug}.json"
+    return json.loads(file.read_text()) if file.exists() else {}
+
+
+def translate(text, table, used):
+    """Replace every known piece, the longest first, without translating a translation again."""
+    if not table:
+        return text
+    pattern = "|".join(re.escape(k) for k in sorted(table, key=len, reverse=True))
+    return re.sub(pattern, lambda m: used.add(m[0]) or table[m[0]], text)
+
+
+@contextlib.contextmanager
+def recorded_times(slug, lang):
+    if lang == "en" or slug not in TIMED:
+        yield; return
+    name, runs, by_row = TIMED[slug]
+    with open(DOWNLOADS / slug / f"{name}.csv") as file:
+        rows = [[float(x) for x in row[1:]] for row in list(csv.reader(file))[1:]]
+    values = [v for line in (rows if by_row else zip(*rows)) for v in line]
+    clock = iter([t for v in values for _ in range(runs) for t in (0, v / 1000)])
+    real = time.perf_counter
+    # matplotlib reads the clock too, after the measurements are done.
+    time.perf_counter = lambda: (lambda t: real() if t is None else t)(next(clock, None))
+    try:
+        yield
+    finally:
+        time.perf_counter = real
 
 
 def article_code(slug, language, index):
@@ -169,12 +210,13 @@ table{{border-collapse:collapse;font-size:15px}}td,th{{padding:6px 16px 6px 0;bo
 </style><div id="sheet">{''.join(parts)}</div>"""
 
 
-def notebook(slug, caption, cells):
-    title = re.search(r'^title: "?(.*?)"?$', (ROOT / f"src/content/blog/{slug}.md").read_text(), flags=re.M)[1]
+def notebook(slug, caption, cells, lang="en"):
+    article = ROOT / (f"src/content/blog/{slug}.md" if lang == "en" else f"src/content/blogTranslations/{lang}/{slug}.md")
+    title = re.search(r'^title: "?(.*?)"?$', article.read_text(), flags=re.M)[1]
     book = nb.new_notebook(metadata={"kernelspec": {"name": "python3", "display_name": "Python 3", "language": "python"},
                                      "language_info": {"name": "python"}})
-    link = f"https://jeniferciuciukiss.com/blog/{slug}/"
-    book.cells.append(nb.new_markdown_cell(f"*From the article [{title}]({link}) by Jenifer Ciuciu-Kiss.*\n\n{caption}", id="intro"))
+    link = f"https://jeniferciuciukiss.com{'' if lang == 'en' else '/' + lang}/blog/{slug}/"
+    book.cells.append(nb.new_markdown_cell(f"*{INTRO[lang].format(f'[{title}]({link})')}*\n\n{caption}", id="intro"))
     number = 0
     for i, (kind, source, outputs) in enumerate(cells):
         if kind == "md":
@@ -234,15 +276,24 @@ def main(only):
     manifest_file = ROOT / "src/data/articleFigures.json"
     manifest = json.loads(manifest_file.read_text()) if manifest_file.exists() else {}
     failed = 0
+    jobs = []
     for slug, caption, cells in parse():
-        if only and slug not in only:
-            continue
-        folder = DOWNLOADS / slug
+        if not only or slug in only:
+            tables = translations(slug)
+            jobs += [(slug, lang, table, caption, cells) for lang, table in [("en", {}), *tables.items()]]
+    if os.environ.get("ONLY_TRANSLATIONS"):
+        jobs = [job for job in jobs if job[1] != "en"]
+    for slug, lang, table, caption, cells in jobs:
+        english, used = lang == "en", set()
+        sub = "" if english else f"{lang}/"
+        folder = DOWNLOADS / slug / sub
+        caption = translate(caption, table, used)
         before, scratch = Path.cwd(), tempfile.mkdtemp()
         os.chdir(scratch)
         try:
             space, done, files = {"__name__": "__main__"}, [], []
             for (kind, *options), source in cells:
+                source = translate(source, table, used)
                 if kind == "md":
                     done.append(("md", source, [])); continue
                 if kind == "data":
@@ -251,7 +302,8 @@ def main(only):
                     source, kind = article_code(slug, *options), "code"
                 if "methods.json" in source:
                     shutil.copy(os.environ["PWC_METHODS"], "methods.json")
-                outputs = run(source, space)
+                with recorded_times(slug, lang) if "perf_counter" in source or "milliseconds(" in source else contextlib.nullcontext():
+                    outputs = run(source, space)
                 done.append((kind, source, outputs))
                 for option in options:
                     if option.startswith("csv="):
@@ -259,25 +311,29 @@ def main(only):
                         folder.mkdir(parents=True, exist_ok=True)
                         keep = not isinstance(frame.index, pd.RangeIndex)
                         frame.to_csv(folder / f"{option[4:]}.csv", index=keep)
-                        files.append(f"{option[4:]}.csv")
+                        files.append(f"{sub}{option[4:]}.csv")
             if slug in NO_DOWNLOAD:
                 files = []
             else:
                 folder.mkdir(parents=True, exist_ok=True)
-                (folder / f"{slug}.ipynb").write_text(notebook(slug, caption, done))
-                files.insert(0, f"{slug}.ipynb")
-            if slug in CHECKLISTS:
+                (folder / f"{slug}.ipynb").write_text(notebook(slug, caption, done, lang))
+                files.insert(0, f"{sub}{slug}.ipynb")
+            if slug in CHECKLISTS and english:
                 (WORK / f"{slug}.checklist.html").write_text(checklist(slug))
                 files.append(f"{slug}-checklist.pdf")
             for name, theme in (("light", LIGHT), ("dark", DARK)):
-                (WORK / f"{slug}.{name}.html").write_text(picture(done, theme, name))
-            manifest.setdefault(slug, {}).update(caption=caption, files=files,
+                (WORK / f"{slug}.{'' if english else lang + '-'}{name}.html").write_text(picture(done, theme, name))
+            entry = manifest.setdefault(slug, {})
+            (entry if english else entry.setdefault(lang, {})).update(caption=caption, files=files,
                                                 kind="plot" if any(w == "figure" for *_, o in done for w, *_ in o) else "notebook")
-            print("ok ", slug, files)
+            print("ok ", slug, lang, files)
+            if unused := set(table) - used:
+                raise ValueError(f"{lang} translations that do not occur in the block: {sorted(unused)}")
         except Exception:
             failed += 1
             print("BAD", slug); traceback.print_exc(limit=-3)
         finally:
+            plt.close("all")  # a failed article must not leave its plot in the next one
             os.chdir(before); shutil.rmtree(scratch)
     manifest_file.write_text(json.dumps(dict(sorted(manifest.items())), ensure_ascii=False, indent=2) + "\n")
     return failed

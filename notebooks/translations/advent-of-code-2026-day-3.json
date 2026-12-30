@@ -1,0 +1,22 @@
+{
+  "de": {
+    "A list lookup inside a pair loop against a set lookup, timed on made-up forests of growing size.": "Suche in einer Liste gegen Suche in einem Set, für jedes Paar von Bäumen, gemessen in erfundenen Wäldern, die immer grösser werden.",
+    "Day 3: why my squares took 38 seconds": "Tag 3: warum meine Quadrate 38 Sekunden brauchten",
+    "The same search twice. The only difference is where the trees are kept. The forests are random, so these are not the puzzle's own timings.": "Zweimal dieselbe Suche. Anders ist nur, worin die Bäume gespeichert sind. Die Wälder sind zufällig, es sind also nicht die Zeiten aus dem Rätsel.",
+    "(\"list\", trees), (\"set\", set(trees))": "(\"Liste\", trees), (\"Set\", set(trees))",
+    "[\"trees\", \"lookup\", \"ms\"]": "[\"Bäume\", \"Suche in\", \"ms\"]",
+    "index=\"trees\", columns=\"lookup\"": "index=\"Bäume\", columns=\"Suche in\"",
+    "trees in the forest": "Bäume im Wald",
+    "ylabel(\"milliseconds\")": "ylabel(\"Millisekunden\")"
+  },
+  "hu": {
+    "A list lookup inside a pair loop against a set lookup, timed on made-up forests of growing size.": "Keresés listában és halmazban, minden fapárra, egyre nagyobb kitalált erdőkön mérve.",
+    "Day 3: why my squares took 38 seconds": "3. nap: miért tartottak 38 másodpercig a négyzeteim",
+    "The same search twice. The only difference is where the trees are kept. The forests are random, so these are not the puzzle's own timings.": "Ugyanaz a keresés kétszer. Csak az különbözik, miben vannak a fák. Az erdők véletlenszerűek, ezek tehát nem a feladvány saját idői.",
+    "(\"list\", trees), (\"set\", set(trees))": "(\"lista\", trees), (\"set (halmaz)\", set(trees))",
+    "[\"trees\", \"lookup\", \"ms\"]": "[\"fák\", \"keresés\", \"ms\"]",
+    "index=\"trees\", columns=\"lookup\"": "index=\"fák\", columns=\"keresés\"",
+    "trees in the forest": "fák az erdőben",
+    "ylabel(\"milliseconds\")": "ylabel(\"ezredmásodperc\")"
+  }
+}

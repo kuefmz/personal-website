@@ -146,7 +146,7 @@ for (const file of htmlFiles) {
 
     if (resolved.hash && targetHtml) {
       const targetHtmlContent = read(targetHtml);
-      const anchor = resolved.hash.slice(1).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const anchor = decodeURIComponent(resolved.hash.slice(1)).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       assert(
         new RegExp(`\\s(?:id|name)=["']${anchor}["']`).test(targetHtmlContent),
         `${route}: missing anchor target ${raw}`,

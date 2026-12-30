@@ -1,26 +1,36 @@
 ---
-import { adventOfCodeDay, adventOfCodeSeriesId } from "../../utils/adventOfCodeSeries";
-import { isBlogPublished } from "../../utils/blogPublication";
+import { adventOfCodeDay, adventOfCodeSeriesId } from "../../../utils/adventOfCodeSeries";
+import { getArticles } from "../../../utils/blogContent";
+import { locales, useI18n } from "../../../i18n";
 import { Image } from "astro:assets";
-import { getCollection, render } from "astro:content";
-import ArticleDownloads from "../../components/ArticleDownloads.astro";
-import ArticleFigure from "../../components/ArticleFigure.astro";
-import figures from "../../data/articleFigures.json";
-import FunnelLinks from "../../components/FunnelLinks.astro";
-import ContentLayout from "../../layouts/ContentLayout.astro";
-import Icon from "../../components/Icon.astro";
-import { site } from "../../data/site";
-import { absoluteUrl, breadcrumbSchema } from "../../utils/seo";
+import { render } from "astro:content";
+import ArticleDownloads from "../../../components/ArticleDownloads.astro";
+import ArticleFigure from "../../../components/ArticleFigure.astro";
+import figures from "../../../data/articleFigures.json";
+import FunnelLinks from "../../../components/FunnelLinks.astro";
+import ContentLayout from "../../../layouts/ContentLayout.astro";
+import Icon from "../../../components/Icon.astro";
+import { site } from "../../../data/site";
+import { absoluteUrl, breadcrumbSchema } from "../../../utils/seo";
 
 export async function getStaticPaths() {
-  const posts = await getCollection("blog", isBlogPublished);
-  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+  const all = await Promise.all(locales.map(async (language) => (await getArticles(language))
+    .filter(({ translated }) => translated)
+    .map(({ post, content }) => ({
+      params: { lang: language === "en" ? undefined : language, id: post.id },
+      props: { post, content },
+    }))));
+  return all.flat();
 }
 
-const { post } = Astro.props;
+const { locale, t, href, date } = useI18n(Astro.url);
+const { post, content } = Astro.props;
 // Pictures and files made by notebooks/build.py, plus anything added by hand in the article itself.
 type Figure = { caption: string; files: string[]; width: number; height: number; smallWidth: number; smallHeight: number };
-const figure = (figures as Record<string, Figure>)[post.id];
+const english = (figures as Record<string, Figure & { de?: Figure; hu?: Figure }>)[post.id];
+const ownFigure = locale === "en" ? undefined : english?.[locale];
+const figure = ownFigure ?? english;
+const figureId = ownFigure ? `${post.id}-${locale}` : post.id;
 const labels: Record<string, string> = {
   ipynb: "The notebook, with the code and its results",
   csv: "The data in the picture, as a table",
@@ -28,11 +38,11 @@ const labels: Record<string, string> = {
 };
 const downloads = [
   ...post.data.downloads,
-  ...(figure?.files ?? []).map((file) => ({ file: `${post.id}/${file}`, label: labels[file.split(".").pop()!] })),
+  ...(figure?.files ?? []).map((file) => ({ file: `${post.id}/${file}`, label: t(labels[file.split(".").pop()!]) })),
 ];
-const picture = post.data.image?.src ?? (figure ? `/images/blog/${post.id}-light.webp` : "/images/og-default.png");
-const { Content, headings } = await render(post);
-const allPosts = await getCollection("blog", isBlogPublished);
+const picture = post.data.image?.src ?? (figure ? `/images/blog/${figureId}-light.webp` : "/images/og-default.png");
+const { Content, headings } = await render(content);
+const allPosts = (await getArticles(locale)).map((article) => article.post);
 const isSeries = post.id === adventOfCodeSeriesId;
 const seriesDay = adventOfCodeDay(post.id);
 const seriesPosts = allPosts
@@ -41,7 +51,7 @@ const seriesPosts = allPosts
     return day === undefined ? [] : [{ entry, day }];
   })
   .sort((a, b) => a.day - b.day);
-const words = (post.body ?? "").split(/\s+/).length;
+const words = (content.body ?? "").split(/\s+/).length;
 const readingTime = Math.max(1, Math.ceil(words / 220));
 const tocHeadings = headings.filter((heading) => heading.depth <= 3);
 const relatedPosts = allPosts
@@ -49,16 +59,11 @@ const relatedPosts = allPosts
   .filter((candidate) => candidate.data.category === post.data.category || candidate.data.tags.some((tag) => post.data.tags.includes(tag)))
   .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
   .slice(0, 3);
-const published = new Intl.DateTimeFormat("en", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-}).format(post.data.publishedAt);
-const canonicalUrl = absoluteUrl(`/blog/${post.id}/`);
+const canonicalUrl = absoluteUrl(href(`/blog/${post.id}/`));
 const structuredData = [
   breadcrumbSchema([
-    { name: "Home", url: site.url },
-    { name: "Blog", url: absoluteUrl("/blog/") },
+    { name: t("Home"), url: absoluteUrl(href("/")) },
+    { name: t("Blog"), url: absoluteUrl(href("/blog/")) },
     { name: post.data.title, url: canonicalUrl },
   ]),
   {
@@ -71,11 +76,11 @@ const structuredData = [
     datePublished: post.data.publishedAt.toISOString(),
     dateModified: (post.data.updatedAt ?? post.data.publishedAt).toISOString(),
     keywords: post.data.tags,
-    articleSection: post.data.category,
+    articleSection: t(post.data.category),
     mainEntityOfPage: `${canonicalUrl}#webpage`,
     url: canonicalUrl,
     image: absoluteUrl(picture),
-    inLanguage: "en",
+    inLanguage: locale,
   },
 ];
 ---
@@ -85,41 +90,41 @@ const structuredData = [
   description={post.data.description}
   seoTitle={post.data.seoTitle}
   seoDescription={post.data.seoDescription}
-  eyebrow={post.data.category}
-  meta={`${published} · ${readingTime} min read`}
+  eyebrow={t(post.data.category)}
+  meta={`${date(post.data.publishedAt)} · ${t("{count} min read", { count: readingTime })}`}
   type="article"
   structuredData={structuredData}
 >
-  <p class="article-author">By <a href="/about/">{site.shortName}</a>
-    {post.data.updatedAt && <> · Updated {new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" }).format(post.data.updatedAt)}</>}
+  <p class="article-author">{t("By")} <a href={href("/about/")}>{site.shortName}</a>
+    {post.data.updatedAt && <> · {t("Updated {date}", { date: date(post.data.updatedAt) })}</>}
   </p>
   {downloads.length > 0 && (
     <p class="download-hint">
-      <a href="#downloads-title" data-analytics-event="article_download_hint" data-analytics-location="article_top">Free with this article</a>: {downloads[0].label.replace(/^The /, "the ")}
+      <a href="#downloads-title" data-analytics-event="article_download_hint" data-analytics-location="article_top">{t("Free with this article")}</a>: {locale === "en" ? downloads[0].label.replace(/^The /, "the ") : downloads[0].label}
     </p>
   )}
   {headings.length > 1 && (
-    <nav class="toc" aria-label="Table of contents">
-      <p>On this page</p>
+    <nav class="toc" aria-label={t("Table of contents")}>
+      <p>{t("On this page")}</p>
       {tocHeadings.map((heading) => <a href={`#${heading.slug}`}>{heading.text}</a>)}
     </nav>
   )}
   {seriesDay !== undefined && (
-    <p><a href={`/blog/${adventOfCodeSeriesId}/`}>All Advent of Code 2026 posts</a></p>
+    <p><a href={href(`/blog/${adventOfCodeSeriesId}/`)}>{t("All Advent of Code 2026 posts")}</a></p>
   )}
   {post.data.image
     ? <Image class="own-image" src={post.data.image} alt={post.data.imageAlt ?? ""} widths={[480, 960, 1440]} sizes="(max-width: 800px) 100vw, 760px" />
-    : figure && <ArticleFigure id={post.id} figure={figure} />}
+    : figure && <ArticleFigure id={figureId} figure={figure} />}
   <Content />
   {downloads.length > 0 && <ArticleDownloads id={post.id} files={downloads} />}
   {isSeries && (
     <section aria-labelledby="daily-posts">
-      <h2 id="daily-posts">Daily comparisons</h2>
+      <h2 id="daily-posts">{t("Daily comparisons")}</h2>
       <ul class="series-grid">
         {seriesPosts.map(({ entry, day }) => (
           <li>
-            <a href={`/blog/${entry.id}/`}>
-              <span>Day {day}</span>
+            <a href={href(`/blog/${entry.id}/`)}>
+              <span>{t("Day {day}", { day })}</span>
               <strong>{entry.data.title}</strong>
               <p>{entry.data.description}</p>
             </a>
@@ -131,18 +136,18 @@ const structuredData = [
   {post.data.tags.includes("Website Audit Automation") ? <FunnelLinks context="audit" /> : post.data.tags.includes("PDF Processing") ? <FunnelLinks context="pdf" /> : null}
   {post.data.linkedin && (
     <p class="original">
-      Originally shared on <a href={post.data.linkedin} target="_blank" rel="noreferrer" data-analytics-event="linkedin_click" data-analytics-location="article_detail">LinkedIn <Icon name="arrow" size={15} /></a>.
+      {t("Originally shared on")} <a href={post.data.linkedin} target="_blank" rel="noreferrer" data-analytics-event="linkedin_click" data-analytics-location="article_detail">LinkedIn <Icon name="arrow" size={15} /></a>.
     </p>
   )}
   {
     !isSeries && relatedPosts.length > 0 && (
       <section class="related-posts" aria-labelledby="related-posts">
-        <h2 id="related-posts">Related posts</h2>
+        <h2 id="related-posts">{t("Related posts")}</h2>
         <ul>
           {relatedPosts.map((related) => (
             <li>
-              <a href={`/blog/${related.id}/`}>{related.data.title}</a>
-              <span>{related.data.category}</span>
+              <a href={href(`/blog/${related.id}/`)}>{related.data.title}</a>
+              <span>{t(related.data.category)}</span>
             </li>
           ))}
         </ul>

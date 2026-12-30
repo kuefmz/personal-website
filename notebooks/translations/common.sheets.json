@@ -1,0 +1,26 @@
+{
+  "de": {
+    "From": "Aus",
+    "Read me": "Anleitung",
+    "How to use this file": "So benutzt du diese Datei",
+    "Pink cells are calculated. Example rows are invented: overwrite them with your own.": "Rosa Zellen werden berechnet. Die Beispielzeilen sind erfunden: Überschreib sie mit deinen eigenen.",
+    "Summary": "Übersicht",
+    "What": "Was",
+    "Number": "Anzahl",
+    "Yes": "Ja",
+    "No": "Nein",
+    "OK": "OK"
+  },
+  "hu": {
+    "From": "Forrás:",
+    "Read me": "Útmutató",
+    "How to use this file": "Így használd ezt a fájlt",
+    "Pink cells are calculated. Example rows are invented: overwrite them with your own.": "A rózsaszín cellák számítottak. A példasorok kitaláltak: írd felül őket a sajátjaiddal.",
+    "Summary": "Összesítés",
+    "What": "Mi",
+    "Number": "Darab",
+    "Yes": "Igen",
+    "No": "Nem",
+    "OK": "OK"
+  }
+}

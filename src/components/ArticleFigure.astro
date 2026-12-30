@@ -1,4 +1,7 @@
 ---
+import { useI18n } from "../i18n";
+const { t } = useI18n(Astro.url);
+
 interface Props {
   id: string;
   figure: { caption: string; width: number; height: number; smallWidth: number; smallHeight: number };
@@ -10,7 +13,7 @@ const base = `/images/blog/${id}`;
 
 <figure class="article-figure">
   {["dark", "light"].map((theme) => (
-    <a class={theme} href={`${base}-${theme}.webp`} aria-label="Open the picture in full size">
+    <a class={theme} href={`${base}-${theme}.webp`} aria-label={t("Open the picture in full size")}>
       <picture>
         <source
           media="(max-width: 600px)"

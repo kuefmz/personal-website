@@ -11,7 +11,7 @@ const articleDates = new Map(
     .flatMap((file) => {
       const text = readFileSync(new URL(file, blogDir), "utf8");
       const date = (text.match(/^updatedAt:\s*["']?(\S+?)["']?\s*$/m) ?? text.match(/^publishedAt:\s*["']?(\S+?)["']?\s*$/m))?.[1];
-      return date ? [[`https://jeniferciuciukiss.com/blog/${file.replace(/\.mdx?$/, "")}/`, new Date(date).toISOString()]] : [];
+      return date ? ["", "/de", "/hu"].map((language) => [`https://jeniferciuciukiss.com${language}/blog/${file.replace(/\.mdx?$/, "")}/`, new Date(date).toISOString()]) : [];
     }),
 );
 

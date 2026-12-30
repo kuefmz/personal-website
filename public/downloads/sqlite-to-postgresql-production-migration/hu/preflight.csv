@@ -1,0 +1,6 @@
+tábla,oszlop,megadott,tárolt,hiányzik,vegyes típus
+accounts,id,INTEGER,4 integer,0,
+accounts,name,TEXT,3 text,1,
+accounts,active,BOOLEAN,"2 integer, 2 text",0,ezt nézd meg
+accounts,balance,DECIMAL,"1 integer, 2 real, 1 text",0,ezt nézd meg
+accounts,joined,DATE,3 text,1,

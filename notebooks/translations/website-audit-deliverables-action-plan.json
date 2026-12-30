@@ -1,0 +1,34 @@
+{
+  "de": {
+    "Effect divided by effort puts the broken enquiry link first and the new navigation near the end.": "Wirkung geteilt durch Aufwand: Der kaputte Anfrage-Link steht zuoberst, die neue Navigation weit unten.",
+    "What should be fixed first?": "Was zuerst reparieren?",
+    "Six example findings. Effort and effect are scored from 1 to 5 together with the website owner.": "Sechs Beispiele. Aufwand und Wirkung werden gemeinsam mit den Verantwortlichen der Website von 1 bis 5 bewertet.",
+    "Fix the broken enquiry link": "Anfrage-Link reparieren",
+    "Compress the hero image": "Hauptbild verkleinern",
+    "Write missing page titles": "Fehlende Seitentitel schreiben",
+    "Add opening hours to contact page": "Öffnungszeiten ergänzen",
+    "Rebuild the navigation": "Navigation neu bauen",
+    "Change the footer colour": "Farbe der Fusszeile ändern",
+    "\"maintainer\"": "\"Technik\"",
+    "\"marketing\"": "\"Marketing\"",
+    "\"owner\")": "\"Geschäft\")",
+    "\"agency\"": "\"Agentur\"",
+    "priority (effect divided by effort)": "Priorität (Wirkung geteilt durch Aufwand)"
+  },
+  "hu": {
+    "Effect divided by effort puts the broken enquiry link first and the new navigation near the end.": "A hatás osztva a munkával: a hibás ajánlatkérő link kerül az elejére, az új menü a vége felé.",
+    "What should be fixed first?": "Mit javítsunk ki először?",
+    "Six example findings. Effort and effect are scored from 1 to 5 together with the website owner.": "Hat példa. A munkát és a hatást 1-től 5-ig, a weboldal tulajdonosával együtt pontozzuk.",
+    "Fix the broken enquiry link": "Ajánlatkérő link javítása",
+    "Compress the hero image": "Főkép tömörítése",
+    "Write missing page titles": "Hiányzó oldalcímek megírása",
+    "Add opening hours to contact page": "Nyitvatartás a kapcsolat oldalra",
+    "Rebuild the navigation": "Menü átépítése",
+    "Change the footer colour": "Lábléc színének cseréje",
+    "\"maintainer\"": "\"karbantartó\"",
+    "\"marketing\"": "\"marketing\"",
+    "\"owner\")": "\"tulajdonos\")",
+    "\"agency\"": "\"ügynökség\"",
+    "priority (effect divided by effort)": "prioritás (hatás osztva a munkával)"
+  }
+}

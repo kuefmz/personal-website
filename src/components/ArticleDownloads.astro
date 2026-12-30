@@ -2,6 +2,8 @@
 import { statSync } from "node:fs";
 import { join } from "node:path";
 import NewsletterForm from "./NewsletterForm.astro";
+import { useI18n } from "../i18n";
+const { locale, t } = useI18n(Astro.url);
 
 interface Props {
   id: string;
@@ -17,27 +19,27 @@ const items = files.map(({ file, label }) => {
 ---
 
 <section class="downloads" aria-labelledby="downloads-title" data-downloads>
-  <h2 id="downloads-title">Take it with you</h2>
+  <h2 id="downloads-title">{t("Take it with you")}</h2>
   <ul class="files">
     {items.map((item) => (
       <li>
         <span data-file={item.href}>{item.label}</span>
-        <small>{item.type === "IPYNB" ? "Notebook" : item.type}, {item.size}</small>
+        <small>{item.type === "IPYNB" ? t("Notebook") : item.type}, {item.size}</small>
       </li>
     ))}
   </ul>
   <div data-gate>
-    <p>Sign up for my free newsletter and the download links open right here.</p>
+    <p>{t("Sign up for my free newsletter and the download links open right here.")}</p>
     <NewsletterForm
       compact
       surface
       buttonLabel="Sign up and download"
-      source={`article:${id}`}
+      source={`article:${id}${locale === "en" ? "" : `:${locale}`}`}
       eventName="article_download_signup"
       initialStatus="An email now and then, no more. Your address goes on the private newsletter list."
     />
   </div>
-  <p data-ready hidden tabindex="-1">Thank you. The files are yours, just click on them.</p>
+  <p data-ready hidden tabindex="-1">{t("Thank you. The files are yours, just click on them.")}</p>
 </section>
 
 <script>

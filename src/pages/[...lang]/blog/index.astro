@@ -1,7 +1,7 @@
 ---
 import { isScheduledPublished } from "../../../utils/scheduledPublication";
 import { adventOfCodeDay } from "../../../utils/adventOfCodeSeries";
-import { isBlogPublished } from "../../../utils/blogPublication";
+import { getArticles } from "../../../utils/blogContent";
 import { getCollection } from "astro:content";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import PageHero from "../../../components/PageHero.astro";
@@ -12,9 +12,8 @@ import { useI18n, languagePaths } from "../../../i18n";
 export const getStaticPaths = languagePaths;
 const { locale, t, href, date } = useI18n(Astro.url);
 
-const posts = (await getCollection("blog", (post) => isBlogPublished(post) && adventOfCodeDay(post.id) === undefined)).sort(
-  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
-);
+const articles = (await getArticles(locale)).filter(({ post }) => adventOfCodeDay(post.id) === undefined);
+const posts = articles.map(({ post }) => post);
 const guides = (await getCollection("funnel", isScheduledPublished)).sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
 const categories = ["All", ...new Set(posts.map(({ data }) => data.category))];
 const formatDate = (value: Date) => date(value, { day: "numeric", month: "short", year: "numeric" });
@@ -49,14 +48,14 @@ const structuredData = [
       <div class="filters" role="group" aria-label={t("Filter blog posts by category")}>
         {categories.map((category) => <button class:list={["filter", { active: category === "All" }]} data-filter={category}>{t(category)}</button>)}
       </div>
-      {locale !== "en" && <p class="english-only">{t("The articles are in English for now.")}</p>}
-      <div class="post-list" lang="en">
+      {locale !== "en" && <p class="english-only">{t("Articles marked with EN are in English.")}</p>}
+      <div class="post-list">
         {
-          posts.map((post) => (
-            <article class="post" data-category={post.data.category}>
+          articles.map(({ post, translated }) => (
+            <article class="post" lang={translated ? undefined : "en"} data-category={post.data.category}>
               <p class="post-date">{formatDate(post.data.publishedAt)}</p>
               <div>
-                <p class="post-meta">{t(post.data.category)}</p>
+                <p class="post-meta" lang={locale}>{t(post.data.category)}{!translated && " · EN"}</p>
                 <h2><a href={href(`/blog/${post.id}/`)} data-analytics-event="article_click" data-analytics-location="writing_index">{post.data.title}</a></h2>
                 <p>{post.data.description}</p>
                 <ul class="tag-list">{post.data.tags.map((tag) => <li class="tag">{tag}</li>)}</ul>

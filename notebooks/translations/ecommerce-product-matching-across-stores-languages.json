@@ -1,0 +1,38 @@
+{
+  "de": {
+    "The three most similar titles are all wrong pairs. The rules merged none of them.": "Die drei ähnlichsten Titel sind alles falsche Paare. Die Regeln haben keines davon zusammengelegt.",
+    "Can you trust a similar title?": "Kann man einem ähnlichen Titel trauen?",
+    "Six invented pairs of offers. For each one I know whether it is the same product.": "Sechs erfundene Paare von Angeboten. Bei jedem weiss ich, ob es dasselbe Produkt ist.",
+    "The last digit of an EAN-13 is a check digit, so most typing errors can be found.": "Die letzte Ziffer einer EAN-13 ist eine Prüfziffer, damit findet man die meisten Tippfehler.",
+    "Return a decision and the reason for it. Everything uncertain goes to a person.": "Gibt eine Entscheidung und den Grund zurück. Alles Unsichere geht an einen Menschen.",
+    "\"different\", f\"{field} differs\"": "\"verschieden\", f\"{field} ist anders\"",
+    "\"same\", \"same valid EAN\"": "\"gleich\", \"gleiche gültige EAN\"",
+    "\"different\", \"EAN differs\"": "\"verschieden\", \"EAN ist anders\"",
+    "\"ask a person\", \"same brand, but no EAN to prove it\"": "\"Mensch fragen\", \"gleiche Marke, aber keine EAN als Beweis\"",
+    "\"different\", \"brand differs\"": "\"verschieden\", \"Marke ist anders\"",
+    "\"pair\"": "\"Paar\"",
+    "\"really the same\"": "\"wirklich gleich\"",
+    "\"title similarity\"": "\"Titelähnlichkeit\"",
+    "\"decision\"": "\"Entscheidung\"",
+    "\"reason\"": "\"Grund\"",
+    "title similarity in percent (pink: same product, violet: different)": "Titelähnlichkeit in Prozent (pink: dasselbe Produkt, violett: verschieden)"
+  },
+  "hu": {
+    "The three most similar titles are all wrong pairs. The rules merged none of them.": "A három leghasonlóbb cím mind rossz pár. A szabályok egyiket sem vonták össze.",
+    "Can you trust a similar title?": "Megbízhatsz egy hasonló címben?",
+    "Six invented pairs of offers. For each one I know whether it is the same product.": "Hat kitalált ajánlatpár. Mindegyiknél tudom, hogy ugyanaz a termék-e.",
+    "The last digit of an EAN-13 is a check digit, so most typing errors can be found.": "Az EAN-13 utolsó számjegye ellenőrző szám, így a legtöbb elgépelés megtalálható.",
+    "Return a decision and the reason for it. Everything uncertain goes to a person.": "Döntést és indokot ad vissza. Minden bizonytalan eset emberhez kerül.",
+    "\"different\", f\"{field} differs\"": "\"különböző\", f\"{field} eltér\"",
+    "\"same\", \"same valid EAN\"": "\"azonos\", \"azonos érvényes EAN\"",
+    "\"different\", \"EAN differs\"": "\"különböző\", \"eltérő EAN\"",
+    "\"ask a person\", \"same brand, but no EAN to prove it\"": "\"kérdezz embert\", \"azonos márka, de nincs EAN, ami bizonyítja\"",
+    "\"different\", \"brand differs\"": "\"különböző\", \"eltérő márka\"",
+    "\"pair\"": "\"pár\"",
+    "\"really the same\"": "\"tényleg azonos\"",
+    "\"title similarity\"": "\"címhasonlóság\"",
+    "\"decision\"": "\"döntés\"",
+    "\"reason\"": "\"indok\"",
+    "title similarity in percent (pink: same product, violet: different)": "a címek hasonlósága százalékban (rózsaszín: azonos termék, lila: különböző)"
+  }
+}

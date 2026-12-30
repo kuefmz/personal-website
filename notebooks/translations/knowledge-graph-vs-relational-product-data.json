@@ -1,0 +1,26 @@
+{
+  "de": {
+    "Two labels that mean different things on the same papers. You only see it when you compare the papers.": "Zwei Bezeichnungen, die Verschiedenes bedeuten, bei denselben Arbeiten. Man sieht es erst, wenn man die Arbeiten vergleicht.",
+    "Same label, same meaning?": "Gleiche Bezeichnung, gleiche Bedeutung?",
+    "A small invented example of a check from my 2024 paper: compare two categories by the papers they share, not only by their names.": "Ein kleines erfundenes Beispiel für eine Prüfung aus meiner Publikation von 2024: Vergleiche zwei Kategorien nach den gemeinsamen Arbeiten, nicht nur nach dem Namen.",
+    "# category -> the papers it was given to, in two sources": "# Kategorie -> die Arbeiten, die sie bekommen haben, in zwei Quellen",
+    "\"same papers\"": "\"gleiche Arbeiten\"",
+    "\"same word, other papers\"": "\"gleiches Wort, andere Arbeiten\"",
+    "\"source A\"": "\"Quelle A\"",
+    "\"source B\"": "\"Quelle B\"",
+    "\"shared papers\"": "\"gemeinsam\"",
+    "\"result\"": "\"Ergebnis\""
+  },
+  "hu": {
+    "Two labels that mean different things on the same papers. You only see it when you compare the papers.": "Két címke, amely mást jelent, ugyanazokon a cikkeken. Csak akkor látszik, ha a cikkeket hasonlítod össze.",
+    "Same label, same meaning?": "Azonos címke, azonos jelentés?",
+    "A small invented example of a check from my 2024 paper: compare two categories by the papers they share, not only by their names.": "Kis kitalált példa egy ellenőrzésre a 2024-es publikációmból: két kategóriát a közös cikkeik alapján hasonlíts össze, ne csak a nevük alapján.",
+    "# category -> the papers it was given to, in two sources": "# kategória -> a cikkek, amelyek megkapták, két forrásban",
+    "\"same papers\"": "\"azonos cikkek\"",
+    "\"same word, other papers\"": "\"azonos szó, más cikkek\"",
+    "\"source A\"": "\"A forrás\"",
+    "\"source B\"": "\"B forrás\"",
+    "\"shared papers\"": "\"közös cikkek\"",
+    "\"result\"": "\"eredmény\""
+  }
+}

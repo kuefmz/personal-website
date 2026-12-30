@@ -4,11 +4,15 @@
     python notebooks/workbooks.py      # needs LibreOffice and Chrome
 
 LibreOffice opens and saves each workbook once, so the results of the formulas are stored in the file.
+
+An article with notebooks/translations/<article-id>.sheets.json also gets its files in German and Hungarian.
+The file holds {"de": {"English text": "German"}, "hu": {...}}, and common.sheets.json holds what all workbooks share.
+Sheet names, cells, choices and the texts inside formulas are translated. A missing text stops the script.
 """
-import subprocess, tempfile
+import json, re, subprocess, tempfile
 from pathlib import Path
 
-from openpyxl import Workbook
+from openpyxl import Workbook, load_workbook
 from openpyxl.formatting.rule import FormulaRule
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter as L
@@ -67,15 +71,69 @@ def colour(ws, cells, formula, fill):
     ws.conditional_formatting.add(cells, FormulaRule(formula=[formula], fill=fill))
 
 
+def tables(slug):
+    """The texts for each language: those of the article, plus those that every workbook uses."""
+    folder = Path(__file__).resolve().parent / "translations"
+    file = folder / f"{slug}.sheets.json"
+    if not file.exists():
+        return {}
+    common = json.loads((folder / "common.sheets.json").read_text())
+    return {lang: {**common[lang], **table} for lang, table in json.loads(file.read_text()).items()}
+
+
+def translate(book, table, lang, slug):
+    missing = set()
+
+    def text(value):
+        if value in table:
+            return table[value]
+        if value.startswith("From https://"):
+            return table["From"] + f" https://jeniferciuciukiss.com/{lang}/blog/{slug}/"
+        if re.search(r"[A-Za-z]{2}", value):
+            missing.add(value)
+        return value
+
+    def formula(value):
+        # Excel compares texts, so the words in a formula must match the translated cells. "<>Done" keeps its sign.
+        value = re.sub(r'"([<>=]*)([^"]*)"', lambda m: f'"{m[1]}{text(m[2])}"', value)
+        for old, new in names.items():
+            value = value.replace(f"'{old}'!", f"'{new}'!") if " " in old else re.sub(rf"\b{old}!", f"'{new}'!", value)
+        return value
+
+    names = {ws.title: text(ws.title) for ws in book}
+    for ws in book:
+        for row in ws.iter_rows():
+            for c in row:
+                if isinstance(c.value, str):
+                    c.value = formula(c.value) if c.value.startswith("=") else text(c.value)
+        for rule in ws.data_validations.dataValidation:
+            rule.formula1 = '"' + ",".join(text(x) for x in rule.formula1.strip('"').split(",")) + '"'
+        for group in ws.conditional_formatting:
+            for rule in group.rules:
+                rule.formula = [formula(x) for x in rule.formula]
+        ws.title = names[ws.title]
+    if missing:
+        raise ValueError(f"No {lang} translation in {slug}.sheets.json for: " + "\n".join(sorted(missing)))
+
+
 def save(book, slug, name):
-    folder = OUT / slug
+    with tempfile.TemporaryDirectory() as tmp:
+        book.save(f"{tmp}/{name}")
+        store(book, OUT / slug, name)
+        for lang, table in tables(slug).items():
+            copy = load_workbook(f"{tmp}/{name}")
+            translate(copy, table, lang, slug)
+            store(copy, OUT / slug / lang, name)
+    print("ok ", slug, name)
+
+
+def store(book, folder, name):
     folder.mkdir(parents=True, exist_ok=True)
     book.properties.creator = "Jenifer Ciuciu-Kiss"
     with tempfile.TemporaryDirectory() as tmp:
         book.save(f"{tmp}/{name}")
         subprocess.run(["soffice", "--headless", "--convert-to", "xlsx:Calc MS Excel 2007 XML", "--outdir", str(folder), f"{tmp}/{name}"],
                        check=True, capture_output=True)
-    print("ok ", slug, name)
 
 
 def about(book, slug, lines):
@@ -188,7 +246,7 @@ def extraction():
         ws[f"E{r}"] = (f'=IF(B{r}="","",IF(AND(C{r}="",D{r}=""),"Correct, empty",IF(EXACT(TRIM(C{r}),TRIM(D{r})),"Correct",'
                        f'IF(D{r}="","Missed",IF(C{r}="","Made up","Wrong")))))')
     calculated(ws, f"E5:E{last}")
-    colour(ws, f"E5:E{last}", 'OR(E5="Wrong",E5="Made up")', RED); colour(ws, f"E5:E{last}", 'LEFT(E5,7)="Correct"', GREEN)
+    colour(ws, f"E5:E{last}", 'OR(E5="Wrong",E5="Made up")', RED); colour(ws, f"E5:E{last}", 'LEFT(E5,LEN("Correct"))="Correct"', GREEN)
     choices(ws, f"F5:F{last}", ["Misread digit", "Not found", "Wrong column", "Wrong page", "Made up", "Date format"])
     f = sheet(book, "By field", "Which field fails?", "Type your field names in column A.", ["Field", "Values", "Correct", "Wrong", "Missed", "Made up", "Correct in %"], [22, 11, 11, 11, 11, 11, 13])
     rows(f, [["number"], ["total"], ["due date"]], blank=9, columns=7)
@@ -234,13 +292,14 @@ def graph():
 
 
 def report():
-    """A sample of the finished report, as a PDF."""
+    """A sample of the finished report, as a PDF, and its translations in report.<language>.html."""
     slug = "website-audit-deliverables-action-plan"
-    html = f"""<!doctype html><html lang="en"><meta charset="utf-8"><title>Sample website audit report</title><style>
+    head = f"""<style>
 @font-face{{font-family:S;src:url(file://{ROOT}/public/fonts/recursive-sans-latin.woff2);font-weight:300 900}}
 @page{{size:A4;margin:17mm}}body{{margin:0;font:10.5pt/1.5 S,sans-serif;color:#231a26}}h1{{margin:0;font-size:23pt;line-height:1.15}}h2{{margin:8mm 0 2mm;font-size:14pt;color:#9c1a57;break-after:avoid}}
 p{{margin:0 0 3mm}}.m{{color:#5b4e58}}table{{width:100%;border-collapse:collapse;font-size:9.5pt}}th{{text-align:left;color:#5b4e58;font-weight:500}}td,th{{padding:2mm 3mm 2mm 0;border-bottom:.3mm solid #d9cfd6;vertical-align:top}}tr{{break-inside:avoid}}
-.f{{break-inside:avoid;margin-top:5mm;padding:4mm 5mm;border:.3mm solid #d9cfd6;border-radius:1.5mm}}.f h3{{margin:0 0 2mm;font-size:11.5pt}}.f p{{margin:0 0 1.2mm}}a{{color:#9c1a57}}</style>
+.f{{break-inside:avoid;margin-top:5mm;padding:4mm 5mm;border:.3mm solid #d9cfd6;border-radius:1.5mm}}.f h3{{margin:0 0 2mm;font-size:11.5pt}}.f p{{margin:0 0 1.2mm}}a{{color:#9c1a57}}</style>"""
+    english = f"""<!doctype html><html lang="en"><meta charset="utf-8"><title>Sample website audit report</title>
 <h1>Website audit: Example Bakery</h1><p class="m">Sample report. The bakery and every finding are invented. Made by Jenifer Ciuciu-Kiss, <a href="https://jeniferciuciukiss.com/blog/{slug}/">jeniferciuciukiss.com</a></p>
 <h2>The short version</h2><p>I checked 12 of 13 pages on a phone and on a desktop. <strong>One problem needs repair today: the enquiry button opens a missing page.</strong> Two more take less than an hour each. The new navigation can wait until the next larger change.</p>
 <table><tr><th>Order</th><th>What to do</th><th>Who</th><th>Effort</th><th>Effect</th></tr>
@@ -253,9 +312,15 @@ p{{margin:0 0 3mm}}.m{{color:#5b4e58}}table{{width:100%;border-collapse:collapse
 <h2>What I could not check</h2><p>The booking page runs on another company's system and I had no access. It is <strong>not</strong> confirmed to work. Please book one test appointment yourself.</p>
 <p>I also did not look at sales or visitor numbers, so this report does not say how much money any problem costs.</p>
 <h2>What happens next</h2><p>The maintainer repairs numbers 1 and 2. After that I open the same pages again and mark each finding as done or still open, with the date.</p></html>"""
-    with tempfile.TemporaryDirectory() as tmp:
-        page = Path(tmp) / "report.html"; page.write_text(html)
-        subprocess.run(["google-chrome", "--headless", "--no-sandbox", "--no-pdf-header-footer", f"--print-to-pdf={OUT / slug / 'sample-audit-report.pdf'}", page.as_uri()], check=True, capture_output=True)
+    versions = {"": english}
+    for lang in ("de", "hu"):
+        versions[lang] = (Path(__file__).resolve().parent / f"translations/report.{lang}.html").read_text()
+    for lang, text in versions.items():
+        folder = OUT / slug / lang
+        folder.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            page = Path(tmp) / "report.html"; page.write_text(text.replace("<h1>", head + "<h1>", 1))
+            subprocess.run(["google-chrome", "--headless", "--no-sandbox", "--no-pdf-header-footer", f"--print-to-pdf={folder / 'sample-audit-report.pdf'}", page.as_uri()], check=True, capture_output=True)
     print("ok ", slug, "sample-audit-report.pdf")
 
 

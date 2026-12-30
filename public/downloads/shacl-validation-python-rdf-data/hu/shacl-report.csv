@@ -1,0 +1,5 @@
+termék,tulajdonság,megsértett szabály
+no-sku,sku,MinCountConstraintComponent
+quoted-price,price,DatatypeConstraintComponent
+quoted-price,price,MinInclusiveConstraintComponent
+unknown-brand,brand,ClassConstraintComponent

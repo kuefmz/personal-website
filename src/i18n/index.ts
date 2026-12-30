@@ -1,4 +1,4 @@
-import { appendFileSync } from "node:fs";
+import { appendFileSync, existsSync, readdirSync } from "node:fs";
 import de from "./de.json";
 import hu from "./hu.json";
 
@@ -13,11 +13,21 @@ const numberLocale = { en: "en", de: "de-CH", hu: "hu" } as const;
 
 const translatedPages = ["about", "projects", "research", "publications", "contact", "talks", "cv", "experience", "skills"];
 
-/** True for pages that exist at /, /de/ and /hu/. Articles exist in English only. */
+const articlesIn = (locale: string) => {
+  const folder = `src/content/blogTranslations/${locale}`;
+  return new Set(existsSync(folder) ? readdirSync(folder).filter((file) => file.endsWith(".md")).map((file) => file.slice(0, -3)) : []);
+};
+const translatedArticles = articlesIn("de");
+const hungarianArticles = articlesIn("hu");
+const halfTranslated = [...translatedArticles].filter((id) => !hungarianArticles.has(id))
+  .concat([...hungarianArticles].filter((id) => !translatedArticles.has(id)));
+if (halfTranslated.length) throw new Error(`Articles need both German and Hungarian: ${halfTranslated.join(", ")}`);
+
+/** True for pages that exist at /, /de/ and /hu/. An article does when it has translations. */
 export const isTranslated = (path: string) => {
   const clean = path.split(/[?#]/)[0];
   const [first, second] = clean.split("/").filter(Boolean);
-  return clean === "/" || translatedPages.includes(first) || (first === "blog" && !second);
+  return clean === "/" || translatedPages.includes(first) || (first === "blog" && (!second || translatedArticles.has(second)));
 };
 
 // Names and years that read the same in every language.

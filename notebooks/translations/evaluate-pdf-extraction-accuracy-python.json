@@ -1,0 +1,24 @@
+{
+  "de": {
+    "88% of all fields are right, but only half of the invoices can be used without a person.": "88 % aller Felder stimmen, aber nur die Hälfte der Rechnungen ist ohne Menschen brauchbar.",
+    "How good is the extraction, really?": "Wie gut ist die Extraktion wirklich?",
+    "The scorer is the one from the article. Eight example invoices with four mistakes that I put in, not the results of any tool.": "Das Programm ist das aus dem Artikel. Acht Beispielrechnungen mit vier Fehlern, die ich eingebaut habe, nicht die Ergebnisse eines Werkzeugs.",
+    "# wrong value": "# falscher Wert",
+    "# day and month swapped": "# Tag und Monat vertauscht",
+    "# missed value": "# verpasster Wert",
+    "ALL FIELDS": "ALLE FELDER",
+    "WHOLE INVOICE": "GANZE RECHNUNG",
+    "correct, in percent": "richtig, in Prozent"
+  },
+  "hu": {
+    "88% of all fields are right, but only half of the invoices can be used without a person.": "Az összes mező 88%-a helyes, de a számláknak csak a fele használható ember nélkül.",
+    "How good is the extraction, really?": "Mennyire jó valójában a kinyerés?",
+    "The scorer is the one from the article. Eight example invoices with four mistakes that I put in, not the results of any tool.": "A program a cikkből való. Nyolc példaszámla, négy általam elhelyezett hibával, nem egy valódi eszköz eredménye.",
+    "# wrong value": "# hibás érték",
+    "# day and month swapped": "# felcserélt nap és hónap",
+    "# missed value": "# kihagyott érték",
+    "ALL FIELDS": "ÖSSZES MEZŐ",
+    "WHOLE INVOICE": "TELJES SZÁMLA",
+    "correct, in percent": "helyes, százalékban"
+  }
+}

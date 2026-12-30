@@ -1,0 +1,7 @@
+Paar,wirklich gleich,Titelähnlichkeit,Entscheidung,Grund
+Nora desk lamp 40 cm / Schreibtischlampe Nora,True,19,gleich,gleiche gültige EAN
+Lumi night light / Veilleuse Lumi,True,27,Mensch fragen,"gleiche Marke, aber keine EAN als Beweis"
+Tavo mug blue / Tasse bleue Tavo,True,28,gleich,gleiche gültige EAN
+"Tavo mug blue / Tavo mug blue, set of 4",False,72,verschieden,pack ist anders
+Lumi night light / Lumo night light,False,94,verschieden,Marke ist anders
+Nora desk lamp 40 cm / Nora desk lamp 60 cm,False,95,verschieden,size ist anders

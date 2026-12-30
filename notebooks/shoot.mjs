@@ -32,7 +32,9 @@ await Promise.all([0, 1, 2, 3].map(async (lane) => {
     await page.addStyleTag({ content: "#sheet{width:480px;padding:16px}.cell{display:none}.md{padding-left:0}.result{padding-left:0}pre{font-size:13px}table{font-size:13px}td,th{padding-right:10px}" });
     const small = await sheet.boundingBox();
     await sheet.screenshot({ path: `${work}/${slug}.${theme}.small.png` });
-    if (theme === "light") Object.assign(manifest[slug], {
+    // "light" is the English picture, "de-light" the German one.
+    const [language, name] = theme.includes("-") ? theme.split("-") : [null, theme];
+    if (name === "light") Object.assign(language ? manifest[slug][language] : manifest[slug], {
       width: Math.round(box.width), height: Math.round(box.height), smallWidth: Math.round(small.width), smallHeight: Math.round(small.height),
     });
   }

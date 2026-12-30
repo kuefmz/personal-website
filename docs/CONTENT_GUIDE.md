@@ -63,6 +63,9 @@ The site is in English, German and Hungarian, and the build stops when a transla
 - A project: add `src/content/projectTranslations/de/<file name>.md` and the same in `hu/`, with `title`, `description`, `status` and the text.
 - A publication: the same in `src/content/publicationTranslations/`, with `abstract` and the text.
 
+- A blog post: add `src/content/blogTranslations/de/<file name>.md` and the same in `hu/`, with `title`, `description`, `downloads` and the text. A post needs both languages or neither. Without them it stays in English and is marked with EN in the list. Links go to `/de/...` or `/hu/...` when that page exists.
+- The picture, notebook and Excel file of a blog post: the texts are in `notebooks/translations/`. The top of `build.py` and `workbooks.py` explains the format.
+
 To see everything that is missing at once: `I18N_MISSING=missing.txt npx astro build`.
 
 ## Pictures and Downloads for a Blog Post

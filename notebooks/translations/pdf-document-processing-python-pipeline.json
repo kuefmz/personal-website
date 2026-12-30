@@ -1,0 +1,34 @@
+{
+  "de": {
+    "One file, two kinds of page. And a total that was read well can still be wrong.": "Eine Datei, zwei Arten von Seiten. Und ein gut gelesenes Total kann trotzdem falsch sein.",
+    "One PDF, read page by page": "Ein PDF, Seite für Seite gelesen",
+    "The notebook makes its own example PDF: an invoice with text, the same kind of invoice as a picture, and one with a wrong total.": "Das Notebook erstellt sein eigenes Beispiel-PDF: eine Rechnung mit Text, die gleiche Art Rechnung als Bild und eine mit falschem Total. Die Rechnungen sind auf Englisch.",
+    "# a picture of a page, like a scanner makes": "# ein Bild einer Seite, wie es ein Scanner macht",
+    "# two digits swapped": "# zwei Ziffern vertauscht",
+    "\"route\": \"OCR\"": "\"Weg\": \"OCR\"",
+    "\"check\": \"no text on this page\"": "\"Prüfung\": \"kein Text auf dieser Seite\"",
+    "\"lines add up to {sum(lines)}\"": "\"Zeilen ergeben {sum(lines)}\"",
+    "\"route\": \"ask a person\"": "\"Weg\": \"Mensch fragen\"",
+    "\"accept\"": "\"annehmen\"",
+    "\"invoice\":": "\"Rechnung\":",
+    "\"total\":": "\"Total\":",
+    "\"check\": problem or \"lines add up\"": "\"Prüfung\": problem or \"Zeilen stimmen\"",
+    "\"page\":": "\"Seite\":"
+  },
+  "hu": {
+    "One file, two kinds of page. And a total that was read well can still be wrong.": "Egy fájl, kétféle oldal. És egy jól kiolvasott végösszeg is lehet hibás.",
+    "One PDF, read page by page": "Egy PDF, oldalanként olvasva",
+    "The notebook makes its own example PDF: an invoice with text, the same kind of invoice as a picture, and one with a wrong total.": "A notebook maga készíti a példa-PDF-et: egy számla szöveggel, egy ugyanolyan képként, és egy hibás végösszeggel. A számlák angol nyelvűek.",
+    "# a picture of a page, like a scanner makes": "# egy oldal képe, ahogy egy szkenner készíti",
+    "# two digits swapped": "# két felcserélt számjegy",
+    "\"route\": \"OCR\"": "\"útvonal\": \"OCR\"",
+    "\"check\": \"no text on this page\"": "\"ellenőrzés\": \"nincs szöveg az oldalon\"",
+    "\"lines add up to {sum(lines)}\"": "\"a sorok összege {sum(lines)}\"",
+    "\"route\": \"ask a person\"": "\"útvonal\": \"kérdezz embert\"",
+    "\"accept\"": "\"elfogadva\"",
+    "\"invoice\":": "\"számla\":",
+    "\"total\":": "\"végösszeg\":",
+    "\"check\": problem or \"lines add up\"": "\"ellenőrzés\": problem or \"a sorok stimmelnek\"",
+    "\"page\":": "\"oldal\":"
+  }
+}

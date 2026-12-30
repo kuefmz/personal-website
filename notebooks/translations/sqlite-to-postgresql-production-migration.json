@@ -1,0 +1,22 @@
+{
+  "de": {
+    "SQLite accepted all of this. PostgreSQL refuses three of the five columns.": "SQLite hat das alles angenommen. PostgreSQL lehnt drei der fünf Spalten ab.",
+    "What is really in my SQLite columns?": "Was steckt wirklich in meinen SQLite-Spalten?",
+    "SQLite lets you store text in a number column. This looks at every value before PostgreSQL does. The table is an example.": "In SQLite kannst du Text in einer Zahlenspalte speichern. Das hier schaut sich jeden Wert an, bevor PostgreSQL es tut. Die Tabelle ist ein Beispiel.",
+    "One row per column: the declared type, the types really stored in it, and how many are missing.": "Eine Zeile pro Spalte: der angegebene Typ, die wirklich gespeicherten Typen und wie viele Werte fehlen.",
+    "\"look here\"": "\"hier nachsehen\"",
+    "[\"table\", \"column\", \"declared\", \"stored\", \"missing\", \"mixed types\"]": "[\"Tabelle\", \"Spalte\", \"angegeben\", \"gespeichert\", \"fehlt\", \"gemischte Typen\"]",
+    "For your own database, on a copy:": "Für deine eigene Datenbank, mit einer Kopie:",
+    "The type is always text, so dates need their own check.": "Der Typ ist immer Text, deshalb brauchen Daten eine eigene Prüfung."
+  },
+  "hu": {
+    "SQLite accepted all of this. PostgreSQL refuses three of the five columns.": "Az SQLite mindezt elfogadta. A PostgreSQL az öt oszlopból hármat visszautasít.",
+    "What is really in my SQLite columns?": "Mi van valójában az SQLite-oszlopaimban?",
+    "SQLite lets you store text in a number column. This looks at every value before PostgreSQL does. The table is an example.": "Az SQLite-ban egy számoszlopba szöveget is írhatsz. Ez minden értéket megnéz, mielőtt a PostgreSQL tenné. A tábla csak példa.",
+    "One row per column: the declared type, the types really stored in it, and how many are missing.": "Oszloponként egy sor: a megadott típus, a valóban tárolt típusok, és hány érték hiányzik.",
+    "\"look here\"": "\"ezt nézd meg\"",
+    "[\"table\", \"column\", \"declared\", \"stored\", \"missing\", \"mixed types\"]": "[\"tábla\", \"oszlop\", \"megadott\", \"tárolt\", \"hiányzik\", \"vegyes típus\"]",
+    "For your own database, on a copy:": "A saját adatbázisodhoz, egy másolaton:",
+    "The type is always text, so dates need their own check.": "A típus mindig szöveg, ezért a dátumokat külön kell ellenőrizni."
+  }
+}

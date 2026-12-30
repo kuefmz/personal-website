@@ -21,7 +21,31 @@
     "width": 880,
     "height": 837,
     "smallWidth": 480,
-    "smallHeight": 419
+    "smallHeight": 419,
+    "de": {
+      "caption": "Bei 500 verschiedenen IDs kostet es fast nichts, alles zu sortieren. Bei 200 000 schon.",
+      "files": [
+        "de/advent-of-code-2026-day-1.ipynb",
+        "de/day-1.csv"
+      ],
+      "kind": "plot",
+      "width": 880,
+      "height": 837,
+      "smallWidth": 480,
+      "smallHeight": 392
+    },
+    "hu": {
+      "caption": "500 különböző azonosítónál szinte semmibe sem kerül mindent rendezni. 200 000-nél már igen.",
+      "files": [
+        "hu/advent-of-code-2026-day-1.ipynb",
+        "hu/day-1.csv"
+      ],
+      "kind": "plot",
+      "width": 880,
+      "height": 837,
+      "smallWidth": 480,
+      "smallHeight": 392
+    }
   },
   "advent-of-code-2026-day-2": {
     "caption": "Day 2 in three measurements. The shorter script was slightly slower.",
@@ -45,7 +69,31 @@
     "width": 880,
     "height": 1139,
     "smallWidth": 480,
-    "smallHeight": 390
+    "smallHeight": 390,
+    "de": {
+      "caption": "Suche in einer Liste gegen Suche in einem Set, für jedes Paar von Bäumen, gemessen in erfundenen Wäldern, die immer grösser werden.",
+      "files": [
+        "de/advent-of-code-2026-day-3.ipynb",
+        "de/day-3-lookup.csv"
+      ],
+      "kind": "plot",
+      "width": 880,
+      "height": 1139,
+      "smallWidth": 480,
+      "smallHeight": 418
+    },
+    "hu": {
+      "caption": "Keresés listában és halmazban, minden fapárra, egyre nagyobb kitalált erdőkön mérve.",
+      "files": [
+        "hu/advent-of-code-2026-day-3.ipynb",
+        "hu/day-3-lookup.csv"
+      ],
+      "kind": "plot",
+      "width": 880,
+      "height": 1139,
+      "smallWidth": 480,
+      "smallHeight": 418
+    }
   },
   "advent-of-code-in-python-test-the-parser-before-the-puzzle": {
     "caption": "Three tiny inputs show what a parser really does with blank lines.",
@@ -183,7 +231,31 @@
     "width": 880,
     "height": 1111,
     "smallWidth": 480,
-    "smallHeight": 662
+    "smallHeight": 662,
+    "de": {
+      "caption": "Die drei ähnlichsten Titel sind alles falsche Paare. Die Regeln haben keines davon zusammengelegt.",
+      "files": [
+        "de/ecommerce-product-matching-across-stores-languages.ipynb",
+        "de/match-decisions.csv"
+      ],
+      "kind": "plot",
+      "width": 880,
+      "height": 1134,
+      "smallWidth": 480,
+      "smallHeight": 681
+    },
+    "hu": {
+      "caption": "A három leghasonlóbb cím mind rossz pár. A szabályok egyiket sem vonták össze.",
+      "files": [
+        "hu/ecommerce-product-matching-across-stores-languages.ipynb",
+        "hu/match-decisions.csv"
+      ],
+      "kind": "plot",
+      "width": 880,
+      "height": 1131,
+      "smallWidth": 480,
+      "smallHeight": 680
+    }
   },
   "evaluate-pdf-extraction-accuracy-python": {
     "caption": "88% of all fields are right, but only half of the invoices can be used without a person.",
@@ -195,7 +267,31 @@
     "width": 880,
     "height": 1039,
     "smallWidth": 480,
-    "smallHeight": 370
+    "smallHeight": 370,
+    "de": {
+      "caption": "88 % aller Felder stimmen, aber nur die Hälfte der Rechnungen ist ohne Menschen brauchbar.",
+      "files": [
+        "de/evaluate-pdf-extraction-accuracy-python.ipynb",
+        "de/field-scores.csv"
+      ],
+      "kind": "plot",
+      "width": 880,
+      "height": 1034,
+      "smallWidth": 480,
+      "smallHeight": 367
+    },
+    "hu": {
+      "caption": "Az összes mező 88%-a helyes, de a számláknak csak a fele használható ember nélkül.",
+      "files": [
+        "hu/evaluate-pdf-extraction-accuracy-python.ipynb",
+        "hu/field-scores.csv"
+      ],
+      "kind": "plot",
+      "width": 880,
+      "height": 1041,
+      "smallWidth": 480,
+      "smallHeight": 370
+    }
   },
   "frontend-backend-secrets-production-deployment": {
     "caption": "Search the finished frontend files, not only the source code. That is what visitors download.",
@@ -298,7 +394,31 @@
     "width": 880,
     "height": 617,
     "smallWidth": 480,
-    "smallHeight": 376
+    "smallHeight": 376,
+    "de": {
+      "caption": "Zwei Bezeichnungen, die Verschiedenes bedeuten, bei denselben Arbeiten. Man sieht es erst, wenn man die Arbeiten vergleicht.",
+      "files": [
+        "de/knowledge-graph-vs-relational-product-data.ipynb",
+        "de/category-check.csv"
+      ],
+      "kind": "notebook",
+      "width": 880,
+      "height": 594,
+      "smallWidth": 480,
+      "smallHeight": 466
+    },
+    "hu": {
+      "caption": "Két címke, amely mást jelent, ugyanazokon a cikkeken. Csak akkor látszik, ha a cikkeket hasonlítod össze.",
+      "files": [
+        "hu/knowledge-graph-vs-relational-product-data.ipynb",
+        "hu/category-check.csv"
+      ],
+      "kind": "notebook",
+      "width": 880,
+      "height": 527,
+      "smallWidth": 480,
+      "smallHeight": 376
+    }
   },
   "llamaindex-for-pdf-processing": {
     "caption": "Before the language model says anything, look at which passages were found and on which page.",
@@ -369,7 +489,31 @@
     "width": 880,
     "height": 375,
     "smallWidth": 480,
-    "smallHeight": 298
+    "smallHeight": 298,
+    "de": {
+      "caption": "Eine Datei, zwei Arten von Seiten. Und ein gut gelesenes Total kann trotzdem falsch sein.",
+      "files": [
+        "de/pdf-document-processing-python-pipeline.ipynb",
+        "de/pages.csv"
+      ],
+      "kind": "notebook",
+      "width": 880,
+      "height": 375,
+      "smallWidth": 480,
+      "smallHeight": 361
+    },
+    "hu": {
+      "caption": "Egy fájl, kétféle oldal. És egy jól kiolvasott végösszeg is lehet hibás.",
+      "files": [
+        "hu/pdf-document-processing-python-pipeline.ipynb",
+        "hu/pages.csv"
+      ],
+      "kind": "notebook",
+      "width": 880,
+      "height": 375,
+      "smallWidth": 480,
+      "smallHeight": 356
+    }
   },
   "pdf-knowledge-assistant-rag-architecture": {
     "caption": "Permission is checked before the search, so a hidden document cannot slip into an answer.",
@@ -525,7 +669,31 @@
     "width": 880,
     "height": 721,
     "smallWidth": 480,
-    "smallHeight": 322
+    "smallHeight": 322,
+    "de": {
+      "caption": "Vier Produkte sind kaputt, aber nur drei stehen im Bericht. Das vierte hat niemand geprüft.",
+      "files": [
+        "de/shacl-validation-python-rdf-data.ipynb",
+        "de/shacl-report.csv"
+      ],
+      "kind": "notebook",
+      "width": 880,
+      "height": 721,
+      "smallWidth": 480,
+      "smallHeight": 322
+    },
+    "hu": {
+      "caption": "Négy termék hibás, de csak három szerepel a jelentésben. A negyediket senki sem ellenőrizte.",
+      "files": [
+        "hu/shacl-validation-python-rdf-data.ipynb",
+        "hu/shacl-report.csv"
+      ],
+      "kind": "notebook",
+      "width": 880,
+      "height": 721,
+      "smallWidth": 480,
+      "smallHeight": 322
+    }
   },
   "slap-ai-astro-github-pages-prelaunch": {
     "caption": "The address a visitor arrives with already says which campaign brought them. Keep it with the signup.",
@@ -584,7 +752,31 @@
     "width": 880,
     "height": 737,
     "smallWidth": 480,
-    "smallHeight": 461
+    "smallHeight": 461,
+    "de": {
+      "caption": "SQLite hat das alles angenommen. PostgreSQL lehnt drei der fünf Spalten ab.",
+      "files": [
+        "de/sqlite-to-postgresql-production-migration.ipynb",
+        "de/preflight.csv"
+      ],
+      "kind": "notebook",
+      "width": 880,
+      "height": 737,
+      "smallWidth": 480,
+      "smallHeight": 489
+    },
+    "hu": {
+      "caption": "Az SQLite mindezt elfogadta. A PostgreSQL az öt oszlopból hármat visszautasít.",
+      "files": [
+        "hu/sqlite-to-postgresql-production-migration.ipynb",
+        "hu/preflight.csv"
+      ],
+      "kind": "notebook",
+      "width": 880,
+      "height": 737,
+      "smallWidth": 480,
+      "smallHeight": 489
+    }
   },
   "static-form-google-sheets-apps-script": {
     "caption": "A name that starts with an equals sign would run as a formula in the sheet, so it is stored as plain text.",
@@ -629,7 +821,31 @@
     "width": 880,
     "height": 850,
     "smallWidth": 480,
-    "smallHeight": 311
+    "smallHeight": 311,
+    "de": {
+      "caption": "Wirkung geteilt durch Aufwand: Der kaputte Anfrage-Link steht zuoberst, die neue Navigation weit unten.",
+      "files": [
+        "de/website-audit-deliverables-action-plan.ipynb",
+        "de/action-plan.csv"
+      ],
+      "kind": "plot",
+      "width": 880,
+      "height": 883,
+      "smallWidth": 480,
+      "smallHeight": 341
+    },
+    "hu": {
+      "caption": "A hatás osztva a munkával: a hibás ajánlatkérő link kerül az elejére, az új menü a vége felé.",
+      "files": [
+        "hu/website-audit-deliverables-action-plan.ipynb",
+        "hu/action-plan.csv"
+      ],
+      "kind": "plot",
+      "width": 880,
+      "height": 855,
+      "smallWidth": 480,
+      "smallHeight": 314
+    }
   },
   "websiteli-astro-multilingual-seo": {
     "caption": "One list of pages and one list of languages. The tags for Google are generated, never typed.",

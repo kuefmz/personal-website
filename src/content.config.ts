@@ -114,6 +114,20 @@ const publicationTranslations = defineCollection({
   schema: z.object({ abstract: z.string() }),
 });
 
+// An article is translated when de/<id>.md and hu/<id>.md both exist. Otherwise it stays English in all languages.
+const blogTranslations = defineCollection({
+  loader: glob({ pattern: "{de,hu}/*.md", base: "./src/content/blogTranslations" }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    seoTitle: z.string().optional(),
+    seoDescription: z.string().optional(),
+    imageAlt: z.string().optional(),
+    downloads: z.array(z.object({ file: z.string(), label: z.string() })).default([]),
+  }),
+});
+
 export const collections = {
   projects, publications, blog, funnel, projectUpdates, projectTranslations, publicationTranslations,
+  blogTranslations,
 };

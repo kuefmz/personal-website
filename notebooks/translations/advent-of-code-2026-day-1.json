@@ -1,0 +1,26 @@
+{
+  "de": {
+    "With 500 different IDs, sorting everything costs almost nothing. With 200,000 it does.": "Bei 500 verschiedenen IDs kostet es fast nichts, alles zu sortieren. Bei 200 000 schon.",
+    "When does sorting everything start to hurt?": "Ab wann tut es weh, alles zu sortieren?",
+    "Both ways to find the three most frequent IDs, on generated lists. Median of seven runs on one computer, so yours will differ.": "Beide Wege zu den drei häufigsten IDs, mit erzeugten Listen. Median aus sieben Läufen auf einem Computer, bei dir kommen andere Zeiten heraus.",
+    "About four rows per ID, in random order.": "Etwa vier Zeilen pro ID, in zufälliger Reihenfolge.",
+    "my way: sort all": "mein Weg: alles sortieren",
+    "ChatGPT's way: keep three": "ChatGPT: drei behalten",
+    "name=\"different IDs\"": "name=\"verschiedene IDs\"",
+    "different IDs in the list": "verschiedene IDs in der Liste",
+    "{n:,}\"": "{n:,}\".replace(\",\", \" \")",
+    "ylabel(\"milliseconds\")": "ylabel(\"Millisekunden\")"
+  },
+  "hu": {
+    "With 500 different IDs, sorting everything costs almost nothing. With 200,000 it does.": "500 különböző azonosítónál szinte semmibe sem kerül mindent rendezni. 200 000-nél már igen.",
+    "When does sorting everything start to hurt?": "Mikortól fáj mindent rendezni?",
+    "Both ways to find the three most frequent IDs, on generated lists. Median of seven runs on one computer, so yours will differ.": "A három leggyakoribb azonosító kétféle megkeresése, generált listákon. Hét futás mediánja egy számítógépen, nálad más lesz.",
+    "About four rows per ID, in random order.": "Azonosítónként körülbelül négy sor, véletlen sorrendben.",
+    "my way: sort all": "az én módszerem: mindet rendezni",
+    "ChatGPT's way: keep three": "ChatGPT: hármat megtartani",
+    "name=\"different IDs\"": "name=\"különböző azonosítók\"",
+    "different IDs in the list": "különböző azonosítók a listában",
+    "{n:,}\"": "{n:,}\".replace(\",\", \" \")",
+    "ylabel(\"milliseconds\")": "ylabel(\"ezredmásodperc\")"
+  }
+}

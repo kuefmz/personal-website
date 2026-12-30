@@ -1,0 +1,18 @@
+{
+  "de": {
+    "Four products are broken, but only three show up in the report. Nobody checked the fourth.": "Vier Produkte sind kaputt, aber nur drei stehen im Bericht. Das vierte hat niemand geprüft.",
+    "Which products does the shape catch?": "Welche Produkte fängt das Shape?",
+    "One good product and four broken ones, all invented.": "Ein gutes Produkt und vier kaputte, alle erfunden.",
+    "[\"product\", \"property\", \"broken rule\"]": "[\"Produkt\", \"Eigenschaft\", \"verletzte Regel\"]",
+    "sort_values(\"product\"": "sort_values(\"Produkt\"",
+    "Never checked:": "Nie geprüft:"
+  },
+  "hu": {
+    "Four products are broken, but only three show up in the report. Nobody checked the fourth.": "Négy termék hibás, de csak három szerepel a jelentésben. A negyediket senki sem ellenőrizte.",
+    "Which products does the shape catch?": "Mely termékeket kapja el a shape?",
+    "One good product and four broken ones, all invented.": "Egy jó termék és négy hibás, mind kitalált.",
+    "[\"product\", \"property\", \"broken rule\"]": "[\"termék\", \"tulajdonság\", \"megsértett szabály\"]",
+    "sort_values(\"product\"": "sort_values(\"termék\"",
+    "Never checked:": "Sosem ellenőrzött:"
+  }
+}

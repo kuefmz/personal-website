@@ -5,7 +5,7 @@ import { navigation } from "../data/site";
 import { basePath, isTranslated, localize, useI18n, type Locale } from "../i18n";
 const pathname = Astro.url.pathname;
 const { locale, t, href: localHref } = useI18n(Astro.url);
-// The switcher leads to the same page. An article exists in English only, so it leads to the blog.
+// The switcher leads to the same page. An article without translations leads to the blog.
 const page = basePath(pathname);
 const sibling = isTranslated(page) ? page : page.startsWith("/blog/") ? "/blog/" : "/";
 const switcher = (["en", "de", "hu"] as Locale[]).map((language) => ({
