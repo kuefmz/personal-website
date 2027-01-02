@@ -1,0 +1,5 @@
+field,owner,value to keep,next step
+address,CRM,Seestrasse 4,review
+email,CRM,info@example.com,sync
+vat_number,Accounting,CHE-000.000.000,sync
+balance,Accounting,180,sync

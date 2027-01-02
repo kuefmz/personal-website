@@ -1,0 +1,4 @@
+source A,source B,shared papers,result
+lasso (programming language),lasso (statistics),67%,same papers
+neural network,artificial neural network,100%,same papers
+python,python,0%,"same word, other papers"

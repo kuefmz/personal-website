@@ -1,0 +1,5 @@
+Produkt,Eigenschaft,verletzte Regel
+no-sku,sku,MinCountConstraintComponent
+quoted-price,price,DatatypeConstraintComponent
+quoted-price,price,MinInclusiveConstraintComponent
+unknown-brand,brand,ClassConstraintComponent

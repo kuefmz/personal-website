@@ -1,0 +1,5 @@
+column,declared as,really holds,before importing
+id,INTEGER,3 integer,ok
+paid,BOOLEAN,"2 integer, 1 text",check
+amount,NUMERIC,"1 integer, 1 real, 1 text",check
+due,DATE,"1 null, 2 text",check
